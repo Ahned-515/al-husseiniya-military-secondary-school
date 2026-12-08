@@ -75,3 +75,22 @@ body.dark .quick-links b{color:#f0cb78}
 :focus-visible{outline:3px solid var(--gold);outline-offset:3px}
 .main-anchor{display:block;position:relative;top:-90px;visibility:hidden}
 @media(max-width:650px){.main-anchor{top:-70px}}
+
+/* New school portal sections */
+.teacher-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:14px}
+.teacher-card{display:flex;align-items:center;gap:14px;padding:18px;background:var(--card);border:1px solid var(--line);border-radius:14px;box-shadow:var(--shadow)}
+.teacher-card>span{width:46px;height:46px;display:grid;place-items:center;background:var(--soft);border-radius:13px;font-size:25px}
+.teacher-card b,.teacher-card small{display:block}.teacher-card b{font-size:13px;color:var(--navy)}.teacher-card small{font-size:11px;color:var(--muted);margin-top:4px}
+.calendar-section,.student-section{max-width:none;background:var(--soft);padding-left:max(5%,calc((100% - 1150px)/2));padding-right:max(5%,calc((100% - 1150px)/2))}
+.calendar-empty{max-width:800px;margin:auto;display:flex;align-items:center;gap:18px;padding:25px;background:var(--card);border:1px dashed var(--gold);border-radius:16px}
+.calendar-empty>span{font-size:36px}.calendar-empty b{color:var(--navy)}.calendar-empty p{color:var(--muted);font-size:12px;line-height:1.9;margin:6px 0 0}
+.student-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:16px}
+.student-grid article{padding:23px;background:var(--card);border:1px solid var(--line);border-radius:16px;box-shadow:var(--shadow)}
+.student-grid article>span{font-size:29px}.student-grid h3{font-size:16px;color:var(--navy);margin:10px 0 5px}.student-grid p{font-size:12px;line-height:2;color:var(--muted);margin:0}
+.faq-list{max-width:850px;margin:auto;display:grid;gap:10px}
+.faq-list details{background:var(--card);border:1px solid var(--line);border-radius:13px;padding:0 18px;box-shadow:var(--shadow)}
+.faq-list summary{cursor:pointer;list-style:none;padding:16px 25px 16px 0;font-weight:800;font-size:13px;color:var(--navy);position:relative}
+.faq-list summary::-webkit-details-marker{display:none}.faq-list summary:before{content:"＋";position:absolute;right:0;color:#b48732;font-size:17px}
+.faq-list details[open] summary:before{content:"−"}.faq-list details p{font-size:12px;line-height:2;color:var(--muted);margin:0;padding:0 25px 16px 0}
+body.dark .teacher-card b,body.dark .calendar-empty b,body.dark .student-grid h3,body.dark .faq-list summary{color:#f0cb78}
+@media(max-width:650px){.teacher-grid{grid-template-columns:1fr 1fr;gap:9px}.teacher-card{padding:12px;gap:8px}.teacher-card>span{width:35px;height:35px;font-size:20px}.teacher-card b{font-size:10px}.teacher-card small{font-size:9px}.student-grid{grid-template-columns:1fr}.calendar-empty{padding:17px;align-items:flex-start}.calendar-empty p{font-size:11px}}
