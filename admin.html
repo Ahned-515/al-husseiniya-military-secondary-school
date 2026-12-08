@@ -1,0 +1,43 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex,nofollow"><meta name="theme-color" content="#102b46">
+<title>لوحة إدارة المدرسة</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="admin.css">
+</head>
+<body>
+<div class="admin-shell">
+<aside class="sidebar">
+<a class="brand" href="index.html"><span class="brand-mark">هـ</span><span>إدارة المدرسة<small>الحسينية الثانوية العسكرية</small></span></a>
+<div class="side-label">القائمة الرئيسية</div>
+<button class="side-link active" data-view="overview">▦ <span>الرئيسية</span></button>
+<button class="side-link" data-view="news">▤ <span>الأخبار والإعلانات</span></button>
+<button class="side-link" data-view="content">▧ <span>محتوى الموقع</span></button>
+<button class="side-link" data-view="users">♙ <span>المستخدمون</span></button>
+<button class="side-link" data-view="messages">✉ <span>الشكاوى والمقترحات</span></button>
+<button class="side-link" data-view="settings">⚙ <span>الإعدادات</span></button>
+<div class="side-bottom"><a href="index.html">↩ العودة للموقع</a><button id="logoutBtn" hidden>تسجيل الخروج</button></div>
+</aside>
+<main class="main-area">
+<header class="topbar"><div><span class="eyebrow">بوابة التحكم المركزية</span><h1 id="pageTitle">لوحة الإدارة</h1></div><div class="admin-user"><span class="user-dot">●</span><span id="userLabel">غير مسجل الدخول</span></div></header>
+<section id="loginView" class="login-wrap">
+<div class="login-card"><div class="login-icon">🔐</div><span class="eyebrow">منطقة مخصصة للإدارة</span><h2>تسجيل دخول الإدارة</h2><p>سجّل الدخول بحساب إداري معتمد للوصول إلى أدوات إدارة المدرسة.</p>
+<form id="loginForm"><label for="email">البريد الإلكتروني الإداري</label><input id="email" type="email" autocomplete="username" required placeholder="admin@example.com"><label for="password">كلمة المرور</label><input id="password" type="password" autocomplete="current-password" required placeholder="أدخل كلمة المرور"><button class="primary-btn" type="submit">دخول آمن <span>←</span></button></form>
+<div id="loginStatus" class="status" role="status">يلزم إعداد اتصال قاعدة بيانات المدرسة قبل تفعيل تسجيل الدخول.</div>
+</div></section>
+<section id="dashboardView" hidden>
+<div class="welcome-card"><div><span class="eyebrow">مرحبًا بك</span><h2>إدارة البوابة المدرسية</h2><p>من هنا يمكنك متابعة محتوى الموقع وإدارة الإعلانات المنشورة.</p></div><div class="welcome-mark">هـ</div></div>
+<div class="stats-grid"><article><span>📰</span><b id="newsCount">—</b><small>إجمالي الأخبار</small></article><article><span>📢</span><b id="publishedCount">—</b><small>إعلانات منشورة</small></article><article><span>🛡️</span><b>مؤمّن</b><small>صلاحيات الإدارة</small></article></div>
+<section class="panel" id="newsPanel"><div class="panel-heading"><div><span class="eyebrow">إدارة المحتوى</span><h2>الأخبار والإعلانات</h2></div><button id="showNewsForm" class="primary-btn compact">＋ إضافة إعلان</button></div>
+<form id="newsForm" class="news-form" hidden><label for="newsTitle">عنوان الإعلان</label><input id="newsTitle" maxlength="160" required><label for="newsBody">تفاصيل الإعلان</label><textarea id="newsBody" rows="4" maxlength="5000" required></textarea><label class="check-row"><input id="newsPublished" type="checkbox" checked> نشر الإعلان مباشرة</label><div class="form-actions"><button class="primary-btn" type="submit">حفظ الإعلان</button><button id="cancelNews" class="secondary-btn" type="button">إلغاء</button></div></form>
+<div id="newsList" class="news-list"><div class="empty-state">سجّل الدخول لعرض الأخبار.</div></div></section>
+<div class="coming-grid"><article><span>🖼️</span><b>معرض الصور</b><small>سيتم ربط رفع الصور بعد إعداد التخزين.</small></article><article><span>📅</span><b>الجداول والتقويم</b><small>إدارة المواعيد والجداول المعتمدة.</small></article><article><span>👥</span><b>حسابات المستخدمين</b><small>مراجعة طلبات الطلاب وأولياء الأمور والمعلمين.</small></article><article><span>✉️</span><b>الشكاوى والمقترحات</b><small>متابعة الرسائل والردود بصلاحيات محمية.</small></article></div>
+</section>
+<footer>مدرسة الحسينية الثانوية العسكرية <span>•</span> لوحة الإدارة</footer>
+</main></div>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script src="supabase-config.js"></script><script src="admin.js"></script>
+</body></html>
