@@ -94,3 +94,28 @@ body.dark .quick-links b{color:#f0cb78}
 .faq-list details[open] summary:before{content:"−"}.faq-list details p{font-size:12px;line-height:2;color:var(--muted);margin:0;padding:0 25px 16px 0}
 body.dark .teacher-card b,body.dark .calendar-empty b,body.dark .student-grid h3,body.dark .faq-list summary{color:#f0cb78}
 @media(max-width:650px){.teacher-grid{grid-template-columns:1fr 1fr;gap:9px}.teacher-card{padding:12px;gap:8px}.teacher-card>span{width:35px;height:35px;font-size:20px}.teacher-card b{font-size:10px}.teacher-card small{font-size:9px}.student-grid{grid-template-columns:1fr}.calendar-empty{padding:17px;align-items:flex-start}.calendar-empty p{font-size:11px}}
+
+
+/* New school portal sections */
+.info-panel{display:flex;align-items:center;gap:20px;max-width:850px;margin:auto;padding:25px;background:var(--card);border:1px solid var(--line);border-radius:18px;box-shadow:var(--shadow)}
+.info-panel>span{font-size:42px;width:75px;height:75px;flex:0 0 75px;display:grid;place-items:center;background:var(--soft);border-radius:17px}
+.info-panel h3{margin:0 0 7px;color:var(--navy)}
+.info-panel p{margin:0 0 9px;color:var(--muted);font-size:13px;line-height:2}
+.info-panel small{color:#a77b2b;font-weight:900}
+.people-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:15px}
+.people-grid article{display:flex;flex-direction:column;align-items:center;text-align:center;gap:8px;padding:22px 15px;background:var(--card);border:1px solid var(--line);border-radius:16px;box-shadow:var(--shadow);transition:transform .2s,border-color .2s}
+.people-grid article:hover{transform:translateY(-4px);border-color:var(--gold)}
+.people-grid article>span{width:55px;height:55px;display:grid;place-items:center;background:var(--soft);border-radius:16px;font-size:29px}
+.people-grid b{color:var(--navy);font-size:14px}
+.people-grid small{color:var(--muted);font-size:11px;line-height:1.9}
+body.dark .people-grid b{color:#f0cb78}
+.tips-grid article>span{color:#a77b2b}
+.faq-list{max-width:850px;margin:auto;display:grid;gap:10px}
+.faq-list details{background:var(--card);border:1px solid var(--line);border-radius:13px;padding:0 19px;box-shadow:var(--shadow)}
+.faq-list summary{cursor:pointer;list-style:none;padding:17px 28px 17px 0;color:var(--navy);font-weight:900;font-size:13px;position:relative}
+.faq-list summary::-webkit-details-marker{display:none}
+.faq-list summary:before{content:"＋";position:absolute;right:0;color:#b48732;font-size:17px}
+.faq-list details[open] summary:before{content:"−"}
+.faq-list details p{margin:0;padding:0 28px 17px 0;color:var(--muted);font-size:12px;line-height:2}
+body.dark .faq-list summary{color:#f0cb78}
+@media(max-width:650px){.info-panel{align-items:flex-start;padding:18px;gap:13px}.info-panel>span{width:53px;height:53px;flex-basis:53px;font-size:29px}.info-panel h3{font-size:14px}.info-panel p{font-size:11px}.people-grid{grid-template-columns:1fr 1fr;gap:9px}.people-grid article{padding:17px 9px}.people-grid b{font-size:11px}.people-grid small{font-size:10px}.faq-list summary{font-size:12px;padding-top:15px;padding-bottom:15px}}
