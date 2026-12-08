@@ -12,3 +12,22 @@ body.dark{--ink:#e6edf3;--muted:#a9bac8;--paper:#101d2a;--card:#172a3c;--line:#2
 @media(max-width:850px){.topbar{padding:0 4%;gap:12px}.brand{font-size:12px}.brand-mark{width:40px;height:40px}nav{gap:13px;font-size:11px}.hero{padding:60px 6%}.hero-visual{transform:scale(.85);margin:0 -20px}.about-layout{grid-template-columns:1fr}.contact-inner{align-items:flex-start}}
 @media(max-width:650px){html{scroll-padding-top:75px}.topbar{height:70px;padding:0 4%;justify-content:space-between}.menu-btn{display:block;order:3}.theme-btn{margin-right:auto;order:2}.brand{order:1;font-size:11px}.brand small{font-size:9px}nav{display:none;position:absolute;top:70px;right:0;left:0;background:var(--card);padding:18px 6%;flex-direction:column;gap:15px;box-shadow:0 12px 20px #102b4618;border-bottom:1px solid var(--line)}nav.open{display:flex}nav a{font-size:13px}.hero{padding:48px 7%;min-height:520px}.hero-visual{display:none}.hero h1{font-size:37px}.hero p{font-size:13px}.hero-actions{gap:9px}.button{padding:11px 14px;font-size:11px}.ticker{align-items:flex-start;padding:13px 5%;gap:10px}.ticker div{line-height:1.8}.section{padding:58px 6%}.section-heading{margin-bottom:25px}.section-heading h2{font-size:24px}.stats{gap:8px}.stats article{padding:18px 5px}.stats b{font-size:17px}.stats span{font-size:10px}.service-grid{grid-template-columns:1fr 1fr;gap:10px}.service-card{padding:16px 13px;min-height:150px}.service-card b{font-size:12px}.service-card small{font-size:10px}.service-icon{font-size:24px}.activity-grid{grid-template-columns:1fr}.activity-card{padding:19px}.activity-card p{min-height:0}.notice-box{padding:17px;gap:10px;align-items:flex-start}.notice-box>span:first-child{font-size:25px}.notice-box h3{font-size:14px}.notice-box p{font-size:11px}.notice-badge{font-size:9px;padding:5px 8px}.contact-section{padding:42px 6%}.contact-inner{display:block}.contact-inner h2{font-size:25px}.contact-links{margin-top:23px;min-width:0}.contact-links a{font-size:11px}footer{flex-direction:column;text-align:center;gap:8px}}
 @media(prefers-reduced-motion:reduce){*,*:before,*:after{scroll-behavior:auto!important;transition:none!important}}
+
+/* School photo gallery placeholders */
+.gallery-section{padding-top:58px}
+.gallery-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:18px}
+.gallery-tile{overflow:hidden;border:1px solid var(--line);border-radius:18px;background:var(--card);box-shadow:var(--shadow)}
+.gallery-art{height:205px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;color:#fff;position:relative;overflow:hidden}
+.gallery-art:before,.gallery-art:after{content:"";position:absolute;border:1px solid #ffffff35;border-radius:50%;width:230px;height:230px}
+.gallery-art:after{width:310px;height:170px;transform:rotate(-28deg)}
+.gallery-art span{font-size:55px;filter:drop-shadow(0 8px 10px #0003);z-index:1}
+.gallery-art b{font-size:15px;z-index:1}
+.gallery-building .gallery-art{background:linear-gradient(135deg,#173d5a,#47758c)}
+.gallery-assembly .gallery-art{background:linear-gradient(135deg,#172d47,#7a6540)}
+.gallery-events .gallery-art{background:linear-gradient(135deg,#294c5a,#a17b43)}
+.gallery-caption{padding:15px 17px;display:flex;justify-content:space-between;align-items:center;gap:8px}
+.gallery-caption b{font-size:13px;color:var(--navy)}
+.gallery-caption small{font-size:10px;color:var(--muted)}
+.gallery-note{text-align:center;color:var(--muted);font-size:11px;margin:18px 0 0}
+body.dark .gallery-caption b{color:#f0cb78}
+@media(max-width:650px){.gallery-grid{grid-template-columns:1fr}.gallery-art{height:175px}.gallery-caption{padding:13px}.gallery-caption b{font-size:12px}}
