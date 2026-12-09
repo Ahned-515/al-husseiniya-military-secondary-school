@@ -343,13 +343,13 @@ if (menuBtn && nav) {
   const messages=document.getElementById("assistantMessages");
   const input=document.getElementById("assistantInput");
   const answers=[
-    {keys:["نتيجة","النتائج","درجات","رقم الجلوس"],text:"للاستعلام عن النتيجة، افتح قسم النتائج واكتب الاسم بالكامل ورقم الجلوس كما هما في سجلات المدرسة.",href:"#results",label:"الانتقال إلى النتائج"},
-    {keys:["كتاب","كتب","مكتبة","الكتب الدراسية"],text:"يمكنك فتح المكتبة التعليمية من الموقع، كما يوجد رابط الكتب الرسمية لطلاب البكالوريا ضمن الخدمات التعليمية.",href:"#library",label:"فتح المكتبة التعليمية"},
+    {keys:["نتيجة","النتائج","درجات","رقم الجلوس"],text:"للاستعلام عن النتيجة، افتح قسم النتائج واكتب الاسم بالكامل ورقم الجلوس كما هما في سجلات المدرسة.",href:"results.html",label:"الانتقال إلى النتائج"},
+    {keys:["كتاب","كتب","مكتبة","الكتب الدراسية"],text:"يمكنك فتح المكتبة التعليمية من الموقع، كما يوجد رابط الكتب الرسمية لطلاب البكالوريا ضمن الخدمات التعليمية.",href:"library.html",label:"فتح المكتبة التعليمية"},
     {keys:["حساب","تسجيل","دخول","ولي أمر","طالب"],text:"من بوابة الطالب يمكنك إنشاء حساب طالب أو ولي أمر أو معلم. الحسابات الجديدة تنتظر اعتماد إدارة المدرسة.",href:"portal.html",label:"فتح بوابة المدرسة"},
     {keys:["شكوى","اقتراح","رسالة"],text:"أرسل الشكاوى والمقترحات من داخل بوابة المدرسة بعد تسجيل الدخول واعتماد الحساب.",href:"portal.html",label:"فتح بوابة المدرسة"},
-    {keys:["جدول","امتحان","موعد","تقويم"],text:"تظهر الجداول والمواعيد بعد اعتمادها ونشرها من إدارة المدرسة.",href:"#timetable",label:"عرض الجداول"},
-    {keys:["تواصل","واتساب","بريد","هاتف"],text:"يمكنك التواصل عبر البريد الإلكتروني أو واتساب المدرسة من قسم تواصل معنا.",href:"#contact",label:"قنوات التواصل"},
-    {keys:["مدير","المدير","وكيلة","العنوان"],text:"تجد بيانات الإدارة وعنوان المدرسة ومواعيد الدراسة في قسم عن المدرسة، ويمكن مراجعة بيانات التواصل الرسمية.",href:"#about",label:"عن المدرسة"}
+    {keys:["جدول","امتحان","موعد","تقويم"],text:"تظهر الجداول والمواعيد بعد اعتمادها ونشرها من إدارة المدرسة.",href:"timetable.html",label:"عرض الجداول"},
+    {keys:["تواصل","واتساب","بريد","هاتف"],text:"يمكنك التواصل عبر البريد الإلكتروني أو واتساب المدرسة من قسم تواصل معنا.",href:"contact.html",label:"قنوات التواصل"},
+    {keys:["مدير","المدير","وكيلة","العنوان"],text:"تجد بيانات الإدارة وعنوان المدرسة ومواعيد الدراسة في قسم عن المدرسة، ويمكن مراجعة بيانات التواصل الرسمية.",href:"about.html",label:"عن المدرسة"}
   ];
   function addMessage(text,kind="user",link){
     const row=document.createElement("div");row.className=kind==="user"?"assistant-user":"assistant-bot";row.textContent=text;
@@ -361,7 +361,7 @@ if (menuBtn && nav) {
     const q=question.toLocaleLowerCase("ar");
     const found=answers.find(item=>item.keys.some(key=>q.includes(key)));
     if(found)addMessage(found.text,"bot",{href:found.href,label:found.label});
-    else addMessage("لم أجد إجابة مؤكدة لهذا السؤال في معلومات المدرسة المنشورة. يمكنك التواصل مع المدرسة من قسم التواصل للحصول على رد رسمي.","bot",{href:"#contact",label:"تواصل مع المدرسة"});
+    else addMessage("لم أجد إجابة مؤكدة لهذا السؤال في معلومات المدرسة المنشورة. يمكنك التواصل مع المدرسة من قسم التواصل للحصول على رد رسمي.","bot",{href:"contact.html",label:"تواصل مع المدرسة"});
   }
   toggle.addEventListener("click",()=>{panel.hidden=!panel.hidden;toggle.setAttribute("aria-expanded",String(!panel.hidden));if(!panel.hidden)input.focus();});
   document.getElementById("assistantClose")?.addEventListener("click",()=>{panel.hidden=true;toggle.setAttribute("aria-expanded","false");});
