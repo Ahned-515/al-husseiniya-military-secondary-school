@@ -538,3 +538,27 @@ body.dark .leadership-info h3{color:#f0cb78}
 body.dark .education-link-card b{color:#f0cb78}
 @media(max-width:850px){.education-links-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
 @media(max-width:560px){.leadership-grid{grid-template-columns:1fr;max-width:380px}.leadership-photo-wrap{height:290px}.education-links-grid{grid-template-columns:1fr}.education-link-card{padding:15px}}
+
+
+/* Homepage visual hierarchy and consistent section rhythm */
+.home-quick-access{padding-top:38px;padding-bottom:42px}
+.home-quick-access .section-heading{margin-bottom:24px}
+.home-quick-access .quick-links{max-width:100%;padding:0;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px}
+.home-quick-access .quick-links a{min-height:76px;padding:15px 17px;border-radius:16px}
+.home-news-section{padding-top:48px;padding-bottom:48px}
+.school-leadership-section,.education-links-section{padding-top:48px;padding-bottom:48px}
+.school-leadership-section{background:var(--soft)}
+.education-links-section{background:var(--card);border:1px solid var(--line)}
+.home-news-section .section-heading,.school-leadership-section .section-heading,.education-links-section .section-heading{margin-bottom:26px}
+@media(max-width:850px){.home-quick-access .quick-links{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:560px){
+ .home-quick-access{padding:32px 15px}
+ .home-quick-access .quick-links{grid-template-columns:1fr;gap:9px}
+ .home-quick-access .quick-links a{min-height:68px}
+ .home-news-section,.school-leadership-section,.education-links-section{padding-top:34px;padding-bottom:34px}
+ .leadership-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+ .leadership-photo-wrap{height:190px}
+ .leadership-info{padding:12px 8px 14px}
+ .leadership-info h3{font-size:14px}
+}
+@media(max-width:380px){.leadership-grid{grid-template-columns:1fr}.leadership-photo-wrap{height:240px}}
