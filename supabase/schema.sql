@@ -536,3 +536,17 @@ grant select, insert, delete on public.school_result_lookup_attempts to service_
 
 alter table public.user_profiles add column if not exists is_site_admin boolean not null default false;
 grant update on public.user_profiles to service_role;
+
+drop policy if exists "Users read own profile or admins read all" on public.user_profiles;
+drop policy if exists "Users read own profile guardians read linked students admins read all" on public.user_profiles;
+create policy "Users read own profile guardians read linked students admins read all"
+on public.user_profiles for select to authenticated using (
+  id = (select auth.uid())
+  or ((select auth.jwt()) -> 'app_metadata' ->> 'role') = 'admin'
+  or exists (
+    select 1 from public.guardian_student_links gl
+    where gl.guardian_id = (select auth.uid())
+      and gl.student_id = user_profiles.id
+      and gl.status = 'approved'
+  )
+);
