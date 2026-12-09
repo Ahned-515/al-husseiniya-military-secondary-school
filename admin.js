@@ -382,6 +382,9 @@
       {name:"explanation",label:"شرح الإجابة",type:"textarea"},
       {name:"is_published",label:"نشر السؤال",type:"checkbox",value:true}
     ]},
+    notifications: { title:"مركز الإشعارات", table:"school_notifications", columns:"id,title,body,notification_type,is_published,created_at", fields:[{name:"title",label:"عنوان الإشعار",required:true},{name:"body",label:"التفاصيل",type:"textarea"},{name:"notification_type",label:"نوع الإشعار",type:"select",options:[["general","عام"],["exam","امتحان"],["urgent","عاجل"],["activity","نشاط"]],value:"general"},{name:"is_published",label:"إرسال ونشر الإشعار",type:"checkbox",value:true}]},
+    archive: { title:"أرشيف الأنشطة العسكرية", table:"school_military_archive", columns:"id,title,description,activity_date,image_url,is_published,created_at", fields:[{name:"title",label:"عنوان النشاط",required:true},{name:"description",label:"وصف النشاط",type:"textarea"},{name:"activity_date",label:"تاريخ النشاط",type:"date"},{name:"image_file",label:"صورة النشاط",type:"file"},{name:"is_published",label:"نشر في الأرشيف",type:"checkbox",value:true}]},
+    attendance: { title:"الحضور والغياب", table:"school_attendance", columns:"id,student_id,attendance_date,status,notes,created_at", fields:[{name:"student_id",label:"الطالب المعتمد",type:"select",options:[],required:true},{name:"attendance_date",label:"تاريخ اليوم",type:"date",required:true,value:new Date().toISOString().slice(0,10)},{name:"status",label:"حالة الحضور",type:"select",options:[["present","حاضر"],["absent","غائب"],["late","متأخر"],["excused","غياب بعذر"]],value:"present"},{name:"notes",label:"ملاحظات"}]},
     results: { title:"نتائج الطلاب", table:"school_results", columns:"id,student_id,student_name,academic_year,grade,seat_number,total,max_total,details,is_published,created_at", fields:[
       {name:"student_id",label:"ربط بحساب طالب (اختياري)",type:"select",options:[],required:false},
       {name:"student_name",label:"اسم الطالب كما في كشف المدرسة",required:true},
@@ -521,16 +524,16 @@
       }
       const editId = moduleForm.dataset.editId;
       const imageInput = moduleForm.elements.namedItem("image_file");
-      if (["teachers","union"].includes(view) && imageInput?.files?.[0]) {
+      if (["teachers","union","archive"].includes(view) && imageInput?.files?.[0]) {
         const file=imageInput.files[0];
         if(!["image/jpeg","image/png","image/webp"].includes(file.type) || file.size>5*1024*1024){save.disabled=false;return moduleMessage("اختر صورة JPG أو PNG أو WEBP لا تتجاوز 5 ميجابايت.",true);}
         const ext={"image/jpeg":"jpg","image/png":"png","image/webp":"webp"}[file.type];
-        const path="people/"+view+"/"+crypto.randomUUID()+"."+ext;
+        const path=(view==="archive"?"archive/":"people/"+view+"/")+crypto.randomUUID()+"."+ext;
         const up=await client.storage.from("school-branding").upload(path,file,{contentType:file.type,cacheControl:"3600",upsert:false});
         if(up.error){save.disabled=false;return moduleMessage("تعذر رفع الصورة: "+up.error.message,true);}
         payload.image_url=client.storage.from("school-branding").getPublicUrl(path).data.publicUrl;
       }
-      if (editId && def.table === "school_content") payload.updated_at = new Date().toISOString();
+      if (view === "attendance" && !editId) payload.created_by = currentUser.id;\n      if (editId && def.table === "school_content") payload.updated_at = new Date().toISOString();
       const oldStoragePath = moduleForm.dataset.oldStoragePath || "";
       const query = client.from(def.table);
       const {error} = editId ? await query.update(payload).eq("id",editId) : await query.insert(payload);
@@ -563,8 +566,8 @@
       const body = el("p","",item.description || item.bio || item.body || item.teacher_name || item.class_name || item.role_title || item.academic_year || "");
       const meta = el("small","module-meta",item.is_published ? "منشور" : "مسودة");
       card.append(heading,body,meta);
-      if (["teachers","union"].includes(view) && item.image_url) {
-        const photo=el("img","people-admin-photo");photo.src=item.image_url;photo.alt=item.display_name||item.member_name||"صورة العضو";photo.loading="lazy";card.prepend(photo);
+      if (["teachers","union","archive"].includes(view) && item.image_url) {
+        const photo=el("img","people-admin-photo");photo.src=item.image_url;photo.alt=item.display_name||item.member_name||item.title||"صورة العضو";photo.loading="lazy";card.prepend(photo);
       }
       if (view === "results") {
         const student = el("small","module-meta","رقم الجلوس: "+(item.seat_number || "—")+" • المجموع: "+(item.total ?? "—")+"/"+(item.max_total ?? "—"));
@@ -807,7 +810,7 @@
       document.querySelectorAll(".side-link").forEach(item => item.classList.remove("active"));
       button.classList.add("active");
       const view = button.dataset.view;
-      const labels = {overview:"لوحة الإدارة",honors:"لوحة شرف المتفوقين",homework:"الواجبات المدرسية",questions:"بنك الأسئلة",serviceRequests:"طلبات الخدمات",news:"الأخبار والإعلانات",gallery:"معرض الصور",content:"محتوى الموقع",timetable:"الجداول الدراسية",events:"الامتحانات والفعاليات",library:"المكتبة التعليمية",results:"النتائج",teachers:"هيئة التدريس",union:"اتحاد الطلاب",users:"المستخدمون",messages:"الشكاوى والمقترحات",settings:"الإعدادات"};
+      const labels = {overview:"لوحة الإدارة",notifications:"مركز الإشعارات",archive:"أرشيف الأنشطة العسكرية",attendance:"الحضور والغياب",honors:"لوحة شرف المتفوقين",homework:"الواجبات المدرسية",questions:"بنك الأسئلة",serviceRequests:"طلبات الخدمات",news:"الأخبار والإعلانات",gallery:"معرض الصور",content:"محتوى الموقع",timetable:"الجداول الدراسية",events:"الامتحانات والفعاليات",library:"المكتبة التعليمية",results:"النتائج",teachers:"هيئة التدريس",union:"اتحاد الطلاب",users:"المستخدمون",messages:"الشكاوى والمقترحات",settings:"الإعدادات"};
       $("pageTitle").textContent = labels[view] || "لوحة الإدارة";
       modulePanel.hidden = true;
       $("welcomeCard").hidden = view !== "overview";
