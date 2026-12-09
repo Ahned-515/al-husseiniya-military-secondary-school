@@ -533,3 +533,6 @@ for delete to authenticated using (((select auth.jwt())->'app_metadata'->>'role'
 grant select on public.school_results, public.user_profiles, public.school_gallery to service_role;
 grant select, insert on public.guardian_student_links to service_role;
 grant select, insert, delete on public.school_result_lookup_attempts to service_role;
+
+alter table public.user_profiles add column if not exists is_site_admin boolean not null default false;
+grant update on public.user_profiles to service_role;
