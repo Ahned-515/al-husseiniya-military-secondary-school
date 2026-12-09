@@ -34,13 +34,13 @@ create policy "Admins can insert school news"
   on public.school_news for insert to authenticated
   with check (
     ((select auth.jwt()) -> 'app_metadata' ->> 'role') = 'admin'
-    and created_by = auth.uid()
+    and created_by = (select auth.uid())
   );
 
 drop policy if exists "Admins can update school news" on public.school_news;
 create policy "Admins can update school news"
   on public.school_news for update to authenticated
-  using ((auth.jwt() -> 'app_metadata' ->> 'role') = 'admin')
+  using (((select auth.jwt()) -> 'app_metadata' ->> 'role') = 'admin')
   with check ((auth.jwt() -> 'app_metadata' ->> 'role') = 'admin');
 
 drop policy if exists "Admins can delete school news" on public.school_news;
@@ -71,7 +71,9 @@ create index if not exists school_gallery_published_created_idx
   on public.school_gallery (is_published, created_at desc);
 
 alter table public.school_gallery enable row level security;
-grant select, insert, update, delete on public.school_gallery to anon, authenticated;
+revoke all on public.school_gallery from anon, authenticated;
+grant select on public.school_gallery to anon, authenticated;
+grant insert, update, delete on public.school_gallery to authenticated;
 
 drop policy if exists "Public can read published school gallery" on public.school_gallery;
 drop policy if exists "Admins can read all school gallery" on public.school_gallery;
@@ -124,3 +126,261 @@ create policy "Admins can delete school gallery files"
     bucket_id = 'school-gallery'
     and (select auth.jwt() -> 'app_metadata' ->> 'role') = 'admin'
   );
+
+
+-- Additional school portal modules: profiles, complaints, guardian links,
+-- timetable, calendar, library, results, content management and settings.
+create schema if not exists private;
+revoke all on schema private from public, anon, authenticated;
+
+create table if not exists public.user_profiles (
+  id uuid primary key references auth.users(id) on delete cascade,
+  display_name text not null default '',
+  phone text not null default '',
+  role text not null default 'student' check (role in ('student','guardian','teacher')),
+  status text not null default 'pending' check (status in ('pending','approved','rejected')),
+  grade text not null default '',
+  class_name text not null default '',
+  seat_number text not null default '',
+  created_at timestamptz not null default now(),
+  updated_at timestamptz not null default now()
+);
+alter table public.user_profiles enable row level security;
+revoke all on public.user_profiles from anon, authenticated;
+grant select, update on public.user_profiles to authenticated;
+drop policy if exists "Users read own profile or admins read all" on public.user_profiles;
+create policy "Users read own profile or admins read all" on public.user_profiles
+for select to authenticated using (id = (select auth.uid()) or ((select auth.jwt()) -> 'app_metadata' ->> 'role') = 'admin');
+drop policy if exists "Admins manage profiles" on public.user_profiles;
+create policy "Admins manage profiles" on public.user_profiles
+for update to authenticated using (((select auth.jwt()) -> 'app_metadata' ->> 'role') = 'admin')
+with check (((select auth.jwt()) -> 'app_metadata' ->> 'role') = 'admin');
+
+create or replace function private.handle_new_school_user()
+returns trigger language plpgsql security definer set search_path = ''
+as $$
+declare requested_role text;
+begin
+  requested_role := coalesce(new.raw_user_meta_data ->> 'requested_role', 'student');
+  if requested_role not in ('student','guardian','teacher') then requested_role := 'student'; end if;
+  insert into public.user_profiles (id,display_name,phone,role,status,grade,class_name,seat_number)
+  values (new.id,coalesce(new.raw_user_meta_data ->> 'display_name',''),
+    coalesce(new.raw_user_meta_data ->> 'phone',''),requested_role,'pending',
+    coalesce(new.raw_user_meta_data ->> 'grade',''),coalesce(new.raw_user_meta_data ->> 'class_name',''),
+    coalesce(new.raw_user_meta_data ->> 'seat_number',''))
+  on conflict (id) do nothing;
+  return new;
+end;
+$$;
+revoke all on function private.handle_new_school_user() from public, anon, authenticated;
+drop trigger if exists on_auth_user_created_school_profile on auth.users;
+create trigger on_auth_user_created_school_profile after insert on auth.users
+for each row execute function private.handle_new_school_user();
+
+create table if not exists public.guardian_student_links (
+  id uuid primary key default gen_random_uuid(),
+  guardian_id uuid not null references auth.users(id) on delete cascade,
+  student_id uuid not null references auth.users(id) on delete cascade,
+  status text not null default 'pending' check (status in ('pending','approved','rejected')),
+  relationship text not null default '',
+  created_at timestamptz not null default now(),
+  unique (guardian_id,student_id),
+  check (guardian_id <> student_id)
+);
+alter table public.guardian_student_links enable row level security;
+revoke all on public.guardian_student_links from anon, authenticated;
+grant select, insert, update, delete on public.guardian_student_links to authenticated;
+drop policy if exists "Guardians and linked students read link" on public.guardian_student_links;
+create policy "Guardians and linked students read link" on public.guardian_student_links
+for select to authenticated using (guardian_id=(select auth.uid()) or student_id=(select auth.uid()) or ((select auth.jwt())->'app_metadata'->>'role')='admin');
+drop policy if exists "Approved guardians request student link" on public.guardian_student_links;
+create policy "Approved guardians request student link" on public.guardian_student_links
+for insert to authenticated with check (guardian_id=(select auth.uid()) and exists (
+  select 1 from public.user_profiles p where p.id=(select auth.uid()) and p.role='guardian' and p.status='approved'
+));
+drop policy if exists "Admins review guardian links" on public.guardian_student_links;
+create policy "Admins review guardian links" on public.guardian_student_links
+for update to authenticated using (((select auth.jwt())->'app_metadata'->>'role')='admin')
+with check (((select auth.jwt())->'app_metadata'->>'role')='admin');
+drop policy if exists "Admins remove guardian links" on public.guardian_student_links;
+create policy "Admins remove guardian links" on public.guardian_student_links
+for delete to authenticated using (((select auth.jwt())->'app_metadata'->>'role')='admin');
+
+create table if not exists public.school_complaints (
+  id uuid primary key default gen_random_uuid(),
+  submitted_by uuid not null references auth.users(id) on delete cascade,
+  related_student_id uuid references auth.users(id) on delete set null,
+  category text not null default 'اقتراح',
+  subject text not null check (char_length(subject) between 3 and 180),
+  message text not null check (char_length(message) between 5 and 5000),
+  status text not null default 'new' check (status in ('new','in_progress','resolved','closed')),
+  admin_reply text not null default '',
+  replied_by uuid references auth.users(id) on delete set null,
+  created_at timestamptz not null default now(),
+  replied_at timestamptz
+);
+alter table public.school_complaints enable row level security;
+revoke all on public.school_complaints from anon, authenticated;
+grant select, insert, update on public.school_complaints to authenticated;
+drop policy if exists "Users read own complaints admins read all" on public.school_complaints;
+create policy "Users read own complaints admins read all" on public.school_complaints
+for select to authenticated using (submitted_by=(select auth.uid()) or ((select auth.jwt())->'app_metadata'->>'role')='admin');
+drop policy if exists "Approved users submit complaints" on public.school_complaints;
+create policy "Approved users submit complaints" on public.school_complaints
+for insert to authenticated with check (
+  submitted_by=(select auth.uid())
+  and exists (select 1 from public.user_profiles p where p.id=(select auth.uid()) and p.status='approved')
+  and (related_student_id is null or related_student_id=(select auth.uid()) or exists (
+    select 1 from public.guardian_student_links gl where gl.guardian_id=(select auth.uid())
+    and gl.student_id=related_student_id and gl.status='approved'
+  ))
+);
+drop policy if exists "Admins respond to complaints" on public.school_complaints;
+create policy "Admins respond to complaints" on public.school_complaints
+for update to authenticated using (((select auth.jwt())->'app_metadata'->>'role')='admin')
+with check (((select auth.jwt())->'app_metadata'->>'role')='admin');
+
+create table if not exists public.school_timetable (
+  id uuid primary key default gen_random_uuid(), stage text not null default '', grade text not null default '',
+  class_name text not null default '', weekday smallint not null check (weekday between 0 and 6),
+  period_number smallint not null check (period_number between 1 and 12), subject text not null,
+  teacher_name text not null default '', starts_at time, ends_at time,
+  is_published boolean not null default false, created_at timestamptz not null default now()
+);
+alter table public.school_timetable enable row level security;
+revoke all on public.school_timetable from anon, authenticated;
+grant select on public.school_timetable to anon, authenticated;
+grant insert, update, delete on public.school_timetable to authenticated;
+drop policy if exists "Public reads published timetable admins read all" on public.school_timetable;
+create policy "Public reads published timetable admins read all" on public.school_timetable
+for select to anon, authenticated using (is_published or ((select auth.jwt())->'app_metadata'->>'role')='admin');
+drop policy if exists "Admins manage timetable" on public.school_timetable;
+create policy "Admins manage timetable" on public.school_timetable
+for all to authenticated using (((select auth.jwt())->'app_metadata'->>'role')='admin')
+with check (((select auth.jwt())->'app_metadata'->>'role')='admin');
+
+create table if not exists public.school_events (
+  id uuid primary key default gen_random_uuid(),
+  event_type text not null default 'activity' check (event_type in ('exam','activity','meeting','holiday','other')),
+  title text not null check (char_length(title) between 3 and 180),
+  description text not null default '', starts_at timestamptz, ends_at timestamptz,
+  location text not null default '', external_url text not null default '',
+  is_published boolean not null default false, created_at timestamptz not null default now()
+);
+alter table public.school_events enable row level security;
+revoke all on public.school_events from anon, authenticated;
+grant select on public.school_events to anon, authenticated;
+grant insert, update, delete on public.school_events to authenticated;
+drop policy if exists "Public reads published events admins read all" on public.school_events;
+create policy "Public reads published events admins read all" on public.school_events
+for select to anon, authenticated using (is_published or ((select auth.jwt())->'app_metadata'->>'role')='admin');
+drop policy if exists "Admins manage events" on public.school_events;
+create policy "Admins manage events" on public.school_events
+for all to authenticated using (((select auth.jwt())->'app_metadata'->>'role')='admin')
+with check (((select auth.jwt())->'app_metadata'->>'role')='admin');
+
+create table if not exists public.school_library (
+  id uuid primary key default gen_random_uuid(), title text not null check (char_length(title) between 2 and 180),
+  description text not null default '', subject text not null default '', stage text not null default '',
+  grade text not null default '', track text not null default '',
+  resource_type text not null default 'link' check (resource_type in ('link','pdf','document','video')),
+  resource_url text not null default '', storage_path text not null default '',
+  is_published boolean not null default false, created_at timestamptz not null default now(),
+  check (resource_url='' or resource_url ~ '^https?://')
+);
+alter table public.school_library enable row level security;
+revoke all on public.school_library from anon, authenticated;
+grant select on public.school_library to anon, authenticated;
+grant insert, update, delete on public.school_library to authenticated;
+drop policy if exists "Public reads published library admins read all" on public.school_library;
+create policy "Public reads published library admins read all" on public.school_library
+for select to anon, authenticated using (is_published or ((select auth.jwt())->'app_metadata'->>'role')='admin');
+drop policy if exists "Admins manage library" on public.school_library;
+create policy "Admins manage library" on public.school_library
+for all to authenticated using (((select auth.jwt())->'app_metadata'->>'role')='admin')
+with check (((select auth.jwt())->'app_metadata'->>'role')='admin');
+
+create table if not exists public.school_results (
+  id uuid primary key default gen_random_uuid(), student_id uuid not null references auth.users(id) on delete cascade,
+  student_name text not null default '', academic_year text not null default '', grade text not null default '',
+  seat_number text not null default '', total numeric(8,2), max_total numeric(8,2),
+  details jsonb not null default '{}'::jsonb, is_published boolean not null default false,
+  created_at timestamptz not null default now(), check (total is null or total>=0), check (max_total is null or max_total>0)
+);
+create index if not exists school_results_student_idx on public.school_results(student_id,academic_year);
+create index if not exists school_results_public_lookup_idx on public.school_results(lower(student_name),seat_number) where is_published=true;
+alter table public.school_results enable row level security;
+revoke all on public.school_results from anon, authenticated;
+grant select, insert, update, delete on public.school_results to authenticated;
+drop policy if exists "Students guardians and admins read results" on public.school_results;
+create policy "Students guardians and admins read results" on public.school_results
+for select to authenticated using (
+  (is_published and (student_id=(select auth.uid()) or exists (
+    select 1 from public.guardian_student_links gl where gl.guardian_id=(select auth.uid())
+    and gl.student_id=school_results.student_id and gl.status='approved'
+  ))) or ((select auth.jwt())->'app_metadata'->>'role')='admin'
+);
+drop policy if exists "Admins manage results" on public.school_results;
+create policy "Admins manage results" on public.school_results
+for all to authenticated using (((select auth.jwt())->'app_metadata'->>'role')='admin')
+with check (((select auth.jwt())->'app_metadata'->>'role')='admin');
+
+create table if not exists public.school_content (
+  id uuid primary key default gen_random_uuid(), slug text not null unique, title text not null,
+  body text not null default '', sort_order integer not null default 0,
+  is_published boolean not null default false, updated_at timestamptz not null default now()
+);
+alter table public.school_content enable row level security;
+revoke all on public.school_content from anon, authenticated;
+grant select on public.school_content to anon, authenticated;
+grant insert, update, delete on public.school_content to authenticated;
+drop policy if exists "Public reads published content admins read all" on public.school_content;
+create policy "Public reads published content admins read all" on public.school_content
+for select to anon, authenticated using (is_published or ((select auth.jwt())->'app_metadata'->>'role')='admin');
+drop policy if exists "Admins manage content" on public.school_content;
+create policy "Admins manage content" on public.school_content
+for all to authenticated using (((select auth.jwt())->'app_metadata'->>'role')='admin')
+with check (((select auth.jwt())->'app_metadata'->>'role')='admin');
+
+create table if not exists public.school_settings (
+  id boolean primary key default true check (id),
+  school_name text not null default 'مدرسة الحسينية الثانوية العسكرية',
+  principal_name text not null default 'الأستاذ محمد علي سلامة',
+  vice_principal_name text not null default 'الأستاذة نعيمة رزق',
+  address text not null default 'شارع المدارس، مدينة الحسينية، محافظة الشرقية',
+  official_email text not null default 'info.husseiniya.school@gmail.com',
+  whatsapp text not null default '01505964788',
+  facebook_url text not null default 'https://www.facebook.com/groups/thanwyabanen/',
+  study_hours text not null default '7 صباحًا إلى 2 ظهرًا',
+  description text not null default '', updated_at timestamptz not null default now()
+);
+insert into public.school_settings(id) values(true) on conflict(id) do nothing;
+alter table public.school_settings enable row level security;
+revoke all on public.school_settings from anon, authenticated;
+grant select on public.school_settings to anon, authenticated;
+grant update on public.school_settings to authenticated;
+drop policy if exists "Public reads school settings" on public.school_settings;
+create policy "Public reads school settings" on public.school_settings for select to anon, authenticated using(true);
+drop policy if exists "Admins update school settings" on public.school_settings;
+create policy "Admins update school settings" on public.school_settings
+for update to authenticated using (((select auth.jwt())->'app_metadata'->>'role')='admin')
+with check (((select auth.jwt())->'app_metadata'->>'role')='admin');
+
+create table if not exists public.school_result_lookup_attempts (
+  ip_hash text not null, created_at timestamptz not null default now()
+);
+create index if not exists school_result_lookup_attempts_ip_time_idx on public.school_result_lookup_attempts(ip_hash,created_at desc);
+alter table public.school_result_lookup_attempts enable row level security;
+revoke all on public.school_result_lookup_attempts from anon, authenticated;
+grant select, insert, delete on public.school_result_lookup_attempts to service_role;
+
+insert into storage.buckets(id,name,public,file_size_limit,allowed_mime_types)
+values ('school-library','school-library',true,31457280,
+  array['application/pdf','image/jpeg','image/png','image/webp','application/msword','application/vnd.openxmlformats-officedocument.wordprocessingml.document'])
+on conflict(id) do update set public=excluded.public,file_size_limit=excluded.file_size_limit,allowed_mime_types=excluded.allowed_mime_types;
+drop policy if exists "Admins upload school library files" on storage.objects;
+create policy "Admins upload school library files" on storage.objects for insert to authenticated
+with check (bucket_id='school-library' and ((select auth.jwt())->'app_metadata'->>'role')='admin');
+drop policy if exists "Admins delete school library files" on storage.objects;
+create policy "Admins delete school library files" on storage.objects for delete to authenticated
+using (bucket_id='school-library' and ((select auth.jwt())->'app_metadata'->>'role')='admin');
