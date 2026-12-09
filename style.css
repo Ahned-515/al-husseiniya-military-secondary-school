@@ -215,3 +215,19 @@ body.english-mode .about-layout,body.english-mode .teacher-card{direction:ltr}
   nav{top:70px;max-height:calc(100vh - 78px)}
   .quick-links{grid-template-columns:repeat(2,minmax(0,1fr))}
 }
+
+
+/* School calendar filters and event cards */
+.calendar-filters{display:flex;flex-wrap:wrap;justify-content:center;gap:9px;margin:0 auto 22px}
+.calendar-filter{border:1px solid var(--line);background:var(--card);color:var(--muted);padding:10px 17px;border-radius:999px;font:inherit;font-size:12px;font-weight:800;cursor:pointer;transition:.2s}
+.calendar-filter:hover,.calendar-filter.is-active{background:var(--navy);border-color:var(--navy);color:#fff}
+.calendar-events-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:15px}
+.calendar-event-card{position:relative;overflow:hidden;display:flex;flex-direction:column;align-items:flex-start;gap:9px;min-width:0;padding:20px;background:var(--card);border:1px solid var(--line);border-radius:17px;box-shadow:var(--shadow)}
+.calendar-event-card:before{content:"";position:absolute;inset:0 0 0 auto;width:4px;background:var(--gold)}
+.calendar-event-card.event-exam:before{background:#c58a32}.calendar-event-card.event-activity:before{background:#23866c}.calendar-event-card.event-meeting:before{background:#477bb4}.calendar-event-card.event-holiday:before{background:#8a68b4}
+.calendar-event-type{display:inline-flex;padding:5px 11px;border-radius:999px;background:var(--soft);color:var(--navy);font-size:11px;font-weight:900}
+.calendar-event-card h3{margin:2px 0 0;color:var(--navy);font-size:16px}.calendar-event-card p{margin:0;color:var(--muted);font-size:12px;line-height:1.9;white-space:pre-line}
+.calendar-event-date{color:#a77b2b;font-size:12px;font-weight:900}.calendar-event-meta{color:var(--muted);font-size:11px}
+body.dark .calendar-event-card h3,body.dark .calendar-event-type{color:#f0cb78}
+@media(max-width:850px){.calendar-events-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:560px){.calendar-events-grid{grid-template-columns:1fr}.calendar-filters{justify-content:flex-start;overflow-x:auto;flex-wrap:nowrap;padding:2px 0 8px}.calendar-filter{flex:0 0 auto;padding:9px 13px}}
