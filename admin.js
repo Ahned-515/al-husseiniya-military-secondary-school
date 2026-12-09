@@ -336,18 +336,20 @@
       {name:"resource_file",label:"رفع ملف (اختياري)",type:"file"},
       {name:"is_published",label:"إتاحة المورد للطلاب",type:"checkbox",value:true}
     ]},
-    teachers: { title:"هيئة التدريس", table:"school_teachers", columns:"id,display_name,subject,bio,sort_order,is_published,created_at", fields:[
+    teachers: { title:"هيئة التدريس", table:"school_teachers", columns:"id,display_name,subject,bio,image_url,sort_order,is_published,created_at", fields:[
       {name:"display_name",label:"اسم المعلم",required:true},
       {name:"subject",label:"التخصص أو المادة",required:true},
       {name:"bio",label:"نبذة مختصرة",type:"textarea"},
+      {name:"image_file",label:"صورة المعلم (من الهاتف)",type:"file"},
       {name:"sort_order",label:"ترتيب العرض",type:"number",value:"0"},
       {name:"is_published",label:"إظهار في دليل المعلمين",type:"checkbox",value:true}
     ]},
-    union: { title:"اتحاد الطلاب", table:"school_student_union", columns:"id,member_name,committee,role_title,description,academic_year,is_published,created_at", fields:[
+    union: { title:"اتحاد الطلاب", table:"school_student_union", columns:"id,member_name,committee,role_title,description,image_url,academic_year,is_published,created_at", fields:[
       {name:"member_name",label:"اسم الطالب (اختياري)"},
       {name:"committee",label:"اللجنة أو النشاط",required:true},
       {name:"role_title",label:"الدور أو المنصب"},
       {name:"description",label:"وصف المشاركة",type:"textarea"},
+      {name:"image_file",label:"صورة عضو الاتحاد (من الهاتف)",type:"file"},
       {name:"academic_year",label:"العام الدراسي"},
       {name:"is_published",label:"نشر البيانات",type:"checkbox",value:true}
     ]},
@@ -439,7 +441,7 @@
     control.id = "mf_" + field.name;
     control.name = field.name;
     control.required = Boolean(field.required);
-    if (field.type === "file") control.accept = ".pdf,.doc,.docx";
+    if (field.type === "file") control.accept = field.name === "image_file" ? "image/jpeg,image/png,image/webp" : ".pdf,.doc,.docx";
     wrap.append(label,control);
     return wrap;
   }
@@ -518,6 +520,16 @@
         if (!payload.resource_type || payload.resource_type === "link") payload.resource_type = file.type === "application/pdf" ? "pdf" : "document";
       }
       const editId = moduleForm.dataset.editId;
+      const imageInput = moduleForm.elements.namedItem("image_file");
+      if (["teachers","union"].includes(view) && imageInput?.files?.[0]) {
+        const file=imageInput.files[0];
+        if(!["image/jpeg","image/png","image/webp"].includes(file.type) || file.size>5*1024*1024){save.disabled=false;return moduleMessage("اختر صورة JPG أو PNG أو WEBP لا تتجاوز 5 ميجابايت.",true);}
+        const ext={"image/jpeg":"jpg","image/png":"png","image/webp":"webp"}[file.type];
+        const path="people/"+view+"/"+crypto.randomUUID()+"."+ext;
+        const up=await client.storage.from("school-branding").upload(path,file,{contentType:file.type,cacheControl:"3600",upsert:false});
+        if(up.error){save.disabled=false;return moduleMessage("تعذر رفع الصورة: "+up.error.message,true);}
+        payload.image_url=client.storage.from("school-branding").getPublicUrl(path).data.publicUrl;
+      }
       if (editId && def.table === "school_content") payload.updated_at = new Date().toISOString();
       const oldStoragePath = moduleForm.dataset.oldStoragePath || "";
       const query = client.from(def.table);
@@ -551,6 +563,9 @@
       const body = el("p","",item.description || item.bio || item.body || item.teacher_name || item.class_name || item.role_title || item.academic_year || "");
       const meta = el("small","module-meta",item.is_published ? "منشور" : "مسودة");
       card.append(heading,body,meta);
+      if (["teachers","union"].includes(view) && item.image_url) {
+        const photo=el("img","people-admin-photo");photo.src=item.image_url;photo.alt=item.display_name||item.member_name||"صورة العضو";photo.loading="lazy";card.prepend(photo);
+      }
       if (view === "results") {
         const student = el("small","module-meta","رقم الجلوس: "+(item.seat_number || "—")+" • المجموع: "+(item.total ?? "—")+"/"+(item.max_total ?? "—"));
         card.append(student);
