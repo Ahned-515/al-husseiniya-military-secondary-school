@@ -210,6 +210,19 @@
         if (error) alert("تعذر تحديث حالة الصورة: " + error.message);
         await loadGallery();
       });
+      const edit = document.createElement("button");
+      edit.className = "secondary-btn";
+      edit.type = "button";
+      edit.textContent = "تعديل";
+      edit.addEventListener("click", async () => {
+        const nextTitle = prompt("عنوان الصورة:", item.title);
+        if (nextTitle === null || !nextTitle.trim()) return;
+        const nextCaption = prompt("وصف الصورة:", item.caption || "");
+        if (nextCaption === null) return;
+        const { error } = await client.from("school_gallery").update({title:nextTitle.trim(),caption:nextCaption.trim()}).eq("id",item.id);
+        if (error) return alert("تعذر تعديل بيانات الصورة: "+error.message);
+        await loadGallery();
+      });
       const remove = document.createElement("button");
       remove.className = "delete-btn";
       remove.type = "button";
@@ -226,7 +239,7 @@
         if (error) return alert("تم حذف الملف لكن تعذر حذف بياناته: " + error.message);
         await loadGallery();
       });
-      actions.append(toggle, remove);
+      actions.append(toggle, edit, remove);
       card.append(image, info, actions);
       return card;
     }));
@@ -466,6 +479,8 @@
         if (!payload.resource_type || payload.resource_type === "link") payload.resource_type = file.type === "application/pdf" ? "pdf" : "document";
       }
       const editId = moduleForm.dataset.editId;
+      if (editId && def.table === "school_content") payload.updated_at = new Date().toISOString();
+      const oldStoragePath = moduleForm.dataset.oldStoragePath || "";
       const query = client.from(def.table);
       const {error} = editId ? await query.update(payload).eq("id",editId) : await query.insert(payload);
       save.disabled=false;
@@ -475,6 +490,8 @@
       }
       moduleForm.reset();
       moduleForm.dataset.editId = "";
+      moduleForm.dataset.oldStoragePath = "";
+      if (oldStoragePath && uploadedPath) await client.storage.from("school-library").remove([oldStoragePath]);
       save.textContent = "حفظ البيانات";
       moduleMessage(editId ? "تم تحديث السجل بنجاح." : "تم الحفظ بنجاح.");
       await loadGenericModule(view);
@@ -513,6 +530,7 @@
       edit.addEventListener("click",()=>{
         moduleForm.hidden=false;
         moduleForm.dataset.editId=item.id;
+        moduleForm.dataset.oldStoragePath=item.storage_path||"";
         moduleForm.querySelector(".primary-btn").textContent="حفظ التعديلات";
         def.fields.forEach(field=>{
           const input=moduleForm.elements.namedItem(field.name);
