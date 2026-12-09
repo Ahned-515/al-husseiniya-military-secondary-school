@@ -552,3 +552,46 @@ on public.user_profiles for select to authenticated using (
 );
 
 alter table public.school_results alter column student_id drop not null;
+
+
+-- Student-facing resources and school service requests added 2026-12.
+create table if not exists public.school_homework (
+ id uuid primary key default gen_random_uuid(), title text not null, description text not null default '',
+ subject text not null default '', grade text not null default '', class_name text not null default '',
+ due_at timestamptz, resource_url text not null default '', is_published boolean not null default false,
+ created_at timestamptz not null default now(), check(resource_url='' or resource_url ~ '^https?://'));
+alter table public.school_homework enable row level security;
+revoke all on public.school_homework from anon,authenticated; grant select on public.school_homework to anon,authenticated; grant insert,update,delete on public.school_homework to authenticated;
+create policy "Public reads published homework" on public.school_homework for select to anon,authenticated using(is_published or ((select auth.jwt())->'app_metadata'->>'role')='admin');
+create policy "Admins insert homework" on public.school_homework for insert to authenticated with check(((select auth.jwt())->'app_metadata'->>'role')='admin');
+create policy "Admins update homework" on public.school_homework for update to authenticated using(((select auth.jwt())->'app_metadata'->>'role')='admin') with check(((select auth.jwt())->'app_metadata'->>'role')='admin');
+create policy "Admins delete homework" on public.school_homework for delete to authenticated using(((select auth.jwt())->'app_metadata'->>'role')='admin');
+create table if not exists public.school_question_bank (
+ id uuid primary key default gen_random_uuid(), question text not null, subject text not null default '', grade text not null default '',
+ topic text not null default '', options jsonb not null default '[]'::jsonb, answer text not null default '',
+ explanation text not null default '', is_published boolean not null default false, created_at timestamptz not null default now());
+alter table public.school_question_bank enable row level security;
+revoke all on public.school_question_bank from anon,authenticated; grant select on public.school_question_bank to anon,authenticated; grant insert,update,delete on public.school_question_bank to authenticated;
+create policy "Public reads published questions" on public.school_question_bank for select to anon,authenticated using(is_published or ((select auth.jwt())->'app_metadata'->>'role')='admin');
+create policy "Admins insert questions" on public.school_question_bank for insert to authenticated with check(((select auth.jwt())->'app_metadata'->>'role')='admin');
+create policy "Admins update questions" on public.school_question_bank for update to authenticated using(((select auth.jwt())->'app_metadata'->>'role')='admin') with check(((select auth.jwt())->'app_metadata'->>'role')='admin');
+create policy "Admins delete questions" on public.school_question_bank for delete to authenticated using(((select auth.jwt())->'app_metadata'->>'role')='admin');
+create table if not exists public.school_honors (
+ id uuid primary key default gen_random_uuid(), student_name text not null, grade text not null default '', achievement text not null default '',
+ academic_year text not null default '', sort_order integer not null default 0, is_published boolean not null default false, created_at timestamptz not null default now());
+alter table public.school_honors enable row level security;
+revoke all on public.school_honors from anon,authenticated; grant select on public.school_honors to anon,authenticated; grant insert,update,delete on public.school_honors to authenticated;
+create policy "Public reads published honors" on public.school_honors for select to anon,authenticated using(is_published or ((select auth.jwt())->'app_metadata'->>'role')='admin');
+create policy "Admins insert honors" on public.school_honors for insert to authenticated with check(((select auth.jwt())->'app_metadata'->>'role')='admin');
+create policy "Admins update honors" on public.school_honors for update to authenticated using(((select auth.jwt())->'app_metadata'->>'role')='admin') with check(((select auth.jwt())->'app_metadata'->>'role')='admin');
+create policy "Admins delete honors" on public.school_honors for delete to authenticated using(((select auth.jwt())->'app_metadata'->>'role')='admin');
+create table if not exists public.school_service_requests (
+ id uuid primary key default gen_random_uuid(), user_id uuid not null references auth.users(id) on delete cascade,
+ request_type text not null, subject text not null, details text not null default '',
+ status text not null default 'pending' check(status in ('pending','in_progress','completed','rejected')),
+ admin_reply text not null default '', created_at timestamptz not null default now(), updated_at timestamptz not null default now());
+alter table public.school_service_requests enable row level security;
+revoke all on public.school_service_requests from anon,authenticated; grant select,insert,update on public.school_service_requests to authenticated;
+create policy "Users read own service requests admins read all" on public.school_service_requests for select to authenticated using(user_id=(select auth.uid()) or ((select auth.jwt())->'app_metadata'->>'role')='admin');
+create policy "Users create own service requests" on public.school_service_requests for insert to authenticated with check(user_id=(select auth.uid()));
+create policy "Admins update service requests" on public.school_service_requests for update to authenticated using(((select auth.jwt())->'app_metadata'->>'role')='admin') with check(((select auth.jwt())->'app_metadata'->>'role')='admin');
