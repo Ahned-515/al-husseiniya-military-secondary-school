@@ -17,6 +17,10 @@
 <button class="side-link" data-view="news">▤ <span>الأخبار والإعلانات</span></button>
 <button class="side-link" data-view="gallery">▧ <span>معرض الصور</span></button>
 <button class="side-link" data-view="content">▧ <span>محتوى الموقع</span></button>
+<button class="side-link" data-view="timetable">▦ <span>الجداول الدراسية</span></button>
+<button class="side-link" data-view="events">📅 <span>الامتحانات والفعاليات</span></button>
+<button class="side-link" data-view="library">📚 <span>المكتبة التعليمية</span></button>
+<button class="side-link" data-view="results">🏅 <span>النتائج</span></button>
 <button class="side-link" data-view="users">♙ <span>المستخدمون</span></button>
 <button class="side-link" data-view="messages">✉ <span>الشكاوى والمقترحات</span></button>
 <button class="side-link" data-view="settings">⚙ <span>الإعدادات</span></button>
@@ -30,8 +34,8 @@
 <div id="loginStatus" class="status" role="status">يلزم إعداد اتصال قاعدة بيانات المدرسة قبل تفعيل تسجيل الدخول.</div>
 </div></section>
 <section id="dashboardView" hidden>
-<div class="welcome-card"><div><span class="eyebrow">مرحبًا بك</span><h2>إدارة البوابة المدرسية</h2><p>من هنا يمكنك متابعة محتوى الموقع وإدارة الإعلانات المنشورة.</p></div><div class="welcome-mark">هـ</div></div>
-<div class="stats-grid"><article><span>📰</span><b id="newsCount">—</b><small>إجمالي الأخبار</small></article><article><span>📢</span><b id="publishedCount">—</b><small>إعلانات منشورة</small></article><article><span>🛡️</span><b>مؤمّن</b><small>صلاحيات الإدارة</small></article></div>
+<div class="welcome-card" id="welcomeCard"><div><span class="eyebrow">مرحبًا بك</span><h2>إدارة البوابة المدرسية</h2><p>من هنا يمكنك متابعة محتوى الموقع وإدارة الإعلانات المنشورة.</p></div><div class="welcome-mark">هـ</div></div>
+<div class="stats-grid" id="statsGrid"><article><span>📰</span><b id="newsCount">—</b><small>إجمالي الأخبار</small></article><article><span>📢</span><b id="publishedCount">—</b><small>إعلانات منشورة</small></article><article><span>🛡️</span><b>مؤمّن</b><small>صلاحيات الإدارة</small></article></div>
 <section class="panel" id="newsPanel"><div class="panel-heading"><div><span class="eyebrow">إدارة المحتوى</span><h2>الأخبار والإعلانات</h2></div><button id="showNewsForm" class="primary-btn compact">＋ إضافة إعلان</button></div>
 <form id="newsForm" class="news-form" hidden><label for="newsTitle">عنوان الإعلان</label><input id="newsTitle" maxlength="160" required><label for="newsBody">تفاصيل الإعلان</label><textarea id="newsBody" rows="4" maxlength="5000" required></textarea><label class="check-row"><input id="newsPublished" type="checkbox" checked> نشر الإعلان مباشرة</label><div class="form-actions"><button class="primary-btn" type="submit">حفظ الإعلان</button><button id="cancelNews" class="secondary-btn" type="button">إلغاء</button></div></form>
 <div id="newsList" class="news-list"><div class="empty-state">سجّل الدخول لعرض الأخبار.</div></div></section>
@@ -46,7 +50,12 @@
 <div class="form-actions"><button class="primary-btn" type="submit">رفع الصور وحفظها</button></div><div id="galleryStatus" class="status" role="status">اختر الصور ثم اضغط رفع.</div>
 </form><div id="adminGalleryList" class="admin-gallery-grid"><div class="empty-state">جارٍ تجهيز المعرض…</div></div>
 </section>
-<div class="coming-grid"><article><span>🖼️</span><b>معرض الصور</b><small>سيتم ربط رفع الصور بعد إعداد التخزين.</small></article><article><span>📅</span><b>الجداول والتقويم</b><small>إدارة المواعيد والجداول المعتمدة.</small></article><article><span>👥</span><b>حسابات المستخدمين</b><small>مراجعة طلبات الطلاب وأولياء الأمور والمعلمين.</small></article><article><span>✉️</span><b>الشكاوى والمقترحات</b><small>متابعة الرسائل والردود بصلاحيات محمية.</small></article></div>
+<div class="coming-grid" id="comingGrid"><article><span>🖼️</span><b>معرض الصور</b><small>إدارة الصور أصبحت متاحة من قسم معرض الصور.</small></article><article><span>📅</span><b>الجداول والتقويم</b><small>إدارة المواعيد والجداول المعتمدة.</small></article><article><span>👥</span><b>حسابات المستخدمين</b><small>مراجعة طلبات الطلاب وأولياء الأمور والمعلمين.</small></article><article><span>✉️</span><b>الشكاوى والمقترحات</b><small>متابعة الرسائل والردود بصلاحيات محمية.</small></article></div>
+<section class="panel module-panel" id="modulePanel" hidden>
+<div class="panel-heading"><div><span class="eyebrow" id="moduleEyebrow">إدارة البوابة</span><h2 id="moduleHeading">إدارة القسم</h2></div><span class="gallery-count" id="moduleCount"></span></div>
+<form id="moduleForm" class="news-form" hidden></form>
+<div id="moduleList" class="module-list"><div class="empty-state">اختر قسمًا من القائمة.</div></div>
+</section>
 </section>
 <footer>مدرسة الحسينية الثانوية العسكرية <span>•</span> لوحة الإدارة</footer>
 </main></div>
