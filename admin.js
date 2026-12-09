@@ -523,15 +523,15 @@
         if (!payload.resource_type || payload.resource_type === "link") payload.resource_type = file.type === "application/pdf" ? "pdf" : "document";
       }
       const editId = moduleForm.dataset.editId;
-      const imageInput = moduleForm.elements.namedItem("image_file");
+      const imageInput = moduleForm.elements.namedItem("image_file");\n      if (imageInput?.files?.[0] && !["teachers","union","archive"].includes(view)) { save.disabled=false; return moduleMessage("رفع الصور متاح من قسم المعرض أو حقول صور المعلمين والاتحاد.",true); }
       if (["teachers","union","archive"].includes(view) && imageInput?.files?.[0]) {
         const file=imageInput.files[0];
         if(!["image/jpeg","image/png","image/webp"].includes(file.type) || file.size>5*1024*1024){save.disabled=false;return moduleMessage("اختر صورة JPG أو PNG أو WEBP لا تتجاوز 5 ميجابايت.",true);}
         const ext={"image/jpeg":"jpg","image/png":"png","image/webp":"webp"}[file.type];
         const path=(view==="archive"?"archive/":"people/"+view+"/")+crypto.randomUUID()+"."+ext;
-        const up=await client.storage.from("school-branding").upload(path,file,{contentType:file.type,cacheControl:"3600",upsert:false});
-        if(up.error){save.disabled=false;return moduleMessage("تعذر رفع الصورة: "+up.error.message,true);}
-        payload.image_url=client.storage.from("school-branding").getPublicUrl(path).data.publicUrl;
+        moduleMessage("جارٍ رفع الصورة إلى مساحة المدرسة…");\n        const up=await client.storage.from("school-branding").upload(path,file,{contentType:file.type,cacheControl:"3600",upsert:false});
+        if(up.error){save.disabled=false;return moduleMessage("فشل رفع الصورة. "+up.error.message,true);}
+        payload.image_url=client.storage.from("school-branding").getPublicUrl(path).data.publicUrl;\n        moduleMessage("تم رفع الصورة، جارٍ حفظ بيانات السجل…");
       }
       if (view === "attendance" && !editId) payload.created_by = currentUser.id;\n      if (editId && def.table === "school_content") payload.updated_at = new Date().toISOString();
       const oldStoragePath = moduleForm.dataset.oldStoragePath || "";
