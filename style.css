@@ -429,3 +429,26 @@ body.dark .section{box-shadow:0 14px 38px #0002}
  .hero{margin-bottom:14px}
  .quick-links{margin-bottom:17px}
 }
+
+
+/* Clean homepage hero: use the school cover photo without text overlays */
+.home-hero{
+  display:block;
+  min-height:clamp(300px,48vw,560px);
+  padding:0;
+  margin:0 0 22px;
+  background-color:#102b46;
+  background-position:center center!important;
+  background-size:cover!important;
+  background-repeat:no-repeat!important;
+}
+.home-hero:after{pointer-events:none}
+@media(max-width:650px){.home-hero{min-height:300px;margin-bottom:14px}}
+/* Separate pages keep their content focused and easy to navigate */
+#pageContent>.section,#pageContent>.contact-section{
+  margin:34px auto;
+  max-width:1150px;
+  border-radius:22px;
+  overflow:hidden;
+}
+@media(max-width:650px){#pageContent>.section,#pageContent>.contact-section{margin:16px 10px;border-radius:16px}}
