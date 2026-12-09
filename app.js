@@ -221,22 +221,43 @@ if (menuBtn && nav) {
   }
 
   const eventsTarget=document.getElementById("publicEvents");
+  const calendarFilters=document.getElementById("calendarFilters");
   if(eventsTarget){
-    const {data,error}=await db.from("school_events").select("id,event_type,title,description,starts_at,ends_at,location,external_url").eq("is_published",true).order("starts_at",{ascending:true}).limit(30);
-    if(error||!data?.length){showEmpty(eventsTarget,error?"تعذر تحميل المواعيد حاليًا.":"لا توجد مواعيد أو فعاليات منشورة حاليًا.");}
-    else{
-      eventsTarget.className="public-data-grid";
-      eventsTarget.replaceChildren(...data.map(item=>{
-        const card=node("article","public-data-card");
-        const type=node("small","public-data-type",({exam:"امتحان",activity:"نشاط",meeting:"اجتماع",holiday:"إجازة",other:"موعد"}[item.event_type]||"موعد"));
-        const title=node("h3","",item.title);
-        const desc=node("p","",item.description||"");
-        const date=node("small","public-data-meta",safeDate(item.starts_at));
-        card.append(type,title,desc,date);
-        if(item.location)card.append(node("small","public-data-meta","المكان: "+item.location));
-        if(item.external_url){const link=node("a","module-open","تفاصيل إضافية");link.href=item.external_url;link.target="_blank";link.rel="noopener noreferrer";card.append(link);}
-        return card;
-      }));
+    const {data,error}=await db.from("school_events").select("id,event_type,title,description,starts_at,ends_at,location,external_url").eq("is_published",true).order("starts_at",{ascending:true}).limit(100);
+    if(error||!data?.length){
+      showEmpty(eventsTarget,error?"تعذر تحميل المواعيد حاليًا.":"لا توجد مواعيد أو فعاليات منشورة حاليًا.");
+      if(calendarFilters)calendarFilters.hidden=true;
+    }else{
+      const labels={exam:"امتحان",activity:"نشاط",meeting:"اجتماع",holiday:"إجازة",other:"موعد"};
+      const renderEvents=(filter="all")=>{
+        const filtered=filter==="all"?data:data.filter(item=>item.event_type===filter);
+        if(!filtered.length){showEmpty(eventsTarget,"لا توجد مواعيد من هذا النوع حاليًا.");return;}
+        eventsTarget.className="calendar-events-grid";
+        eventsTarget.replaceChildren(...filtered.map(item=>{
+          const card=node("article","calendar-event-card event-"+(item.event_type||"other"));
+          const type=node("span","calendar-event-type",labels[item.event_type]||"موعد");
+          const title=node("h3","",item.title);
+          const desc=node("p","",item.description||"لا توجد تفاصيل إضافية.");
+          const date=node("time","calendar-event-date",safeDate(item.starts_at));
+          if(item.starts_at)date.dateTime=item.starts_at;
+          card.append(type,title,desc,date);
+          if(item.ends_at)card.append(node("small","calendar-event-meta","حتى: "+safeDate(item.ends_at)));
+          if(item.location)card.append(node("small","calendar-event-meta","📍 "+item.location));
+          if(item.external_url){const link=node("a","module-open","التفاصيل أو الرابط");link.href=item.external_url;link.target="_blank";link.rel="noopener noreferrer";card.append(link);}
+          return card;
+        }));
+      };
+      renderEvents();
+      calendarFilters?.querySelectorAll("[data-event-filter]").forEach(button=>{
+        button.addEventListener("click",()=>{
+          calendarFilters.querySelectorAll("[data-event-filter]").forEach(item=>{
+            const active=item===button;
+            item.classList.toggle("is-active",active);
+            item.setAttribute("aria-pressed",String(active));
+          });
+          renderEvents(button.dataset.eventFilter||"all");
+        });
+      });
     }
   }
 
