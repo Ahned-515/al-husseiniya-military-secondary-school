@@ -43,3 +43,5 @@ body.dark .module-card h3,body.dark .module-field label,body.dark .form-subtitle
 
 .sidebar{height:100vh;max-height:100vh;overflow-y:auto;overscroll-behavior:contain}
 .sidebar::-webkit-scrollbar{width:4px}.sidebar::-webkit-scrollbar-thumb{background:#ffffff30;border-radius:5px}
+
+.branding-manager{margin:18px 0;padding:18px;border:1px solid var(--line);border-radius:15px;background:#f8fafc}.branding-manager h3{margin-top:0}.branding-help{display:block;color:var(--muted);font-size:11px;margin:6px 0 12px}.branding-field{display:grid;gap:8px;padding:14px 0;border-top:1px solid var(--line)}.branding-field label{font-weight:800;font-size:13px}.branding-preview{width:min(100%,300px);max-height:160px;object-fit:contain;background:#e9eef3;border-radius:12px;padding:8px}.branding-field input[type=file]{width:100%;padding:10px;border:1px dashed #aab8c5;border-radius:10px;background:#fff}.branding-state{font-size:11px;color:#52708a}
