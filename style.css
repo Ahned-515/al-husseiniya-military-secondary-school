@@ -232,3 +232,11 @@ body.dark .calendar-event-card h3,body.dark .calendar-event-type{color:#f0cb78}
 @media(max-width:850px){.calendar-events-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
 @media(max-width:560px){.calendar-events-grid{grid-template-columns:1fr}.calendar-filters{justify-content:flex-start;overflow-x:auto;flex-wrap:nowrap;padding:2px 0 8px}.calendar-filter{flex:0 0 auto;padding:9px 13px}}
 \n#publicNotifications .public-data-card{border-right:4px solid #b48732}\n#publicMilitaryArchive .public-data-card img{width:100%;height:180px;object-fit:cover;border-radius:12px}\n
+
+/* Secure complaints and suggestions callout */
+.complaints-callout{max-width:900px;margin:0 auto;display:flex;align-items:center;gap:24px;padding:30px;background:var(--card);border:1px solid var(--line);border-radius:22px;box-shadow:var(--shadow)}
+.complaints-icon{width:76px;height:76px;flex:0 0 76px;display:grid;place-items:center;border-radius:22px;background:var(--soft);color:var(--navy);font-size:34px}
+.complaints-copy{min-width:0}.complaints-copy h3{margin:0 0 8px;color:var(--navy);font-size:20px}.complaints-copy p{margin:0;color:var(--muted);font-size:13px;line-height:2}
+.complaints-copy .ghost{border-color:var(--line);color:var(--navy)}
+body.dark .complaints-copy h3,body.dark .complaints-copy .ghost{color:#f0cb78}
+@media(max-width:600px){.complaints-callout{align-items:flex-start;flex-direction:column;padding:22px}.complaints-icon{width:60px;height:60px;flex-basis:60px;font-size:27px}.complaints-copy .hero-actions{gap:8px}.complaints-copy .button{padding:11px 13px;font-size:12px}}
