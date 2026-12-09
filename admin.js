@@ -352,7 +352,7 @@
       {name:"is_published",label:"نشر البيانات",type:"checkbox",value:true}
     ]},
     results: { title:"نتائج الطلاب", table:"school_results", columns:"id,student_id,student_name,academic_year,grade,seat_number,total,max_total,details,is_published,created_at", fields:[
-      {name:"student_id",label:"حساب الطالب",type:"select",options:[],required:true},
+      {name:"student_id",label:"ربط بحساب طالب (اختياري)",type:"select",options:[],required:false},
       {name:"student_name",label:"اسم الطالب كما في كشف المدرسة",required:true},
       {name:"academic_year",label:"العام الدراسي",required:true,placeholder:"2026/2027"},
       {name:"grade",label:"الصف"},
@@ -392,6 +392,7 @@
       });
       control.value = field.value ?? "";
       if (field.name === "student_id") {
+        const blank = document.createElement("option"); blank.value = ""; blank.textContent = "بدون ربط بحساب"; control.append(blank);
         users.forEach(user => {
           const option = document.createElement("option");
           option.value = user.id;
