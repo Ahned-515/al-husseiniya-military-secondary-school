@@ -207,6 +207,7 @@ if (menuBtn && nav) {
     const principal=document.getElementById("schoolPrincipalName");if(principal&&s.principal_name)principal.textContent=s.principal_name;
     const vice=document.getElementById("schoolVicePrincipalName");if(vice&&s.vice_principal_name)vice.textContent=s.vice_principal_name;
     const hours=document.getElementById("schoolStudyHours");if(hours&&s.study_hours)hours.textContent=s.study_hours;
+    const address=document.getElementById("schoolAddressText");if(address&&s.address)address.textContent=s.address;
   }
 
   const eventsTarget=document.getElementById("publicEvents");
