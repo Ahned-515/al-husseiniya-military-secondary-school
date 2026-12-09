@@ -384,3 +384,56 @@ with check (bucket_id='school-library' and ((select auth.jwt())->'app_metadata'-
 drop policy if exists "Admins delete school library files" on storage.objects;
 create policy "Admins delete school library files" on storage.objects for delete to authenticated
 using (bucket_id='school-library' and ((select auth.jwt())->'app_metadata'->>'role')='admin');
+
+
+-- Public teacher directory and student union.
+create table if not exists public.school_teachers (
+  id uuid primary key default gen_random_uuid(),
+  display_name text not null check (char_length(display_name) between 2 and 160),
+  subject text not null default '',
+  bio text not null default '',
+  sort_order integer not null default 0,
+  is_published boolean not null default false,
+  created_at timestamptz not null default now()
+);
+alter table public.school_teachers enable row level security;
+revoke all on public.school_teachers from anon, authenticated;
+grant select on public.school_teachers to anon, authenticated;
+grant insert, update, delete on public.school_teachers to authenticated;
+drop policy if exists "Public reads published teachers admins read all" on public.school_teachers;
+create policy "Public reads published teachers admins read all" on public.school_teachers
+for select to anon, authenticated using (is_published or ((select auth.jwt())->'app_metadata'->>'role')='admin');
+drop policy if exists "Admins manage teachers" on public.school_teachers;
+create policy "Admins manage teachers" on public.school_teachers
+for all to authenticated using (((select auth.jwt())->'app_metadata'->>'role')='admin')
+with check (((select auth.jwt())->'app_metadata'->>'role')='admin');
+
+create table if not exists public.school_student_union (
+  id uuid primary key default gen_random_uuid(),
+  member_name text not null default '',
+  committee text not null default '',
+  role_title text not null default '',
+  description text not null default '',
+  academic_year text not null default '',
+  is_published boolean not null default false,
+  created_at timestamptz not null default now()
+);
+alter table public.school_student_union enable row level security;
+revoke all on public.school_student_union from anon, authenticated;
+grant select on public.school_student_union to anon, authenticated;
+grant insert, update, delete on public.school_student_union to authenticated;
+drop policy if exists "Public reads published union admins read all" on public.school_student_union;
+create policy "Public reads published union admins read all" on public.school_student_union
+for select to anon, authenticated using (is_published or ((select auth.jwt())->'app_metadata'->>'role')='admin');
+drop policy if exists "Admins manage student union" on public.school_student_union;
+create policy "Admins manage student union" on public.school_student_union
+for all to authenticated using (((select auth.jwt())->'app_metadata'->>'role')='admin')
+with check (((select auth.jwt())->'app_metadata'->>'role')='admin');
+
+-- Explicitly expose the public news and gallery tables only with RLS-protected grants.
+revoke all on public.school_news from anon, authenticated;
+grant select on public.school_news to anon, authenticated;
+grant insert, update, delete on public.school_news to authenticated;
+revoke all on public.school_gallery from anon, authenticated;
+grant select on public.school_gallery to anon, authenticated;
+grant insert, update, delete on public.school_gallery to authenticated;
