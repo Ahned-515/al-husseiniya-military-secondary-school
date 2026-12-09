@@ -427,3 +427,20 @@ if (menuBtn && nav) {
   let saved="ar";try{saved=localStorage.getItem("school-language")||"ar"}catch{}
   if(saved==="en")setLanguage("en");
 })();
+
+
+// Public student resources: approved honors, homework and reviewed practice questions.
+(async function loadStudentResources(){
+ if(!window.supabase?.createClient||!window.SCHOOL_SUPABASE_URL||!window.SCHOOL_SUPABASE_ANON_KEY)return;
+ const db=window.supabase.createClient(window.SCHOOL_SUPABASE_URL,window.SCHOOL_SUPABASE_ANON_KEY);
+ const el=(tag,cls,text)=>{const n=document.createElement(tag);if(cls)n.className=cls;if(text!==undefined)n.textContent=text;return n;};
+ async function render(table,targetId,columns,order,build){
+  const target=document.getElementById(targetId);if(!target)return;
+  const {data,error}=await db.from(table).select(columns).eq("is_published",true).order(order,{ascending:true}).limit(60);
+  if(error||!data?.length){target.replaceChildren(el("div","public-data-empty",error?"تعذر تحميل البيانات حاليًا.":"لا توجد بيانات منشورة حاليًا."));return;}
+  target.replaceChildren(...data.map(build));
+ }
+ await render("school_honors","publicHonors","student_name,grade,achievement,academic_year,sort_order","sort_order",x=>{const c=el("article","public-data-card");c.append(el("small","public-data-type","🏅 لوحة الشرف"),el("h3","",x.student_name),el("p","",x.achievement||"إنجاز متميز"),el("small","public-data-meta",[x.grade,x.academic_year].filter(Boolean).join(" • ")));return c;});
+ await render("school_homework","publicHomework","title,description,subject,grade,class_name,due_at,resource_url,created_at","created_at",x=>{const c=el("article","public-data-card");c.append(el("small","public-data-type","📚 "+x.subject),el("h3","",x.title),el("p","",x.description||""),el("small","public-data-meta",[x.grade,x.class_name,x.due_at?("التسليم: "+new Date(x.due_at).toLocaleString("ar-EG")):""].filter(Boolean).join(" • ")));if(x.resource_url){const a=el("a","module-open","فتح المرفق");a.href=x.resource_url;a.target="_blank";a.rel="noopener noreferrer";c.append(a);}return c;});
+ await render("school_question_bank","publicQuestions","question,subject,grade,topic,options,answer,explanation","created_at",x=>{const c=el("article","public-data-card");c.append(el("small","public-data-type","📝 "+x.subject+" • "+(x.grade||"")));c.append(el("h3","",x.question));(Array.isArray(x.options)?x.options:[]).forEach((v,i)=>c.append(el("p","",String(i+1)+". "+v)));const details=document.createElement("details");const summary=el("summary","","عرض الإجابة والشرح");details.append(summary,el("p","", "الإجابة: "+x.answer),el("p","",x.explanation||""));c.append(details);return c;});
+})();
