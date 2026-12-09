@@ -351,6 +351,34 @@
       {name:"academic_year",label:"العام الدراسي"},
       {name:"is_published",label:"نشر البيانات",type:"checkbox",value:true}
     ]},
+    honors: { title:"لوحة شرف المتفوقين", table:"school_honors", columns:"id,student_name,grade,achievement,academic_year,sort_order,is_published,created_at", fields:[
+      {name:"student_name",label:"اسم الطالب",required:true},
+      {name:"grade",label:"الصف"},
+      {name:"achievement",label:"الإنجاز أو سبب التكريم",type:"textarea"},
+      {name:"academic_year",label:"العام الدراسي"},
+      {name:"sort_order",label:"ترتيب العرض",type:"number",value:"0"},
+      {name:"is_published",label:"إظهار على الموقع",type:"checkbox",value:true}
+    ]},
+    homework: { title:"الواجبات المدرسية", table:"school_homework", columns:"id,title,description,subject,grade,class_name,due_at,resource_url,is_published,created_at", fields:[
+      {name:"title",label:"عنوان الواجب",required:true},
+      {name:"description",label:"تفاصيل الواجب",type:"textarea"},
+      {name:"subject",label:"المادة",required:true},
+      {name:"grade",label:"الصف"},
+      {name:"class_name",label:"الفصل"},
+      {name:"due_at",label:"موعد التسليم",type:"datetime-local"},
+      {name:"resource_url",label:"رابط ملف أو شرح (اختياري)",type:"url"},
+      {name:"is_published",label:"نشر الواجب",type:"checkbox",value:true}
+    ]},
+    questions: { title:"بنك الأسئلة", table:"school_question_bank", columns:"id,question,subject,grade,topic,options,answer,explanation,is_published,created_at", fields:[
+      {name:"question",label:"نص السؤال",type:"textarea",required:true},
+      {name:"subject",label:"المادة",required:true},
+      {name:"grade",label:"الصف"},
+      {name:"topic",label:"الدرس أو الوحدة"},
+      {name:"options",label:"الاختيارات بصيغة JSON (مثال: [\"اختيار 1\",\"اختيار 2\"])",type:"textarea",value:"[]"},
+      {name:"answer",label:"الإجابة الصحيحة"},
+      {name:"explanation",label:"شرح الإجابة",type:"textarea"},
+      {name:"is_published",label:"نشر السؤال",type:"checkbox",value:true}
+    ]},
     results: { title:"نتائج الطلاب", table:"school_results", columns:"id,student_id,student_name,academic_year,grade,seat_number,total,max_total,details,is_published,created_at", fields:[
       {name:"student_id",label:"ربط بحساب طالب (اختياري)",type:"select",options:[],required:false},
       {name:"student_name",label:"اسم الطالب كما في كشف المدرسة",required:true},
@@ -433,6 +461,7 @@
     if (view === "users") return loadUsersModule();
     if (view === "messages") return loadMessagesModule();
     if (view === "settings") return loadSettingsModule();
+    if (view === "serviceRequests") return loadServiceRequestsModule();
     const def = moduleDefs[view];
     if (!def) return;
     let users = [];
@@ -461,7 +490,7 @@
         if (field.type === "checkbox") payload[field.name] = input.checked;
         else if (field.type === "number") payload[field.name] = input.value === "" ? null : Number(input.value);
         else if (field.name === "details") {
-          try { payload.details = JSON.parse(input.value || "{}"); }
+          try { payload[field.name] = JSON.parse(input.value || (field.name === "options" ? "[]" : "{}")); }
           catch { save.disabled=false; return moduleMessage("صيغة تفاصيل الدرجات غير صحيحة. استخدم JSON صالحًا.",true); }
         } else if (input.value !== "") payload[field.name] = input.value;
       }
@@ -657,6 +686,25 @@
       card.append(reply,status,save);moduleList.append(card);
     });
   }
+  async function loadServiceRequestsModule() {
+    const {data,error}=await client.from("school_service_requests").select("id,user_id,request_type,subject,details,status,admin_reply,created_at").order("created_at",{ascending:false}).limit(100);
+    if(error){moduleList.replaceChildren(el("div","empty-state","تعذر تحميل الطلبات: "+error.message));return;}
+    $("moduleCount").textContent=data.length+" طلب";
+    moduleList.replaceChildren();
+    if(!data.length)moduleList.append(el("div","empty-state","لا توجد طلبات خدمات حتى الآن."));
+    data.forEach(item=>{
+      const card=el("article","module-card");
+      card.append(el("h3","",item.subject),el("small","module-meta",item.request_type+" • "+new Date(item.created_at).toLocaleString("ar-EG")),el("p","",item.details||""));
+      const status=document.createElement("select");
+      [["pending","قيد المراجعة"],["in_progress","قيد التنفيذ"],["completed","مكتمل"],["rejected","مرفوض"]].forEach(([v,l])=>{const o=document.createElement("option");o.value=v;o.textContent=l;status.append(o)});
+      status.value=item.status;
+      const reply=document.createElement("textarea");reply.rows=3;reply.placeholder="رد الإدارة";reply.value=item.admin_reply||"";
+      const save=el("button","primary-btn compact","حفظ الحالة والرد");save.type="button";
+      save.onclick=async()=>{save.disabled=true;const {error:updateError}=await client.from("school_service_requests").update({status:status.value,admin_reply:reply.value.trim(),updated_at:new Date().toISOString()}).eq("id",item.id);save.disabled=false;if(updateError)return alert("تعذر الحفظ: "+updateError.message);await loadServiceRequestsModule();};
+      card.append(status,reply,save);moduleList.append(card);
+    });
+  }
+
   async function loadSettingsModule() {
     const {data,error}=await client.from("school_settings").select("*").eq("id",true).single();
     if(error){moduleList.replaceChildren(el("div","empty-state","تعذر تحميل الإعدادات: "+error.message));return;}
@@ -701,7 +749,7 @@
       document.querySelectorAll(".side-link").forEach(item => item.classList.remove("active"));
       button.classList.add("active");
       const view = button.dataset.view;
-      const labels = {overview:"لوحة الإدارة",news:"الأخبار والإعلانات",gallery:"معرض الصور",content:"محتوى الموقع",timetable:"الجداول الدراسية",events:"الامتحانات والفعاليات",library:"المكتبة التعليمية",results:"النتائج",teachers:"هيئة التدريس",union:"اتحاد الطلاب",users:"المستخدمون",messages:"الشكاوى والمقترحات",settings:"الإعدادات"};
+      const labels = {overview:"لوحة الإدارة",honors:"لوحة شرف المتفوقين",homework:"الواجبات المدرسية",questions:"بنك الأسئلة",serviceRequests:"طلبات الخدمات",news:"الأخبار والإعلانات",gallery:"معرض الصور",content:"محتوى الموقع",timetable:"الجداول الدراسية",events:"الامتحانات والفعاليات",library:"المكتبة التعليمية",results:"النتائج",teachers:"هيئة التدريس",union:"اتحاد الطلاب",users:"المستخدمون",messages:"الشكاوى والمقترحات",settings:"الإعدادات"};
       $("pageTitle").textContent = labels[view] || "لوحة الإدارة";
       modulePanel.hidden = true;
       $("welcomeCard").hidden = view !== "overview";
