@@ -452,3 +452,8 @@ body.dark .section{box-shadow:0 14px 38px #0002}
   overflow:hidden;
 }
 @media(max-width:650px){#pageContent>.section,#pageContent>.contact-section{margin:16px 10px;border-radius:16px}}
+
+/* Desktop navigation for many independent pages */
+.topbar nav{flex:1;min-width:0;max-width:64vw;overflow-x:auto;overflow-y:hidden;white-space:nowrap;scrollbar-width:thin;gap:14px;padding:8px 2px}
+.topbar nav a{flex:0 0 auto;white-space:nowrap}
+@media(max-width:850px){.topbar nav{max-width:none}}
