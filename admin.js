@@ -426,6 +426,7 @@
     moduleList.replaceChildren(el("div","empty-state","جارٍ تحميل البيانات…"));
     moduleForm.replaceChildren();
     moduleForm.dataset.editId = "";
+    moduleForm.dataset.oldStoragePath = "";
     moduleForm.hidden = true;
     moduleStatus.textContent = "";
     if (view === "users") return loadUsersModule();
