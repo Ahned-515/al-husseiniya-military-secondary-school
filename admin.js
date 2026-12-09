@@ -471,7 +471,7 @@
     const def = moduleDefs[view];
     if (!def) return;
     let users = [];
-    if (view === "results") {
+    if (["results","attendance"].includes(view)) {
       const profiles = await client.from("user_profiles").select("id,display_name,seat_number").eq("role","student").eq("status","approved").order("display_name");
       if (profiles.error) return moduleMessage("تعذر تحميل قائمة الطلاب المعتمدين.",true);
       users = profiles.data || [];
