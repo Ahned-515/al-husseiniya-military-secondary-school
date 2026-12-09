@@ -444,3 +444,87 @@ for select to authenticated using (
   bucket_id = 'school-gallery'
   and ((select auth.jwt())->'app_metadata'->>'role') = 'admin'
 );
+
+drop policy if exists "Admins manage content" on public.school_content;
+drop policy if exists "Admins insert school content" on public.school_content;
+create policy "Admins insert school content" on public.school_content
+for insert to authenticated with check (((select auth.jwt())->'app_metadata'->>'role')='admin');
+drop policy if exists "Admins update school content" on public.school_content;
+create policy "Admins update school content" on public.school_content
+for update to authenticated using (((select auth.jwt())->'app_metadata'->>'role')='admin')
+with check (((select auth.jwt())->'app_metadata'->>'role')='admin');
+drop policy if exists "Admins delete school content" on public.school_content;
+create policy "Admins delete school content" on public.school_content
+for delete to authenticated using (((select auth.jwt())->'app_metadata'->>'role')='admin');
+
+drop policy if exists "Admins manage events" on public.school_events;
+drop policy if exists "Admins insert school events" on public.school_events;
+create policy "Admins insert school events" on public.school_events
+for insert to authenticated with check (((select auth.jwt())->'app_metadata'->>'role')='admin');
+drop policy if exists "Admins update school events" on public.school_events;
+create policy "Admins update school events" on public.school_events
+for update to authenticated using (((select auth.jwt())->'app_metadata'->>'role')='admin')
+with check (((select auth.jwt())->'app_metadata'->>'role')='admin');
+drop policy if exists "Admins delete school events" on public.school_events;
+create policy "Admins delete school events" on public.school_events
+for delete to authenticated using (((select auth.jwt())->'app_metadata'->>'role')='admin');
+
+drop policy if exists "Admins manage library" on public.school_library;
+drop policy if exists "Admins insert school library" on public.school_library;
+create policy "Admins insert school library" on public.school_library
+for insert to authenticated with check (((select auth.jwt())->'app_metadata'->>'role')='admin');
+drop policy if exists "Admins update school library" on public.school_library;
+create policy "Admins update school library" on public.school_library
+for update to authenticated using (((select auth.jwt())->'app_metadata'->>'role')='admin')
+with check (((select auth.jwt())->'app_metadata'->>'role')='admin');
+drop policy if exists "Admins delete school library" on public.school_library;
+create policy "Admins delete school library" on public.school_library
+for delete to authenticated using (((select auth.jwt())->'app_metadata'->>'role')='admin');
+
+drop policy if exists "Admins manage results" on public.school_results;
+drop policy if exists "Admins insert school results" on public.school_results;
+create policy "Admins insert school results" on public.school_results
+for insert to authenticated with check (((select auth.jwt())->'app_metadata'->>'role')='admin');
+drop policy if exists "Admins update school results" on public.school_results;
+create policy "Admins update school results" on public.school_results
+for update to authenticated using (((select auth.jwt())->'app_metadata'->>'role')='admin')
+with check (((select auth.jwt())->'app_metadata'->>'role')='admin');
+drop policy if exists "Admins delete school results" on public.school_results;
+create policy "Admins delete school results" on public.school_results
+for delete to authenticated using (((select auth.jwt())->'app_metadata'->>'role')='admin');
+
+drop policy if exists "Admins manage timetable" on public.school_timetable;
+drop policy if exists "Admins insert school timetable" on public.school_timetable;
+create policy "Admins insert school timetable" on public.school_timetable
+for insert to authenticated with check (((select auth.jwt())->'app_metadata'->>'role')='admin');
+drop policy if exists "Admins update school timetable" on public.school_timetable;
+create policy "Admins update school timetable" on public.school_timetable
+for update to authenticated using (((select auth.jwt())->'app_metadata'->>'role')='admin')
+with check (((select auth.jwt())->'app_metadata'->>'role')='admin');
+drop policy if exists "Admins delete school timetable" on public.school_timetable;
+create policy "Admins delete school timetable" on public.school_timetable
+for delete to authenticated using (((select auth.jwt())->'app_metadata'->>'role')='admin');
+
+drop policy if exists "Admins manage teachers" on public.school_teachers;
+drop policy if exists "Admins insert school teachers" on public.school_teachers;
+create policy "Admins insert school teachers" on public.school_teachers
+for insert to authenticated with check (((select auth.jwt())->'app_metadata'->>'role')='admin');
+drop policy if exists "Admins update school teachers" on public.school_teachers;
+create policy "Admins update school teachers" on public.school_teachers
+for update to authenticated using (((select auth.jwt())->'app_metadata'->>'role')='admin')
+with check (((select auth.jwt())->'app_metadata'->>'role')='admin');
+drop policy if exists "Admins delete school teachers" on public.school_teachers;
+create policy "Admins delete school teachers" on public.school_teachers
+for delete to authenticated using (((select auth.jwt())->'app_metadata'->>'role')='admin');
+
+drop policy if exists "Admins manage student union" on public.school_student_union;
+drop policy if exists "Admins insert school student union" on public.school_student_union;
+create policy "Admins insert school student union" on public.school_student_union
+for insert to authenticated with check (((select auth.jwt())->'app_metadata'->>'role')='admin');
+drop policy if exists "Admins update school student union" on public.school_student_union;
+create policy "Admins update school student union" on public.school_student_union
+for update to authenticated using (((select auth.jwt())->'app_metadata'->>'role')='admin')
+with check (((select auth.jwt())->'app_metadata'->>'role')='admin');
+drop policy if exists "Admins delete school student union" on public.school_student_union;
+create policy "Admins delete school student union" on public.school_student_union
+for delete to authenticated using (((select auth.jwt())->'app_metadata'->>'role')='admin');
