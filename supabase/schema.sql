@@ -20,20 +20,20 @@ create index if not exists school_news_published_created_idx
 alter table public.school_news enable row level security;
 
 drop policy if exists "Anyone can read published school news" on public.school_news;
-create policy "Anyone can read published school news"
-  on public.school_news for select
-  using (is_published = true);
-
 drop policy if exists "Admins can read all school news" on public.school_news;
-create policy "Admins can read all school news"
-  on public.school_news for select to authenticated
-  using ((auth.jwt() -> 'app_metadata' ->> 'role') = 'admin');
+drop policy if exists "Read published news or admin news" on public.school_news;
+create policy "Read published news or admin news"
+  on public.school_news for select to anon, authenticated
+  using (
+    is_published = true
+    or ((select auth.jwt()) -> 'app_metadata' ->> 'role') = 'admin'
+  );
 
 drop policy if exists "Admins can insert school news" on public.school_news;
 create policy "Admins can insert school news"
   on public.school_news for insert to authenticated
   with check (
-    (auth.jwt() -> 'app_metadata' ->> 'role') = 'admin'
+    ((select auth.jwt()) -> 'app_metadata' ->> 'role') = 'admin'
     and created_by = auth.uid()
   );
 
