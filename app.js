@@ -18,6 +18,18 @@ if (menuBtn && nav) {
   });
 }
 
+
+const currentPage = (location.pathname.split('/').pop() || 'index.html').toLowerCase();
+if (nav) {
+  nav.querySelectorAll('a[href]').forEach(link => {
+    const target = (link.getAttribute('href') || '').split('#')[0].toLowerCase();
+    if (target === currentPage || (currentPage === '' && target === 'index.html')) {
+      link.classList.add('is-current');
+      link.setAttribute('aria-current', 'page');
+    }
+  });
+}
+
 const themeBtn = document.getElementById('themeBtn');
 const savedTheme = localStorage.getItem('school-theme');
 if (savedTheme === 'dark') document.body.classList.add('dark');
