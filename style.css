@@ -165,3 +165,23 @@ body.dark .public-result-form label,body.dark .result-card h3,body.dark .result-
 body.dark .public-data-card h3{color:#f0cb78}
 @media(max-width:800px){.public-data-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
 @media(max-width:550px){.public-data-grid{grid-template-columns:1fr}.public-data-card{padding:15px}.public-data-card h3{font-size:13px}}
+
+/* School guidance assistant */
+.school-assistant{position:fixed;right:18px;bottom:18px;z-index:30;direction:rtl}
+.assistant-toggle{border:1px solid var(--gold);border-radius:30px;padding:12px 17px;background:var(--navy);color:#fff;font:800 11px Cairo;box-shadow:0 8px 25px #0002;cursor:pointer}
+.assistant-panel{position:absolute;right:0;bottom:58px;width:min(340px,calc(100vw - 28px));background:var(--card);border:1px solid var(--line);border-radius:16px;box-shadow:0 18px 50px #0003;overflow:hidden}
+.assistant-panel header{display:flex;justify-content:space-between;align-items:center;padding:13px 15px;background:var(--navy);color:#fff}
+.assistant-panel header b,.assistant-panel header small{display:block}.assistant-panel header b{font-size:12px}.assistant-panel header small{font-size:9px;color:#d4dce4}
+.assistant-panel header button{border:0;background:transparent;color:#fff;font-size:22px;cursor:pointer}
+.assistant-messages{height:220px;overflow:auto;padding:12px;display:grid;align-content:start;gap:9px}
+.assistant-bot,.assistant-user{margin:0;padding:10px 11px;border-radius:12px;font-size:10px;line-height:1.9;max-width:95%}
+.assistant-bot{background:var(--soft);color:var(--ink);justify-self:start}
+.assistant-user{background:#e9f0f6;color:var(--navy);justify-self:end}
+.assistant-link{font-size:10px;color:#a77b2b;font-weight:900;justify-self:start}
+.assistant-suggestions{display:flex;flex-wrap:wrap;gap:6px;padding:0 12px 10px}
+.assistant-suggestions button{border:1px solid var(--line);border-radius:20px;padding:5px 9px;background:var(--soft);color:var(--navy);font:700 9px Cairo;cursor:pointer}
+#assistantForm{display:flex;gap:7px;padding:10px;border-top:1px solid var(--line)}
+#assistantInput{flex:1;min-width:0;border:1px solid var(--line);border-radius:9px;padding:9px;background:var(--paper);color:var(--ink);font:10px Cairo}
+#assistantForm button{border:0;border-radius:9px;padding:8px 12px;background:var(--navy);color:#fff;font:800 10px Cairo}
+body.dark .assistant-user{background:#243c51;color:#f0cb78}
+@media(max-width:550px){.school-assistant{right:10px;bottom:10px}.assistant-toggle{padding:10px 13px}.assistant-panel{bottom:52px}}
