@@ -614,3 +614,26 @@ create policy "School branding admin delete" on storage.objects for delete to au
 -- Portraits for teachers and student union members.
 alter table public.school_teachers add column if not exists image_url text not null default '';
 alter table public.school_student_union add column if not exists image_url text not null default '';
+\n\n-- Notifications, military activity archive and private attendance records.\n
+create table if not exists public.school_notifications (id uuid primary key default gen_random_uuid(),title text not null check(char_length(title) between 2 and 180),body text not null default '',notification_type text not null default 'general' check(notification_type in ('general','exam','urgent','activity')),is_published boolean not null default false,created_at timestamptz not null default now());
+create table if not exists public.school_military_archive (id uuid primary key default gen_random_uuid(),title text not null check(char_length(title) between 2 and 180),description text not null default '',activity_date date,image_url text not null default '',is_published boolean not null default false,created_at timestamptz not null default now());
+create table if not exists public.school_attendance (id uuid primary key default gen_random_uuid(),student_id uuid not null references auth.users(id) on delete cascade,attendance_date date not null default current_date,status text not null check(status in ('present','absent','late','excused')),notes text not null default '',created_by uuid references auth.users(id) on delete set null,created_at timestamptz not null default now(),unique(student_id,attendance_date));
+alter table public.school_notifications enable row level security;
+alter table public.school_military_archive enable row level security;
+alter table public.school_attendance enable row level security;
+revoke all on public.school_notifications,public.school_military_archive,public.school_attendance from anon,authenticated;
+grant select on public.school_notifications,public.school_military_archive to anon,authenticated;
+grant insert,update,delete on public.school_notifications,public.school_military_archive to authenticated;
+grant select,insert,update,delete on public.school_attendance to authenticated;
+drop policy if exists "Public published notifications" on public.school_notifications;
+create policy "Public published notifications" on public.school_notifications for select to anon,authenticated using(is_published or ((select auth.jwt())->'app_metadata'->>'role')='admin');
+drop policy if exists "Admins manage notifications" on public.school_notifications;
+create policy "Admins manage notifications" on public.school_notifications for all to authenticated using(((select auth.jwt())->'app_metadata'->>'role')='admin') with check(((select auth.jwt())->'app_metadata'->>'role')='admin');
+drop policy if exists "Public published military archive" on public.school_military_archive;
+create policy "Public published military archive" on public.school_military_archive for select to anon,authenticated using(is_published or ((select auth.jwt())->'app_metadata'->>'role')='admin');
+drop policy if exists "Admins manage military archive" on public.school_military_archive;
+create policy "Admins manage military archive" on public.school_military_archive for all to authenticated using(((select auth.jwt())->'app_metadata'->>'role')='admin') with check(((select auth.jwt())->'app_metadata'->>'role')='admin');
+drop policy if exists "Students and linked guardians read attendance" on public.school_attendance;
+create policy "Students and linked guardians read attendance" on public.school_attendance for select to authenticated using(student_id=(select auth.uid()) or exists(select 1 from public.guardian_student_links l where l.guardian_id=(select auth.uid()) and l.student_id=school_attendance.student_id and l.status='approved') or ((select auth.jwt())->'app_metadata'->>'role')='admin');
+drop policy if exists "Admins manage attendance" on public.school_attendance;
+create policy "Admins manage attendance" on public.school_attendance for all to authenticated using(((select auth.jwt())->'app_metadata'->>'role')='admin') with check(((select auth.jwt())->'app_metadata'->>'role')='admin');
