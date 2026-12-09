@@ -717,6 +717,39 @@
       ["address","العنوان"],["official_email","البريد الرسمي"],["whatsapp","رقم واتساب المدرسة"],
       ["facebook_url","رابط فيسبوك"],["study_hours","مواعيد الدراسة"],["description","نبذة عن المدرسة"]
     ];
+    const mediaBox=el("div","branding-manager");
+    mediaBox.append(el("h3","form-subtitle","إدارة شعار وصور الموقع"));
+    mediaBox.append(el("p","branding-help","ارفع شعار المدرسة وصورة الواجهة الرئيسية مباشرة من هاتفك. يتم تحديث الصورة على الموقع بعد الحفظ."));
+    const mediaFields=[
+      {key:"logo_url",label:"شعار المدرسة",hint:"يفضل صورة مربعة وواضحة"},
+      {key:"hero_image_url",label:"صورة الواجهة الرئيسية",hint:"يفضل صورة أفقية عالية الجودة"}
+    ];
+    mediaFields.forEach(({key,label,hint})=>{
+      const wrap=el("div","branding-field");
+      const title=el("label","",label);
+      const preview=el("img","branding-preview");preview.alt=label;preview.hidden=!data[key];if(data[key])preview.src=data[key];
+      const hintEl=el("small","branding-help",hint);
+      const input=document.createElement("input");input.type="file";input.accept="image/jpeg,image/png,image/webp";input.dataset.brandingKey=key;
+      const state=el("small","branding-state",data[key]?"الصورة الحالية محفوظة":"لم يتم رفع صورة بعد");
+      input.addEventListener("change",async()=>{
+        const file=input.files?.[0];if(!file)return;
+        if(file.size>5*1024*1024){input.value="";return moduleMessage("حجم الصورة يجب ألا يتجاوز 5 ميجابايت.",true);}
+        const allowed=["image/jpeg","image/png","image/webp"];
+        if(!allowed.includes(file.type)){input.value="";return moduleMessage("اختر صورة JPG أو PNG أو WEBP.",true);}
+        const ext=file.type==="image/jpeg"?"jpg":file.type.split("/")[1];
+        const path=key+"/"+Date.now()+"-"+Math.random().toString(36).slice(2,8)+"."+ext;
+        state.textContent="جارٍ رفع الصورة…";input.disabled=true;
+        const {error:uploadError}=await client.storage.from("school-branding").upload(path,file,{cacheControl:"3600",contentType:file.type,upsert:false});
+        input.disabled=false;
+        if(uploadError){state.textContent="فشل الرفع";return moduleMessage("تعذر رفع الصورة: "+uploadError.message,true);}
+        const {data:publicData}=client.storage.from("school-branding").getPublicUrl(path);
+        data[key]=publicData.publicUrl;
+        preview.src=publicData.publicUrl;preview.hidden=false;state.textContent="تم رفع الصورة — اضغط حفظ لتطبيقها على الموقع.";
+        input.value="";
+      });
+      wrap.append(title,preview,hintEl,input,state);mediaBox.append(wrap);
+    });
+    moduleForm.append(mediaBox);
     fields.forEach(([name,label])=>{
       const field={name,label,type:name==="description"?"textarea":"text",value:data[name]||""};
       moduleForm.append(makeModuleField(field));
@@ -726,12 +759,12 @@
     actions.append(save);moduleForm.append(actions,moduleStatus);moduleForm.hidden=false;
     moduleForm.onsubmit=async event=>{
       event.preventDefault();save.disabled=true;
-      const payload={};
+      const payload={logo_url:data.logo_url||"",hero_image_url:data.hero_image_url||""};
       fields.forEach(([name])=>{payload[name]=moduleForm.elements.namedItem(name).value.trim()});
       const {error:updateError}=await client.from("school_settings").update(payload).eq("id",true);
       save.disabled=false;
       if(updateError)return moduleMessage("تعذر حفظ الإعدادات: "+updateError.message,true);
-      moduleMessage("تم تحديث بيانات المدرسة بنجاح.");
+      moduleMessage("تم تحديث بيانات المدرسة والصور بنجاح.");
     };
   }
 
