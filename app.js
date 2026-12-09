@@ -319,6 +319,26 @@ if (menuBtn && nav) {
     }
   }
 
+  const honorsTarget=document.getElementById("publicHonors");
+  if(honorsTarget){
+    const {data,error}=await db.from("school_honors").select("student_name,grade,achievement,academic_year,image_url").eq("is_published",true).order("sort_order",{ascending:true}).order("created_at",{ascending:false}).limit(100);
+    if(error||!data?.length)showEmpty(honorsTarget,error?"تعذر تحميل لوحة الشرف حاليًا.":"سيتم عرض أسماء وصور المتفوقين بعد اعتمادها من إدارة المدرسة.");
+    else honorsTarget.replaceChildren(...data.map(item=>{
+      const card=node("article","public-data-card honor-card");
+      if(item.image_url){
+        const photo=node("img","honor-photo zoomable-school-photo");
+        photo.src=item.image_url;photo.dataset.fullImage=item.image_url;photo.alt="صورة الطالب "+item.student_name;photo.loading="lazy";card.append(photo);
+      }else{
+        const avatar=node("div","honor-photo honor-placeholder","🏅");avatar.setAttribute("aria-hidden","true");card.append(avatar);
+      }
+      card.append(node("small","public-data-type",item.academic_year||"لوحة الشرف"));
+      card.append(node("h3","",item.student_name));
+      if(item.grade)card.append(node("p","",item.grade));
+      if(item.achievement)card.append(node("p","",item.achievement));
+      return card;
+    }));
+  }
+
   const unionTarget=document.getElementById("publicUnion");
   if(unionTarget){
     const {data,error}=await db.from("school_student_union").select("member_name,committee,role_title,description,image_url,academic_year").eq("is_published",true).order("created_at",{ascending:false}).limit(50);
