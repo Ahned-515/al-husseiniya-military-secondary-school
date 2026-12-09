@@ -240,3 +240,21 @@ body.dark .calendar-event-card h3,body.dark .calendar-event-type{color:#f0cb78}
 .complaints-copy .ghost{border-color:var(--line);color:var(--navy)}
 body.dark .complaints-copy h3,body.dark .complaints-copy .ghost{color:#f0cb78}
 @media(max-width:600px){.complaints-callout{align-items:flex-start;flex-direction:column;padding:22px}.complaints-icon{width:60px;height:60px;flex-basis:60px;font-size:27px}.complaints-copy .hero-actions{gap:8px}.complaints-copy .button{padding:11px 13px;font-size:12px}}
+
+
+/* Refined student learning sections */
+#honors,#homework,#questions{scroll-margin-top:90px}
+#honors .section-heading,#homework .section-heading,#questions .section-heading{max-width:760px;margin-inline:auto 0}
+.honor-card{position:relative;overflow:hidden;padding-top:23px;border-top:3px solid #c99b42;background:linear-gradient(145deg,var(--card),color-mix(in srgb,var(--card) 90%,#d6ad58 10%))}
+.honor-medal{width:43px;height:43px;display:grid;place-items:center;border-radius:14px;background:#f6edda;font-size:23px}
+.homework-card{border-inline-start:3px solid #397d9b}
+.homework-due{display:inline-flex;justify-self:start;padding:5px 10px;border-radius:20px;background:#e8f5ed;color:#267447;font-size:10px;font-weight:800}
+.homework-due.overdue{background:#fff0ed;color:#a43b2d}
+.question-card{border-top:3px solid #b68a3c}
+.question-level{display:inline-flex;justify-self:start;padding:4px 10px;border-radius:20px;font-size:10px;font-weight:900}
+.level-easy{background:#e7f5eb;color:#267447}.level-medium{background:#fff4d9;color:#8a6419}.level-hard{background:#fde9e7;color:#a43b2d}
+.question-options{display:grid;gap:7px;margin-top:4px}
+.question-option{display:flex;align-items:center;gap:9px;padding:9px 11px;border:1px solid var(--line);border-radius:10px;background:color-mix(in srgb,var(--card) 94%,var(--navy) 6%);font-size:11px;color:var(--text,var(--muted))}
+.question-option b{width:23px;height:23px;flex:0 0 23px;display:grid;place-items:center;border-radius:7px;background:var(--navy);color:#fff;font-size:10px}
+.question-note{color:var(--muted);font-size:10px}
+@media(max-width:550px){.honor-card,.homework-card,.question-card{padding:15px}}
