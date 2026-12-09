@@ -40,3 +40,6 @@ body.dark .gallery-count{background:#20384d;color:var(--muted)}
 #moduleForm .form-actions,#moduleForm .status{grid-column:1/-1}
 body.dark .module-card h3,body.dark .module-field label,body.dark .form-subtitle{color:#f0cb78}
 @media(max-width:650px){.module-list{grid-template-columns:1fr;gap:9px}#moduleForm{grid-template-columns:1fr;padding:12px}.module-card{padding:13px}.module-actions select{flex:1}}
+
+.sidebar{height:100vh;max-height:100vh;overflow-y:auto;overscroll-behavior:contain}
+.sidebar::-webkit-scrollbar{width:4px}.sidebar::-webkit-scrollbar-thumb{background:#ffffff30;border-radius:5px}
