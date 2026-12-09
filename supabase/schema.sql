@@ -180,7 +180,7 @@ for each row execute function private.handle_new_school_user();
 create table if not exists public.guardian_student_links (
   id uuid primary key default gen_random_uuid(),
   guardian_id uuid not null references auth.users(id) on delete cascade,
-  student_id uuid not null references auth.users(id) on delete cascade,
+  student_id uuid references auth.users(id) on delete cascade,
   status text not null default 'pending' check (status in ('pending','approved','rejected')),
   relationship text not null default '',
   created_at timestamptz not null default now(),
@@ -550,3 +550,5 @@ on public.user_profiles for select to authenticated using (
       and gl.status = 'approved'
   )
 );
+
+alter table public.school_results alter column student_id drop not null;
