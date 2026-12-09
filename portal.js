@@ -71,7 +71,7 @@
     }
     $("guardianLinkPanel").hidden=profile.role!=="guardian";
     $("teacherNotice").hidden=profile.role!=="teacher";
-    await Promise.all([loadResults(),loadComplaints()]);
+    await Promise.all([loadResults(),loadComplaints(),loadAttendance(),loadServiceRequests()]);
     if(profile.role==="guardian")loadGuardianLinks();
   }
   function resultCard(item){
