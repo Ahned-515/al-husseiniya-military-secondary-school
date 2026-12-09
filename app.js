@@ -321,3 +321,94 @@ if (menuBtn && nav) {
   document.querySelectorAll("[data-question]").forEach(button=>button.addEventListener("click",()=>{addMessage(button.dataset.question);answer(button.dataset.question);}));
   document.getElementById("assistantForm")?.addEventListener("submit",event=>{event.preventDefault();const question=input.value.trim();if(!question)return;addMessage(question);answer(question);input.value="";});
 })();
+
+
+// Installable web app support.
+(function setupSchoolInstall(){
+  const button=document.getElementById("installBtn");
+  if(!button)return;
+  let installPrompt=null;
+  const standalone=window.matchMedia("(display-mode: standalone)").matches||window.navigator.standalone===true;
+  if(standalone){button.hidden=true;return;}
+  window.addEventListener("beforeinstallprompt",event=>{
+    event.preventDefault();installPrompt=event;button.hidden=false;
+  });
+  button.addEventListener("click",async()=>{
+    if(installPrompt){
+      installPrompt.prompt();
+      const choice=await installPrompt.userChoice;
+      installPrompt=null;
+      if(choice?.outcome==="accepted")button.hidden=true;
+    }else{
+      alert("لتثبيت الموقع: افتح قائمة المتصفح ⋮ ثم اختر «إضافة إلى الشاشة الرئيسية» أو «تثبيت التطبيق» إذا ظهر الخيار.");
+    }
+  });
+  window.addEventListener("appinstalled",()=>{button.hidden=true;});
+  if("serviceWorker" in navigator){
+    window.addEventListener("load",()=>navigator.serviceWorker.register("./sw.js").catch(error=>console.warn("Offline support unavailable:",error)));
+  }
+})();
+
+// Arabic/English interface toggle for navigation and main page headings.
+(function setupSchoolLanguage(){
+  const button=document.getElementById("languageBtn");
+  if(!button)return;
+  const navEnglish={
+    "#about":"About","#services":"Services","#teachers":"Teachers","#calendar":"Calendar",
+    "#student-corner":"Student Corner","#faq":"FAQ","#activities":"Activities","#gallery":"Gallery",
+    "#news":"News","#timetable":"Timetable","#library":"Library","#results":"Results",
+    "portal.html":"Student Portal","#contact":"Contact"
+  };
+  const textMap={
+    "مدرسة الحسينية الثانوية العسكرية":"Husseiniya Military Secondary School",
+    "انضباط • وطن • علم":"Discipline • Nation • Knowledge",
+    "معًا نصنع جيلًا":"Together We Build a Generation",
+    "يؤمن بالعلم والانضباط":"Driven by Knowledge and Discipline",
+    "أهلًا بكم في الموقع الإلكتروني لمدرسة الحسينية الثانوية العسكرية؛ نافذتكم لمتابعة الخدمات التعليمية وأخبار المدرسة وروابط المنصات الرسمية.":"Welcome to the official school portal for educational services, school news and official learning platforms.",
+    "استكشف الخدمات":"Explore Services","تعرّف على المدرسة":"About the School",
+    "مدرستنا… بيئة للتعلم والتميز":"Our School — A Place to Learn and Excel",
+    "الخدمات والمنصات الإلكترونية":"Educational Services & Platforms",
+    "هيئة التدريس":"Teaching Staff","التقويم المدرسي":"School Calendar",
+    "ركن الطالب":"Student Corner","الأسئلة الشائعة":"Frequently Asked Questions",
+    "مساحات للمعرفة والمشاركة":"Learning and Participation",
+    "معرض الصور والفعاليات":"Photo Gallery and Events",
+    "الأخبار والإعلانات":"News and Announcements",
+    "الجداول الدراسية":"Class Timetable","المكتبة التعليمية":"Learning Library",
+    "الاستعلام عن النتائج":"Check Student Results",
+    "تواصل مع المدرسة":"Contact the School",
+    "من نحن":"About Us","بوابتك التعليمية":"Learning Portal",
+    "مواعيد المدرسة":"School Dates","ذاكرة المدرسة":"School Memories",
+    "ابقَ على اطلاع":"Stay Updated","خدمات إلكترونية":"Online Service",
+    "مصادر التعلم":"Learning Resources","تنظيم الحصص":"Class Schedule"
+  };
+  function setLanguage(lang){
+    const english=lang==="en";
+    document.documentElement.lang=english?"en":"ar";
+    document.documentElement.dir=english?"ltr":"rtl";
+    document.body.classList.toggle("english-mode",english);
+    button.textContent=english?"عربي":"EN";
+    button.title=english?"التبديل إلى العربية":"Switch to English";
+    document.querySelectorAll("#nav a").forEach(link=>{
+      const key=link.getAttribute("href");
+      if(!link.dataset.arLabel)link.dataset.arLabel=link.textContent.trim();
+      link.textContent=english?(navEnglish[key]||link.dataset.arLabel):link.dataset.arLabel;
+    });
+    Object.entries(textMap).forEach(([arabic,englishText])=>{
+      document.querySelectorAll("h1,h2,h3,p,a,b,span,small,button,strong").forEach(el=>{
+        if(el.children.length===0){
+          if(!el.dataset.arText)el.dataset.arText=el.textContent;
+          if(english&&el.dataset.arText===arabic)el.textContent=englishText;
+          else if(!english&&el.dataset.arText)el.textContent=el.dataset.arText;
+        }
+      });
+    });
+    const resultName=document.getElementById("resultStudentName");
+    const resultSeat=document.getElementById("resultSeatNumber");
+    if(resultName)resultName.placeholder=english?"Full student name":"الاسم كما في كشف المدرسة";
+    if(resultSeat)resultSeat.placeholder=english?"Seat number":"رقم الجلوس";
+    try{localStorage.setItem("school-language",lang)}catch{}
+  }
+  button.addEventListener("click",()=>setLanguage(document.documentElement.lang==="ar"?"en":"ar"));
+  let saved="ar";try{saved=localStorage.getItem("school-language")||"ar"}catch{}
+  if(saved==="en")setLanguage("en");
+})();
