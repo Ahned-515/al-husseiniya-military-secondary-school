@@ -296,10 +296,10 @@ if (menuBtn && nav) {
 
   const teachersTarget=document.getElementById("publicTeachers");
   if(teachersTarget){
-    const {data,error}=await db.from("school_teachers").select("display_name,subject,bio").eq("is_published",true).order("sort_order").limit(100);
+    const {data,error}=await db.from("school_teachers").select("display_name,subject,bio,image_url").eq("is_published",true).order("sort_order").limit(100);
     if(error||!data?.length)showEmpty(teachersTarget,error?"تعذر تحميل دليل المعلمين.":"سيظهر دليل المعلمين بعد نشر البيانات المعتمدة.");
     else teachersTarget.replaceChildren(...data.map(item=>{
-      const card=node("article","teacher-card");card.append(node("span","","👨‍🏫"));
+      const card=node("article","teacher-card");if(item.image_url){const photo=node("img","teacher-photo");photo.src=item.image_url;photo.alt=item.display_name;photo.loading="lazy";card.append(photo);}else card.append(node("span","","👨‍🏫"));
       const info=node("div","");info.append(node("b","",item.display_name),node("small","",item.subject||""));
       if(item.bio)info.append(node("small","",item.bio));card.append(info);return card;
     }));
@@ -320,10 +320,11 @@ if (menuBtn && nav) {
 
   const unionTarget=document.getElementById("publicUnion");
   if(unionTarget){
-    const {data,error}=await db.from("school_student_union").select("member_name,committee,role_title,description,academic_year").eq("is_published",true).order("created_at",{ascending:false}).limit(50);
+    const {data,error}=await db.from("school_student_union").select("member_name,committee,role_title,description,image_url,academic_year").eq("is_published",true).order("created_at",{ascending:false}).limit(50);
     if(error||!data?.length)showEmpty(unionTarget,error?"تعذر تحميل بيانات اتحاد الطلاب.":"سيتم نشر بيانات اتحاد الطلاب بعد اعتمادها.");
     else unionTarget.replaceChildren(...data.map(item=>{
       const card=node("article","public-data-card");
+      if(item.image_url){const photo=node("img","union-member-photo");photo.src=item.image_url;photo.alt=item.member_name||item.committee;photo.loading="lazy";card.append(photo);}
       card.append(node("small","public-data-type",item.academic_year||"اتحاد الطلاب"),node("h3","",item.committee));
       if(item.member_name)card.append(node("p","",item.member_name+(item.role_title?" • "+item.role_title:"")));
       if(item.description)card.append(node("p","",item.description));
