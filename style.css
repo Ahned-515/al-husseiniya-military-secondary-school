@@ -134,3 +134,21 @@ body.dark .public-news-card h3{color:#f0cb78}
 .gallery-photo{display:block;width:100%;height:225px;object-fit:cover;background:var(--soft)}
 .gallery-loading{grid-column:1/-1;padding:25px;text-align:center;border:1px dashed var(--line);border-radius:14px;color:var(--muted);font-size:12px;background:var(--card)}
 @media(max-width:650px){.gallery-photo{height:210px}.gallery-loading{padding:20px 12px;font-size:11px}}
+
+/* Public student result lookup */
+.results-section{background:var(--soft)}
+.public-result-form{max-width:620px;margin:auto;padding:24px;background:var(--card);border:1px solid var(--line);border-radius:18px;box-shadow:var(--shadow);display:grid;gap:10px}
+.public-result-form label{font-size:12px;font-weight:800;color:var(--navy)}
+.public-result-form input{width:100%;padding:13px 14px;border:1px solid var(--line);border-radius:10px;background:var(--paper);color:var(--ink);font:13px Cairo}
+.public-result-form button{margin-top:7px;cursor:pointer}
+.public-result-form button:disabled{opacity:.6;cursor:wait}
+.public-result-status{font-size:11px;color:var(--muted);line-height:1.8;text-align:center}
+.public-result-status[data-error=true]{color:#b23b3b}
+.result-card{padding:18px;background:var(--paper);border:1px solid var(--line);border-right:4px solid var(--gold);border-radius:12px;display:grid;gap:9px}
+.result-card h3{margin:0;color:var(--navy);font-size:16px}
+.result-card p{margin:0;color:var(--muted);font-size:12px}
+.result-card>strong{color:#a77b2b;font-size:18px}
+.result-subjects{display:grid;grid-template-columns:1fr auto;gap:7px;margin:8px 0 0;font-size:12px}
+.result-subjects dt{color:var(--muted)}.result-subjects dd{margin:0;font-weight:800;color:var(--navy)}
+body.dark .public-result-form label,body.dark .result-card h3,body.dark .result-subjects dd{color:#f0cb78}
+@media(max-width:650px){.public-result-form{padding:17px}.public-result-form input{font-size:12px}}
