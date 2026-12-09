@@ -1,4 +1,4 @@
-// ضع رابط مشروع قاعدة بيانات المدرسة والمفتاح Publishable/anon هنا بعد إنشاء المشروع.
-// لا تضع Service Role Key أو أي كلمة مرور داخل ملفات الموقع.
-window.SCHOOL_SUPABASE_URL = "https://YOUR-PROJECT.supabase.co";
-window.SCHOOL_SUPABASE_ANON_KEY = "YOUR_SUPABASE_PUBLISHABLE_OR_ANON_KEY";
+// Public browser configuration for the school Supabase project.
+// Never place the service_role key or database password in this file.
+window.SCHOOL_SUPABASE_URL = "https://qkmegnzwaqcunpmuvbxq.supabase.co";
+window.SCHOOL_SUPABASE_ANON_KEY = "sb_publishable_DDfBqYkCFBeTDaFWYSW48Q_bMQofWTA";
