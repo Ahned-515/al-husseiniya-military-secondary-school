@@ -185,7 +185,7 @@
       const card = document.createElement("article");
       card.className = "admin-gallery-card";
       const image = document.createElement("img");
-      image.src = client.storage.from(galleryBucket).getPublicUrl(item.storage_path).data.publicUrl;
+      client.storage.from(galleryBucket).createSignedUrl(item.storage_path, 3600).then(({data,error}) => { if (!error && data?.signedUrl) image.src = data.signedUrl; });
       image.alt = item.title;
       image.loading = "lazy";
       const info = document.createElement("div");
