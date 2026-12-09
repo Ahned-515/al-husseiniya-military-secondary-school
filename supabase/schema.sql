@@ -595,3 +595,18 @@ revoke all on public.school_service_requests from anon,authenticated; grant sele
 create policy "Users read own service requests admins read all" on public.school_service_requests for select to authenticated using(user_id=(select auth.uid()) or ((select auth.jwt())->'app_metadata'->>'role')='admin');
 create policy "Users create own service requests" on public.school_service_requests for insert to authenticated with check(user_id=(select auth.uid()));
 create policy "Admins update service requests" on public.school_service_requests for update to authenticated using(((select auth.jwt())->'app_metadata'->>'role')='admin') with check(((select auth.jwt())->'app_metadata'->>'role')='admin');
+
+-- Editable school branding images managed from the admin settings panel.
+alter table public.school_settings add column if not exists logo_url text not null default '';
+alter table public.school_settings add column if not exists hero_image_url text not null default '';
+insert into storage.buckets (id,name,public,file_size_limit,allowed_mime_types)
+values ('school-branding','school-branding',true,5242880,array['image/jpeg','image/png','image/webp'])
+on conflict (id) do update set public=true,file_size_limit=5242880,allowed_mime_types=excluded.allowed_mime_types;
+drop policy if exists "School branding admin read" on storage.objects;
+drop policy if exists "School branding admin upload" on storage.objects;
+drop policy if exists "School branding admin update" on storage.objects;
+drop policy if exists "School branding admin delete" on storage.objects;
+create policy "School branding admin read" on storage.objects for select to authenticated using (bucket_id='school-branding' and ((select auth.jwt())->'app_metadata'->>'role')='admin');
+create policy "School branding admin upload" on storage.objects for insert to authenticated with check (bucket_id='school-branding' and ((select auth.jwt())->'app_metadata'->>'role')='admin');
+create policy "School branding admin update" on storage.objects for update to authenticated using (bucket_id='school-branding' and ((select auth.jwt())->'app_metadata'->>'role')='admin') with check (bucket_id='school-branding' and ((select auth.jwt())->'app_metadata'->>'role')='admin');
+create policy "School branding admin delete" on storage.objects for delete to authenticated using (bucket_id='school-branding' and ((select auth.jwt())->'app_metadata'->>'role')='admin');
