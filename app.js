@@ -259,3 +259,107 @@ if (menuBtn && nav) {
     }
   });
 })();
+
+
+// Public school portal data: calendar, timetable, library, teachers, union and contacts.
+(async function loadPublicSchoolModules() {
+  if (!window.supabase?.createClient || !window.SCHOOL_SUPABASE_URL || !window.SCHOOL_SUPABASE_ANON_KEY) return;
+  const db = window.supabase.createClient(window.SCHOOL_SUPABASE_URL,window.SCHOOL_SUPABASE_ANON_KEY);
+  const node = (tag, cls, value) => { const el=document.createElement(tag); if(cls)el.className=cls; if(value!==undefined)el.textContent=value; return el; };
+  const showEmpty = (target,message) => { if(target){target.replaceChildren(node("div","public-data-empty",message));} };
+  const safeDate = value => value ? new Date(value).toLocaleString("ar-EG",{dateStyle:"medium",timeStyle:"short"}) : "لم يحدد الموعد";
+
+  const settingsTarget = await db.from("school_settings").select("school_name,official_email,whatsapp,facebook_url,address,study_hours,principal_name,vice_principal_name,description").eq("id",true).maybeSingle();
+  if(settingsTarget.data){
+    const s=settingsTarget.data;
+    const emailLink=document.getElementById("schoolEmailLink");
+    const emailText=document.getElementById("schoolEmailText");
+    const waLink=document.getElementById("schoolWhatsappLink");
+    const waText=document.getElementById("schoolWhatsappText");
+    const fbLink=document.getElementById("schoolFacebookLink");
+    if(emailLink&&s.official_email){emailLink.href="mailto:"+s.official_email;if(emailText)emailText.textContent=s.official_email;}
+    if(waLink&&s.whatsapp){const digits=s.whatsapp.replace(/\D/g,"");waLink.href="https://wa.me/20"+digits.replace(/^0/,"");if(waText)waText.textContent=s.whatsapp;}
+    if(fbLink&&s.facebook_url)fbLink.href=s.facebook_url;
+    const title=document.querySelector(".brand");
+    if(title&&s.school_name)title.textContent=s.school_name;
+    if(s.description){const about=document.querySelector("#about .about-copy p");if(about)about.textContent=s.description;}
+    const principal=document.getElementById("schoolPrincipalName");if(principal&&s.principal_name)principal.textContent=s.principal_name;
+  }
+
+  const eventsTarget=document.getElementById("publicEvents");
+  if(eventsTarget){
+    const {data,error}=await db.from("school_events").select("id,event_type,title,description,starts_at,ends_at,location,external_url").eq("is_published",true).order("starts_at",{ascending:true}).limit(30);
+    if(error||!data?.length){showEmpty(eventsTarget,error?"تعذر تحميل المواعيد حاليًا.":"لا توجد مواعيد أو فعاليات منشورة حاليًا.");}
+    else{
+      eventsTarget.className="public-data-grid";
+      eventsTarget.replaceChildren(...data.map(item=>{
+        const card=node("article","public-data-card");
+        const type=node("small","public-data-type",({exam:"امتحان",activity:"نشاط",meeting:"اجتماع",holiday:"إجازة",other:"موعد"}[item.event_type]||"موعد"));
+        const title=node("h3","",item.title);
+        const desc=node("p","",item.description||"");
+        const date=node("small","public-data-meta",safeDate(item.starts_at));
+        card.append(type,title,desc,date);
+        if(item.location)card.append(node("small","public-data-meta","المكان: "+item.location));
+        if(item.external_url){const link=node("a","module-open","تفاصيل إضافية");link.href=item.external_url;link.target="_blank";link.rel="noopener noreferrer";card.append(link);}
+        return card;
+      }));
+    }
+  }
+
+  const timetableTarget=document.getElementById("publicTimetable");
+  if(timetableTarget){
+    const {data,error}=await db.from("school_timetable").select("stage,grade,class_name,weekday,period_number,subject,teacher_name,starts_at,ends_at").eq("is_published",true).order("weekday").order("period_number").limit(200);
+    if(error||!data?.length)showEmpty(timetableTarget,error?"تعذر تحميل الجداول حاليًا.":"لا توجد جداول منشورة حاليًا.");
+    else{
+      const days=["الأحد","الاثنين","الثلاثاء","الأربعاء","الخميس","الجمعة","السبت"];
+      timetableTarget.replaceChildren(...data.map(item=>{
+        const card=node("article","public-data-card");
+        card.append(node("small","public-data-type",days[item.weekday]||"اليوم"),node("h3","",item.subject));
+        card.append(node("p","",((item.grade||"")+(item.class_name?" • الفصل "+item.class_name:"")).trim()));
+        card.append(node("small","public-data-meta","الحصة "+item.period_number+(item.starts_at?" • "+String(item.starts_at).slice(0,5):"")+(item.ends_at?" – "+String(item.ends_at).slice(0,5):"")));
+        if(item.teacher_name)card.append(node("small","public-data-meta","المعلم: "+item.teacher_name));
+        return card;
+      }));
+    }
+  }
+
+  const libraryTarget=document.getElementById("publicLibrary");
+  if(libraryTarget){
+    const {data,error}=await db.from("school_library").select("title,description,subject,stage,grade,track,resource_type,resource_url,storage_path").eq("is_published",true).order("created_at",{ascending:false}).limit(100);
+    if(error||!data?.length)showEmpty(libraryTarget,error?"تعذر تحميل المكتبة حاليًا.":"لا توجد موارد تعليمية منشورة حاليًا.");
+    else{
+      libraryTarget.replaceChildren(...data.map(item=>{
+        const card=node("article","public-data-card");
+        card.append(node("small","public-data-type",item.subject||"مورد تعليمي"),node("h3","",item.title));
+        card.append(node("p","",item.description||[item.stage,item.grade,item.track].filter(Boolean).join(" • ")));
+        const url=item.storage_path?db.storage.from("school-library").getPublicUrl(item.storage_path).data.publicUrl:item.resource_url;
+        if(url){const link=node("a","public-resource-link",item.resource_type==="video"?"مشاهدة المورد":"فتح المورد");link.href=url;link.target="_blank";link.rel="noopener noreferrer";card.append(link);}
+        return card;
+      }));
+    }
+  }
+
+  const teachersTarget=document.getElementById("publicTeachers");
+  if(teachersTarget){
+    const {data,error}=await db.from("school_teachers").select("display_name,subject,bio").eq("is_published",true).order("sort_order").limit(100);
+    if(error||!data?.length)showEmpty(teachersTarget,error?"تعذر تحميل دليل المعلمين.":"سيظهر دليل المعلمين بعد نشر البيانات المعتمدة.");
+    else teachersTarget.replaceChildren(...data.map(item=>{
+      const card=node("article","teacher-card");card.append(node("span","","👨‍🏫"));
+      const info=node("div","");info.append(node("b","",item.display_name),node("small","",item.subject||""));
+      if(item.bio)info.append(node("small","",item.bio));card.append(info);return card;
+    }));
+  }
+
+  const unionTarget=document.getElementById("publicUnion");
+  if(unionTarget){
+    const {data,error}=await db.from("school_student_union").select("member_name,committee,role_title,description,academic_year").eq("is_published",true).order("created_at",{ascending:false}).limit(50);
+    if(error||!data?.length)showEmpty(unionTarget,error?"تعذر تحميل بيانات اتحاد الطلاب.":"سيتم نشر بيانات اتحاد الطلاب بعد اعتمادها.");
+    else unionTarget.replaceChildren(...data.map(item=>{
+      const card=node("article","public-data-card");
+      card.append(node("small","public-data-type",item.academic_year||"اتحاد الطلاب"),node("h3","",item.committee));
+      if(item.member_name)card.append(node("p","",item.member_name+(item.role_title?" • "+item.role_title:"")));
+      if(item.description)card.append(node("p","",item.description));
+      return card;
+    }));
+  }
+})();
