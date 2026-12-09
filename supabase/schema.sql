@@ -637,3 +637,9 @@ drop policy if exists "Students and linked guardians read attendance" on public.
 create policy "Students and linked guardians read attendance" on public.school_attendance for select to authenticated using(student_id=(select auth.uid()) or exists(select 1 from public.guardian_student_links l where l.guardian_id=(select auth.uid()) and l.student_id=school_attendance.student_id and l.status='approved') or ((select auth.jwt())->'app_metadata'->>'role')='admin');
 drop policy if exists "Admins manage attendance" on public.school_attendance;
 create policy "Admins manage attendance" on public.school_attendance for all to authenticated using(((select auth.jwt())->'app_metadata'->>'role')='admin') with check(((select auth.jwt())->'app_metadata'->>'role')='admin');
+
+-- Public-safe question view: answer keys remain private.
+alter table public.school_question_bank add column if not exists difficulty text not null default 'medium' check(difficulty in ('easy','medium','hard'));
+create or replace view public.school_published_questions with (security_barrier=true) as select id,question,subject,grade,topic,difficulty,options,created_at from public.school_question_bank where is_published=true;
+revoke all on public.school_published_questions from public,anon,authenticated;
+grant select on public.school_published_questions to anon,authenticated;
