@@ -152,9 +152,14 @@
     const {data,error}=await client.from("guardian_student_links").select("id,status,relationship,created_at").eq("guardian_id",currentUser.id).order("created_at",{ascending:false});
     if(error){target.textContent="تعذر تحميل طلبات الربط.";return;}
     if(!data?.length){target.textContent="لم ترسل طلبات ربط بعد.";return;}
+    const studentIds=data.map(item=>item.student_id);
+    const {data:students}=await client.from("user_profiles").select("id,display_name,seat_number").in("id",studentIds);
+    const studentMap=new Map((students||[]).map(student=>[student.id,student]));
     data.forEach(item=>{
       const row=document.createElement("p");row.className="link-status";
-      row.textContent=(item.relationship||"ولي أمر")+" • "+({pending:"بانتظار مراجعة الإدارة",approved:"تم اعتماد الربط",rejected:"تم رفض الطلب"}[item.status]||item.status);
+      const student=studentMap.get(item.student_id);
+      const studentLabel=student?(student.display_name+" • رقم الجلوس "+(student.seat_number||"—")):"بيانات الطالب بعد اعتماد الربط";
+      row.textContent=studentLabel+" • "+(item.relationship||"ولي أمر")+" • "+({pending:"بانتظار مراجعة الإدارة",approved:"تم اعتماد الربط",rejected:"تم رفض الطلب"}[item.status]||item.status);
       target.append(row);
     });
   }
