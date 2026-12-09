@@ -195,3 +195,5 @@ body.english-mode .public-news-card{border-right:1px solid var(--line);border-le
 body.english-mode .public-data-card{direction:ltr;text-align:left}
 body.english-mode .about-layout,body.english-mode .teacher-card{direction:ltr}
 @media(max-width:650px){.utility-btn{padding:7px 8px;font-size:9px}.topbar{gap:5px}}
+
+.school-address{display:block;margin-top:12px;color:var(--muted);font-size:10px;line-height:1.9}
