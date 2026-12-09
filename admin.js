@@ -33,6 +33,7 @@
     $("logoutBtn").hidden = false;
     $("userLabel").textContent = user.email || "مسؤول الإدارة";
     await loadNews();
+    await loadGallery();
   }
 
   async function loadNews() {
@@ -116,6 +117,138 @@
     await loadNews();
   });
 
+
+  const galleryBucket = "school-gallery";
+  const galleryStatus = $("galleryStatus");
+  function setGalleryStatus(message, error = false) {
+    if (!galleryStatus) return;
+    galleryStatus.textContent = message;
+    galleryStatus.style.background = error ? "#fff0f0" : "#f6f2e8";
+    galleryStatus.style.color = error ? "#a33" : "#806329";
+  }
+
+  async function loadGallery() {
+    const list = $("adminGalleryList");
+    if (!list || !client || !currentUser) return;
+    list.replaceChildren();
+    const loading = document.createElement("div");
+    loading.className = "empty-state";
+    loading.textContent = "جارٍ تحميل الصور…";
+    list.append(loading);
+    const { data, error } = await client.from("school_gallery")
+      .select("id,title,caption,storage_path,is_published,created_at")
+      .order("created_at", { ascending: false }).limit(100);
+    if (error) {
+      list.replaceChildren();
+      const message = document.createElement("div");
+      message.className = "empty-state";
+      message.textContent = "تعذر تحميل المعرض. تحقق من إعدادات قاعدة البيانات.";
+      list.append(message);
+      console.error(error);
+      return;
+    }
+    $("galleryCount").textContent = data.length + " صورة";
+    if (!data.length) {
+      list.replaceChildren();
+      const empty = document.createElement("div");
+      empty.className = "empty-state";
+      empty.textContent = "لا توجد صور بعد. ارفع أول صور المدرسة من النموذج.";
+      list.append(empty);
+      return;
+    }
+    list.replaceChildren(...data.map(item => {
+      const card = document.createElement("article");
+      card.className = "admin-gallery-card";
+      const image = document.createElement("img");
+      image.src = client.storage.from(galleryBucket).getPublicUrl(item.storage_path).data.publicUrl;
+      image.alt = item.title;
+      image.loading = "lazy";
+      const info = document.createElement("div");
+      info.className = "admin-gallery-info";
+      const title = document.createElement("b");
+      title.textContent = item.title;
+      const caption = document.createElement("small");
+      caption.textContent = item.caption || "بدون وصف";
+      const state = document.createElement("small");
+      state.className = "gallery-state";
+      state.textContent = item.is_published ? "منشورة على الموقع" : "غير منشورة";
+      info.append(title, caption, state);
+      const actions = document.createElement("div");
+      actions.className = "gallery-actions";
+      const toggle = document.createElement("button");
+      toggle.className = "secondary-btn";
+      toggle.type = "button";
+      toggle.textContent = item.is_published ? "إخفاء" : "نشر";
+      toggle.addEventListener("click", async () => {
+        toggle.disabled = true;
+        const { error } = await client.from("school_gallery").update({ is_published: !item.is_published }).eq("id", item.id);
+        if (error) alert("تعذر تحديث حالة الصورة: " + error.message);
+        await loadGallery();
+      });
+      const remove = document.createElement("button");
+      remove.className = "delete-btn";
+      remove.type = "button";
+      remove.textContent = "حذف";
+      remove.addEventListener("click", async () => {
+        if (!confirm("هل تريد حذف هذه الصورة نهائيًا؟")) return;
+        remove.disabled = true;
+        const { error: storageError } = await client.storage.from(galleryBucket).remove([item.storage_path]);
+        if (storageError) {
+          remove.disabled = false;
+          return alert("تعذر حذف ملف الصورة: " + storageError.message);
+        }
+        const { error } = await client.from("school_gallery").delete().eq("id", item.id);
+        if (error) return alert("تم حذف الملف لكن تعذر حذف بياناته: " + error.message);
+        await loadGallery();
+      });
+      actions.append(toggle, remove);
+      card.append(image, info, actions);
+      return card;
+    }));
+  }
+
+  $("galleryForm")?.addEventListener("submit", async event => {
+    event.preventDefault();
+    if (!client || !currentUser) return;
+    const files = Array.from($("galleryFiles").files || []);
+    if (!files.length) return setGalleryStatus("اختر صورة واحدة على الأقل.", true);
+    if (files.some(file => !["image/jpeg","image/png","image/webp","image/gif"].includes(file.type) || file.size > 10 * 1024 * 1024)) {
+      return setGalleryStatus("تأكد أن كل الملفات صور مدعومة ولا يتجاوز حجم الصورة 10 ميجابايت.", true);
+    }
+    const button = event.currentTarget.querySelector('button[type="submit"]');
+    button.disabled = true;
+    let saved = 0;
+    const title = $("galleryTitle").value.trim();
+    const caption = $("galleryCaption").value.trim();
+    const published = $("galleryPublished").checked;
+    for (const file of files) {
+      setGalleryStatus("جارٍ رفع الصورة " + (saved + 1) + " من " + files.length + "…");
+      const extension = file.type === "image/jpeg" ? "jpg" : file.type.split("/")[1];
+      const path = "uploads/" + crypto.randomUUID() + "." + extension;
+      const { error: uploadError } = await client.storage.from(galleryBucket).upload(path, file, { contentType: file.type, upsert: false });
+      if (uploadError) {
+        setGalleryStatus("تعذر رفع إحدى الصور: " + uploadError.message, true);
+        break;
+      }
+      const { error: rowError } = await client.from("school_gallery").insert({
+        title, caption, storage_path: path, is_published: published, created_by: currentUser.id
+      });
+      if (rowError) {
+        await client.storage.from(galleryBucket).remove([path]);
+        setGalleryStatus("رُفعت الصورة لكن تعذر حفظ بياناتها: " + rowError.message, true);
+        break;
+      }
+      saved++;
+    }
+    button.disabled = false;
+    if (saved) {
+      $("galleryForm").reset();
+      setGalleryStatus("تم حفظ " + saved + " صورة بنجاح.");
+      await loadGallery();
+    }
+  });
+
+
   $("logoutBtn").addEventListener("click", async () => {
     if (client) await client.auth.signOut();
     currentUser = null;
@@ -131,10 +264,16 @@
       button.classList.add("active");
       const labels = { overview: "لوحة الإدارة", news: "الأخبار والإعلانات", content: "محتوى الموقع", users: "المستخدمون", messages: "الشكاوى والمقترحات", settings: "الإعدادات" };
       $("pageTitle").textContent = labels[button.dataset.view] || "لوحة الإدارة";
-      if (button.dataset.view !== "overview" && button.dataset.view !== "news") {
-        alert("هذا القسم ضمن المرحلة التالية من تطوير لوحة الإدارة.");
-      } else {
+      const view = button.dataset.view;
+      $("newsPanel").hidden = view !== "news" && view !== "overview";
+      $("galleryPanel").hidden = view !== "gallery";
+      if (view === "gallery") {
+        $("galleryPanel").scrollIntoView({ behavior: "smooth", block: "start" });
+        loadGallery();
+      } else if (view === "news" || view === "overview") {
         $("newsPanel").scrollIntoView({ behavior: "smooth", block: "start" });
+      } else {
+        alert("هذا القسم ضمن المرحلة التالية من تطوير لوحة الإدارة.");
       }
     });
   });
