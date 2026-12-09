@@ -262,7 +262,7 @@
     button.addEventListener("click", () => {
       document.querySelectorAll(".side-link").forEach(item => item.classList.remove("active"));
       button.classList.add("active");
-      const labels = { overview: "لوحة الإدارة", news: "الأخبار والإعلانات", content: "محتوى الموقع", users: "المستخدمون", messages: "الشكاوى والمقترحات", settings: "الإعدادات" };
+      const labels = { overview: "لوحة الإدارة", news: "الأخبار والإعلانات", gallery: "معرض الصور", content: "محتوى الموقع", users: "المستخدمون", messages: "الشكاوى والمقترحات", settings: "الإعدادات" };
       $("pageTitle").textContent = labels[button.dataset.view] || "لوحة الإدارة";
       const view = button.dataset.view;
       $("newsPanel").hidden = view !== "news" && view !== "overview";
