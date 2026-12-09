@@ -300,6 +300,7 @@
     ]},
     results: { title:"نتائج الطلاب", table:"school_results", columns:"id,student_id,academic_year,grade,seat_number,total,max_total,details,is_published,created_at", fields:[
       {name:"student_id",label:"حساب الطالب",type:"select",options:[],required:true},
+      {name:"student_name",label:"اسم الطالب كما في كشف المدرسة",required:true},
       {name:"academic_year",label:"العام الدراسي",required:true,placeholder:"2026/2027"},
       {name:"grade",label:"الصف"},
       {name:"seat_number",label:"رقم الجلوس",required:true},
@@ -437,7 +438,8 @@
   }
   async function loadGenericModule(view) {
     const def = moduleDefs[view];
-    const {data,error} = await client.from(def.table).select(def.columns).order("created_at",{ascending:false}).limit(100);
+    const sortColumn = def.table === "school_content" ? "updated_at" : "created_at";
+    const {data,error} = await client.from(def.table).select(def.columns).order(sortColumn,{ascending:false}).limit(100);
     if (error) { moduleList.replaceChildren(el("div","empty-state","تعذر تحميل البيانات: "+error.message)); return; }
     $("moduleCount").textContent = data.length + " سجل";
     moduleList.replaceChildren();
