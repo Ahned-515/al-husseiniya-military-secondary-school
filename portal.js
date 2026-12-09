@@ -102,6 +102,28 @@
     if(!data?.length){target.textContent="لا توجد نتائج منشورة حتى الآن.";return;}
     data.forEach(item=>target.append(resultCard(item)));
   }
+  async function loadAttendance(){
+    const target=$("portalAttendance");if(!target)return;target.replaceChildren();
+    const {data,error}=await client.from("school_attendance").select("attendance_date,status,notes").order("attendance_date",{ascending:false}).limit(60);
+    if(error){target.textContent="تعذر تحميل سجل الحضور.";return;}
+    if(!data?.length){target.textContent="لا يوجد سجل حضور لحسابك حتى الآن.";return;}
+    data.forEach(item=>{const row=document.createElement("article");row.className="portal-message-card";const b=document.createElement("b");b.textContent=item.attendance_date;const p=document.createElement("p");p.textContent=({present:"حاضر",absent:"غائب",late:"متأخر",excused:"غياب بعذر"}[item.status]||item.status)+(item.notes?" • "+item.notes:"");row.append(b,p);target.append(row);});
+  }
+  async function loadServiceRequests(){
+    const target=$("portalServiceRequests");if(!target)return;target.replaceChildren();
+    const {data,error}=await client.from("school_service_requests").select("request_type,subject,details,status,admin_reply,created_at").order("created_at",{ascending:false}).limit(30);
+    if(error){target.textContent="تعذر تحميل طلباتك.";return;}
+    if(!data?.length){target.textContent="لم ترسل طلبات خدمات بعد.";return;}
+    data.forEach(item=>{const card=document.createElement("article");card.className="portal-message-card";const b=document.createElement("b");b.textContent=item.subject;const p=document.createElement("p");p.textContent=item.details;const m=document.createElement("small");m.textContent=({pending:"قيد المراجعة",in_progress:"قيد التنفيذ",completed:"مكتمل",rejected:"مرفوض"}[item.status]||item.status);card.append(b,m,p);if(item.admin_reply){const q=document.createElement("blockquote");q.textContent="رد الإدارة: "+item.admin_reply;card.append(q);}target.append(card);});
+  }
+  const serviceForm=$("serviceRequestForm");
+  if(serviceForm)serviceForm.addEventListener("submit",async event=>{
+    event.preventDefault();if(currentProfile?.status!=="approved")return;
+    const button=serviceForm.querySelector("button[type=submit]");button.disabled=true;
+    const {error}=await client.from("school_service_requests").insert({user_id:currentUser.id,request_type:$("serviceRequestType").value,subject:$("serviceRequestSubject").value.trim(),details:$("serviceRequestDetails").value.trim()});
+    button.disabled=false;if(error){setStatus("serviceRequestStatus","تعذر إرسال الطلب: "+error.message,true);return;}
+    serviceForm.reset();setStatus("serviceRequestStatus","تم إرسال طلبك إلى الإدارة.");await loadServiceRequests();
+  });
   async function loadComplaints(){
     const target=$("portalComplaints");target.replaceChildren();
     const {data,error}=await client.from("school_complaints").select("category,subject,message,status,admin_reply,created_at,replied_at").eq("submitted_by",currentUser.id).order("created_at",{ascending:false}).limit(30);
