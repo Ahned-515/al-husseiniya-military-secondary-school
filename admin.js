@@ -746,7 +746,7 @@
     moduleForm.replaceChildren(el("h3","form-subtitle","بيانات المدرسة وطرق التواصل"));
     const fields=[
       ["school_name","اسم المدرسة"],["principal_name","اسم المدير"],["vice_principal_name","اسم الوكيلة"],
-      ["address","العنوان"],["official_email","البريد الرسمي"],["whatsapp","رقم واتساب المدرسة"],
+      ["address","العنوان"],["official_email","البريد الرسمي"],["whatsapp","رقم واتساب المدرسة"],["military_commander_name","اسم القائد العسكري"],
       ["facebook_url","رابط فيسبوك"],["study_hours","مواعيد الدراسة"],["description","نبذة عن المدرسة"]
     ];
     const mediaBox=el("div","branding-manager");
@@ -754,7 +754,9 @@
     mediaBox.append(el("p","branding-help","ارفع شعار المدرسة وصورة الواجهة الرئيسية مباشرة من هاتفك. يتم تحديث الصورة على الموقع بعد الحفظ."));
     const mediaFields=[
       {key:"logo_url",label:"شعار المدرسة",hint:"يفضل صورة مربعة وواضحة"},
-      {key:"hero_image_url",label:"صورة الواجهة الرئيسية",hint:"يفضل صورة أفقية عالية الجودة"}
+      {key:"hero_image_url",label:"صورة الواجهة الرئيسية",hint:"يفضل صورة أفقية عالية الجودة"},
+      {key:"manager_image_url",label:"📷 صورة مدير المدرسة",hint:"ارفع صورة واضحة لمدير المدرسة لتظهر في الصفحة الرئيسية."},
+      {key:"military_commander_image_url",label:"📷 صورة القائد العسكري",hint:"ارفع صورة القائد العسكري لتظهر في الصفحة الرئيسية."}
     ];
     mediaFields.forEach(({key,label,hint})=>{
       const wrap=el("div","branding-field");
@@ -791,7 +793,7 @@
     actions.append(save);moduleForm.append(actions,moduleStatus);moduleForm.hidden=false;
     moduleForm.onsubmit=async event=>{
       event.preventDefault();save.disabled=true;
-      const payload={logo_url:data.logo_url||"",hero_image_url:data.hero_image_url||""};
+      const payload={logo_url:data.logo_url||"",hero_image_url:data.hero_image_url||"",manager_image_url:data.manager_image_url||"",military_commander_image_url:data.military_commander_image_url||""};
       fields.forEach(([name])=>{payload[name]=moduleForm.elements.namedItem(name).value.trim()});
       const {error:updateError}=await client.from("school_settings").update(payload).eq("id",true);
       save.disabled=false;
