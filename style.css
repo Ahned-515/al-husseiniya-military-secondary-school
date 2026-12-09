@@ -615,3 +615,85 @@ body.dark .education-link-card b{color:#f0cb78}
   .official-links-strip a{font-size:9px;padding:3px 7px;white-space:normal;text-align:center}
   .home-hero{min-height:300px;margin-bottom:14px;background-position:center 50%!important}
 }
+
+
+/* Split school hero: original photo on the left, school identity on the right */
+.home-hero-layout{
+  width:min(1180px,94%);
+  margin:18px auto 24px;
+  min-height:clamp(270px,34vw,390px);
+  display:grid;
+  grid-template-columns:minmax(0,1fr) minmax(0,1fr);
+  direction:ltr;
+  overflow:hidden;
+  border-radius:20px;
+  background:linear-gradient(135deg,#102b46,#173e5d);
+  border:1px solid rgba(216,177,94,.45);
+  box-shadow:0 18px 42px rgba(16,43,70,.16);
+}
+.home-hero-photo{
+  min-height:clamp(270px,34vw,390px)!important;
+  height:100%;
+  width:100%;
+  padding:0!important;
+  margin:0!important;
+  display:block!important;
+  background-color:#102b46;
+  background-size:cover!important;
+  background-position:center center!important;
+  background-repeat:no-repeat!important;
+  position:relative;
+  overflow:hidden;
+}
+.home-hero-photo:before,.home-hero-photo:after{content:none!important;display:none!important}
+.home-hero-copy{
+  direction:rtl;
+  display:flex;
+  flex-direction:column;
+  align-items:center;
+  justify-content:center;
+  text-align:center;
+  padding:32px clamp(18px,4vw,55px);
+  color:#fff;
+  background:radial-gradient(circle at 50% 0%,rgba(216,177,94,.13),transparent 55%),linear-gradient(145deg,#173e5d,#0b2034);
+}
+.home-hero-eyebrow{
+  color:#f0d28d;
+  font-size:clamp(12px,1.2vw,15px);
+  font-weight:900;
+  letter-spacing:.5px;
+  margin-bottom:12px;
+}
+.home-hero-copy h1{
+  color:#fff;
+  font-size:clamp(27px,3.2vw,44px);
+  font-weight:900;
+  line-height:1.55;
+  margin:0;
+  text-wrap:balance;
+}
+.home-hero-copy p{
+  color:#f0cb78;
+  font-size:clamp(24px,3vw,38px);
+  line-height:1.5;
+  font-weight:900;
+  margin:12px 0 0;
+  text-shadow:0 5px 20px rgba(0,0,0,.22);
+}
+@media(max-width:700px){
+  .home-hero-layout{
+    width:calc(100% - 24px);
+    margin:12px auto 18px;
+    grid-template-columns:1fr;
+    min-height:0;
+    border-radius:15px;
+  }
+  .home-hero-photo{
+    min-height:230px!important;
+    height:230px;
+    background-position:center 48%!important;
+  }
+  .home-hero-copy{padding:24px 16px 28px}
+  .home-hero-copy h1{font-size:clamp(25px,7vw,34px);line-height:1.45}
+  .home-hero-copy p{font-size:29px;margin-top:7px}
+}
