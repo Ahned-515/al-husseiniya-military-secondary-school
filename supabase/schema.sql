@@ -528,3 +528,8 @@ with check (((select auth.jwt())->'app_metadata'->>'role')='admin');
 drop policy if exists "Admins delete school student union" on public.school_student_union;
 create policy "Admins delete school student union" on public.school_student_union
 for delete to authenticated using (((select auth.jwt())->'app_metadata'->>'role')='admin');
+
+-- Server-only grants for Edge Functions. Never grant these to anon or browser users.
+grant select on public.school_results, public.user_profiles, public.school_gallery to service_role;
+grant select, insert on public.guardian_student_links to service_role;
+grant select, insert, delete on public.school_result_lookup_attempts to service_role;
