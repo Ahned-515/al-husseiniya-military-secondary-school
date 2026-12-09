@@ -15,6 +15,7 @@
 <div class="side-label">القائمة الرئيسية</div>
 <button class="side-link active" data-view="overview">▦ <span>الرئيسية</span></button>
 <button class="side-link" data-view="news">▤ <span>الأخبار والإعلانات</span></button>
+<button class="side-link" data-view="gallery">▧ <span>معرض الصور</span></button>
 <button class="side-link" data-view="content">▧ <span>محتوى الموقع</span></button>
 <button class="side-link" data-view="users">♙ <span>المستخدمون</span></button>
 <button class="side-link" data-view="messages">✉ <span>الشكاوى والمقترحات</span></button>
@@ -34,6 +35,17 @@
 <section class="panel" id="newsPanel"><div class="panel-heading"><div><span class="eyebrow">إدارة المحتوى</span><h2>الأخبار والإعلانات</h2></div><button id="showNewsForm" class="primary-btn compact">＋ إضافة إعلان</button></div>
 <form id="newsForm" class="news-form" hidden><label for="newsTitle">عنوان الإعلان</label><input id="newsTitle" maxlength="160" required><label for="newsBody">تفاصيل الإعلان</label><textarea id="newsBody" rows="4" maxlength="5000" required></textarea><label class="check-row"><input id="newsPublished" type="checkbox" checked> نشر الإعلان مباشرة</label><div class="form-actions"><button class="primary-btn" type="submit">حفظ الإعلان</button><button id="cancelNews" class="secondary-btn" type="button">إلغاء</button></div></form>
 <div id="newsList" class="news-list"><div class="empty-state">سجّل الدخول لعرض الأخبار.</div></div></section>
+<section class="panel gallery-admin-panel" id="galleryPanel" hidden>
+<div class="panel-heading"><div><span class="eyebrow">إدارة الوسائط</span><h2>معرض صور المدرسة</h2></div><span class="gallery-count" id="galleryCount">0 صورة</span></div>
+<form id="galleryForm" class="news-form gallery-form">
+<label for="galleryTitle">عنوان الصور</label><input id="galleryTitle" maxlength="160" required placeholder="مثال: فعاليات المدرسة">
+<label for="galleryCaption">وصف مختصر (اختياري)</label><textarea id="galleryCaption" rows="2" maxlength="1000" placeholder="اكتب وصفًا للصورة أو الفعالية"></textarea>
+<label for="galleryFiles">اختيار الصور</label><input id="galleryFiles" type="file" accept="image/jpeg,image/png,image/webp,image/gif" multiple required>
+<small class="gallery-help">الصيغ المدعومة: JPG وPNG وWEBP وGIF — الحد الأقصى 10 ميجابايت للصورة.</small>
+<label class="check-row"><input id="galleryPublished" type="checkbox" checked> عرض الصور على الموقع مباشرة</label>
+<div class="form-actions"><button class="primary-btn" type="submit">رفع الصور وحفظها</button></div><div id="galleryStatus" class="status" role="status">اختر الصور ثم اضغط رفع.</div>
+</form><div id="adminGalleryList" class="admin-gallery-grid"><div class="empty-state">جارٍ تجهيز المعرض…</div></div>
+</section>
 <div class="coming-grid"><article><span>🖼️</span><b>معرض الصور</b><small>سيتم ربط رفع الصور بعد إعداد التخزين.</small></article><article><span>📅</span><b>الجداول والتقويم</b><small>إدارة المواعيد والجداول المعتمدة.</small></article><article><span>👥</span><b>حسابات المستخدمين</b><small>مراجعة طلبات الطلاب وأولياء الأمور والمعلمين.</small></article><article><span>✉️</span><b>الشكاوى والمقترحات</b><small>متابعة الرسائل والردود بصلاحيات محمية.</small></article></div>
 </section>
 <footer>مدرسة الحسينية الثانوية العسكرية <span>•</span> لوحة الإدارة</footer>
