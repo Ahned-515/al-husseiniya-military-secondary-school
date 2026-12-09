@@ -273,6 +273,19 @@ if (menuBtn && nav) {
     }));
   }
 
+  const managedTarget=document.getElementById("publicManagedContent");
+  if(managedTarget){
+    const {data,error}=await db.from("school_content").select("slug,title,body,sort_order").eq("is_published",true).order("sort_order").limit(50);
+    if(!error&&data?.length){
+      document.getElementById("managedContentSection").hidden=false;
+      managedTarget.replaceChildren(...data.map(item=>{
+        const card=node("article","public-data-card");
+        card.append(node("h3","",item.title),node("p","",item.body));
+        return card;
+      }));
+    }
+  }
+
   const unionTarget=document.getElementById("publicUnion");
   if(unionTarget){
     const {data,error}=await db.from("school_student_union").select("member_name,committee,role_title,description,academic_year").eq("is_published",true).order("created_at",{ascending:false}).limit(50);
