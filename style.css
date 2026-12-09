@@ -231,3 +231,4 @@ body.english-mode .about-layout,body.english-mode .teacher-card{direction:ltr}
 body.dark .calendar-event-card h3,body.dark .calendar-event-type{color:#f0cb78}
 @media(max-width:850px){.calendar-events-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
 @media(max-width:560px){.calendar-events-grid{grid-template-columns:1fr}.calendar-filters{justify-content:flex-start;overflow-x:auto;flex-wrap:nowrap;padding:2px 0 8px}.calendar-filter{flex:0 0 auto;padding:9px 13px}}
+\n#publicNotifications .public-data-card{border-right:4px solid #b48732}\n#publicMilitaryArchive .public-data-card img{width:100%;height:180px;object-fit:cover;border-radius:12px}\n
