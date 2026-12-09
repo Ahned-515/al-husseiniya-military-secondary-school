@@ -85,3 +85,68 @@ if (menuBtn && nav) {
     }
   });
 }
+
+
+// Load only approved public announcements from the school database.
+(async function loadPublishedSchoolNews() {
+  const container = document.getElementById('newsList');
+  if (!container || !window.supabase?.createClient ||
+      !window.SCHOOL_SUPABASE_URL || !window.SCHOOL_SUPABASE_ANON_KEY) return;
+
+  const client = window.supabase.createClient(
+    window.SCHOOL_SUPABASE_URL,
+    window.SCHOOL_SUPABASE_ANON_KEY
+  );
+
+  const showMessage = (title, message) => {
+    const box = document.createElement('div');
+    box.className = 'notice-box';
+    const icon = document.createElement('span');
+    icon.textContent = '📣';
+    const content = document.createElement('div');
+    const heading = document.createElement('h3');
+    heading.textContent = title;
+    const paragraph = document.createElement('p');
+    paragraph.textContent = message;
+    content.append(heading, paragraph);
+    box.append(icon, content);
+    container.replaceChildren(box);
+  };
+
+  const { data, error } = await client
+    .from('school_news')
+    .select('id,title,body,created_at')
+    .eq('is_published', true)
+    .order('created_at', { ascending: false })
+    .limit(20);
+
+  if (error) {
+    console.error('School news could not be loaded:', error);
+    showMessage('تعذر تحميل الأخبار حاليًا', 'يرجى المحاولة مرة أخرى لاحقًا.');
+    return;
+  }
+
+  if (!data?.length) {
+    showMessage('لا توجد إعلانات منشورة حاليًا', 'ستظهر هنا إعلانات المدرسة فور نشرها واعتمادها من الإدارة.');
+    return;
+  }
+
+  const fragment = document.createDocumentFragment();
+  data.forEach(item => {
+    const article = document.createElement('article');
+    article.className = 'public-news-card';
+    const heading = document.createElement('h3');
+    heading.textContent = item.title;
+    const body = document.createElement('p');
+    body.textContent = item.body;
+    const date = document.createElement('time');
+    date.className = 'public-news-date';
+    date.dateTime = item.created_at;
+    date.textContent = new Date(item.created_at).toLocaleDateString('ar-EG', {
+      year: 'numeric', month: 'long', day: 'numeric'
+    });
+    article.append(heading, body, date);
+    fragment.append(article);
+  });
+  container.replaceChildren(fragment);
+})();
