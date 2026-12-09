@@ -1,0 +1,42 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#102b46">
+<meta name="description" content="بوابة الطالب وولي الأمر والمعلم بمدرسة الحسينية الثانوية العسكرية">
+<title>بوابة المدرسة | مدرسة الحسينية الثانوية العسكرية</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="portal.css">
+</head>
+<body>
+<header class="portal-header"><a class="portal-brand" href="index.html"><span>هـ</span><div>مدرسة الحسينية الثانوية العسكرية<small>بوابة الطالب وولي الأمر والمعلم</small></div></a><a href="index.html" class="back-link">العودة للموقع ←</a></header>
+<main class="portal-wrap">
+<section id="authArea" class="auth-grid">
+<div class="portal-intro"><span class="eyebrow">خدمات إلكترونية آمنة</span><h1>بوابتك المدرسية<br><em>في مكان واحد</em></h1><p>تابع نتائجك، وتواصل مع إدارة المدرسة، واستفد من الخدمات المتاحة لحسابك بعد اعتماد التسجيل.</p><ul><li>متابعة النتائج الدراسية</li><li>إرسال الشكاوى والمقترحات بسرية</li><li>ربط حساب ولي الأمر بأبنائه</li></ul></div>
+<div class="auth-card">
+<div class="auth-tabs"><button class="active" type="button" data-auth-tab="login">تسجيل الدخول</button><button type="button" data-auth-tab="signup">إنشاء حساب</button></div>
+<form id="portalLoginForm" class="auth-form"><h2>مرحبًا بعودتك</h2><label for="loginEmail">البريد الإلكتروني</label><input id="loginEmail" type="email" autocomplete="username" required><label for="loginPassword">كلمة المرور</label><input id="loginPassword" type="password" autocomplete="current-password" required><button class="primary-btn" type="submit">دخول البوابة</button></form>
+<form id="portalSignupForm" class="auth-form" hidden><h2>إنشاء حساب جديد</h2><label for="signupName">الاسم بالكامل</label><input id="signupName" maxlength="160" required>
+<label for="signupRole">نوع الحساب</label><select id="signupRole"><option value="student">طالب</option><option value="guardian">ولي أمر</option><option value="teacher">معلم</option></select>
+<label for="signupPhone">رقم الهاتف</label><input id="signupPhone" type="tel" maxlength="25">
+<div id="studentSignupFields"><label for="signupGrade">الصف الدراسي</label><input id="signupGrade" placeholder="مثال: الصف الثاني بكالوريا"><label for="signupClass">الفصل</label><input id="signupClass" placeholder="مثال: 2/1"><label for="signupSeat">رقم الجلوس (إن وجد)</label><input id="signupSeat" inputmode="numeric"></div>
+<label for="signupEmail">البريد الإلكتروني</label><input id="signupEmail" type="email" autocomplete="email" required><label for="signupPassword">كلمة المرور</label><input id="signupPassword" type="password" minlength="8" autocomplete="new-password" required><button class="primary-btn" type="submit">إرسال طلب التسجيل</button><small>يخضع الحساب لمراجعة إدارة المدرسة قبل تفعيل الخدمات.</small></form>
+<div id="authStatus" class="portal-status" role="status" aria-live="polite">استخدم حسابك أو أنشئ حسابًا جديدًا.</div>
+</div>
+</section>
+<section id="dashboardArea" hidden>
+<div class="dashboard-heading"><div><span class="eyebrow">بوابة الخدمات</span><h1 id="welcomeName">أهلًا بك</h1><p id="profileSummary"></p></div><button id="portalLogout" class="secondary-btn" type="button">تسجيل الخروج</button></div>
+<div id="pendingNotice" class="notice-card" hidden><b>طلبك قيد المراجعة</b><p>تم إنشاء حسابك بنجاح. ستتاح الخدمات بعد اعتماد الحساب من إدارة المدرسة.</p></div>
+<div id="approvedDashboard" hidden>
+<section id="guardianLinkPanel" class="portal-panel" hidden><h2>ربط حساب ولي الأمر بالطالب</h2><p>أدخل اسم الطالب ورقم جلوسه كما هما مسجلان لدى المدرسة. سيصل الطلب للإدارة للمراجعة.</p><form id="guardianLinkForm" class="portal-form"><label for="linkedStudentName">اسم الطالب بالكامل</label><input id="linkedStudentName" required minlength="4"><label for="linkedStudentSeat">رقم الجلوس</label><input id="linkedStudentSeat" required inputmode="numeric"><label for="relationship">صلة القرابة</label><select id="relationship"><option>الأب</option><option>الأم</option><option>ولي أمر</option></select><button class="primary-btn" type="submit">إرسال طلب الربط</button><div id="guardianLinkStatus" class="portal-status" role="status"></div></form><div id="guardianLinksList"></div></section>
+<section class="portal-panel"><h2>النتائج الدراسية</h2><div id="portalResults" class="portal-data"><p>جارٍ تحميل النتائج…</p></div></section>
+<section class="portal-panel"><h2>الشكاوى والمقترحات</h2><form id="complaintForm" class="portal-form"><label for="complaintCategory">نوع الرسالة</label><select id="complaintCategory"><option>شكوى</option><option>اقتراح</option><option>استفسار</option></select><label for="complaintSubject">عنوان الرسالة</label><input id="complaintSubject" maxlength="180" required><label for="complaintMessage">التفاصيل</label><textarea id="complaintMessage" rows="4" maxlength="5000" required></textarea><button class="primary-btn" type="submit">إرسال إلى الإدارة</button><div id="complaintStatus" class="portal-status" role="status"></div></form><h3 class="subheading">رسائلي السابقة</h3><div id="portalComplaints" class="portal-data"><p>جارٍ تحميل الرسائل…</p></div></section>
+<section class="portal-panel" id="teacherNotice" hidden><h2>خدمات المعلم</h2><p>حساب المعلم معتمد. ستظهر أدوات الجداول والمواد التعليمية المخصصة للمعلمين عند تفعيلها من الإدارة.</p></section>
+</div>
+</section>
+</main>
+<footer>مدرسة الحسينية الثانوية العسكرية <span>•</span> بوابة إلكترونية آمنة</footer>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script src="supabase-config.js"></script><script src="portal.js"></script>
+</body></html>
