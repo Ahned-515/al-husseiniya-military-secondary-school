@@ -568,7 +568,7 @@
     data.forEach(user=>{
       const card=el("article","module-card");
       card.append(el("h3","",user.display_name||"مستخدم جديد"));
-      card.append(el("p","",({student:"طالب",guardian:"ولي أمر",teacher:"معلم"}[user.role]||user.role)+" • "+(user.phone||"لا يوجد هاتف")));
+      card.append(el("p","",(user.is_site_admin?"مسؤول موقع":({student:"طالب",guardian:"ولي أمر",teacher:"معلم"}[user.role]||user.role))+" • "+(user.phone||"لا يوجد هاتف")));
       card.append(el("small","module-meta","الصف: "+(user.grade||"—")+" • الفصل: "+(user.class_name||"—")+" • رقم الجلوس: "+(user.seat_number||"—")));
       const controls=el("div","module-actions");
       const status=document.createElement("select");
