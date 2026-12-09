@@ -584,3 +584,64 @@ body.dark .education-link-card b{color:#f0cb78}
  .hero-official-links a{min-height:120px}
  .hero-official-links a>b{font-size:10px}
 }
+
+
+/* Minimal official links in the upper corner; preserve the school cover image */
+.home-hero{
+  display:block!important;
+  position:relative;
+  min-height:clamp(330px,49vw,590px);
+  padding:22px clamp(14px,3vw,38px)!important;
+  background-size:cover!important;
+  background-position:center 52%!important;
+  background-repeat:no-repeat!important;
+  image-rendering:auto;
+}
+.home-hero:before{content:none!important}
+.home-hero:after{pointer-events:none}
+.hero-corner-links{
+  position:absolute!important;
+  top:20px;
+  right:clamp(12px,3vw,38px);
+  z-index:5;
+  display:flex!important;
+  flex-direction:column;
+  align-items:stretch;
+  gap:0!important;
+  width:min(340px,calc(100% - 24px));
+  max-width:340px!important;
+  padding:7px 15px;
+  white-space:normal;
+  background:rgba(7,25,42,.48);
+  border-right:3px solid #f0cf83;
+  border-radius:0 0 0 12px;
+  backdrop-filter:blur(5px);
+  box-shadow:0 8px 24px rgba(0,0,0,.16);
+}
+.hero-corner-links a{
+  display:flex!important;
+  align-items:center;
+  justify-content:space-between;
+  gap:10px;
+  min-height:39px;
+  padding:7px 2px;
+  color:#fff!important;
+  font-size:clamp(11px,1.05vw,14px);
+  font-weight:900;
+  line-height:1.5;
+  border:0!important;
+  border-bottom:1px solid rgba(255,226,166,.58)!important;
+  border-radius:0!important;
+  background:transparent!important;
+  box-shadow:none!important;
+  text-shadow:0 1px 5px rgba(0,0,0,.9);
+  transition:color .18s, padding .18s;
+}
+.hero-corner-links a:last-child{border-bottom:0!important}
+.hero-corner-links a span{color:#ffe09a;font-size:16px;flex-shrink:0}
+.hero-corner-links a:hover{color:#ffe09a!important;padding-right:7px;transform:none!important}
+@media(max-width:650px){
+  .home-hero{min-height:330px;padding:12px!important;background-position:center 50%!important}
+  .hero-corner-links{top:12px;right:12px;width:min(285px,calc(100% - 24px));padding:5px 11px}
+  .hero-corner-links a{min-height:36px;font-size:11px;padding:6px 1px}
+}
