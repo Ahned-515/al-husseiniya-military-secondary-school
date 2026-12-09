@@ -543,6 +543,37 @@
       };
       controls.append(status,role,save);card.append(controls);moduleList.append(card);
     });
+    const {data:links,error:linkError}=await client.from("guardian_student_links").select("id,guardian_id,student_id,status,relationship,created_at").order("created_at",{ascending:false}).limit(100);
+    if(!linkError&&links?.length){
+      const ids=[...new Set(links.flatMap(link=>[link.guardian_id,link.student_id]))];
+      const {data:people}=await client.from("user_profiles").select("id,display_name,seat_number").in("id",ids);
+      const names=new Map((people||[]).map(person=>[person.id,person.display_name||"مستخدم"]));
+      moduleList.append(el("h3","form-subtitle","طلبات ربط أولياء الأمور بالطلاب"));
+      links.forEach(link=>{
+        const card=el("article","module-card");
+        card.append(el("h3","", "ولي الأمر: "+(names.get(link.guardian_id)||"—")));
+        card.append(el("p","", "الطالب: "+(names.get(link.student_id)||"—")+" • "+(link.relationship||"صلة القرابة غير محددة")));
+        card.append(el("small","module-meta",({pending:"بانتظار المراجعة",approved:"معتمد",rejected:"مرفوض"}[link.status]||link.status)));
+        if(link.status==="pending"){
+          const actions=el("div","module-actions");
+          for(const [next,label] of [["approved","اعتماد الربط"],["rejected","رفض الطلب"]]){
+            const action=el("button",next==="approved"?"primary-btn compact":"secondary-btn",label);action.type="button";
+            action.onclick=async()=>{
+              action.disabled=true;
+              const {error:updateError}=await client.from("guardian_student_links").update({status:next}).eq("id",link.id);
+              action.disabled=false;
+              if(updateError)return alert("تعذر تحديث طلب الربط: "+updateError.message);
+              await loadUsersModule();
+            };
+            actions.append(action);
+          }
+          card.append(actions);
+        }
+        moduleList.append(card);
+      });
+    } else if(linkError) {
+      moduleList.append(el("small","module-meta","تعذر تحميل طلبات ربط أولياء الأمور."));
+    }
   }
   async function loadMessagesModule() {
     const {data,error}=await client.from("school_complaints").select("id,submitted_by,category,subject,message,status,admin_reply,created_at").order("created_at",{ascending:false}).limit(100);
