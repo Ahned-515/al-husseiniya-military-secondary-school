@@ -559,7 +559,7 @@
     });
   }
   async function loadUsersModule() {
-    const {data,error}=await client.from("user_profiles").select("id,display_name,phone,role,status,grade,class_name,seat_number,created_at").order("created_at",{ascending:false}).limit(150);
+    const {data,error}=await client.from("user_profiles").select("id,display_name,phone,role,status,grade,class_name,seat_number,is_site_admin,created_at").order("created_at",{ascending:false}).limit(150);
     if(error){moduleList.replaceChildren(el("div","empty-state","تعذر تحميل الحسابات: "+error.message));return;}
     $("moduleCount").textContent=data.length+" حساب";
     moduleList.replaceChildren();
@@ -585,7 +585,20 @@
         if(updateError)return alert("تعذر تحديث الحساب: "+updateError.message);
         await loadUsersModule();
       };
-      controls.append(status,role,save);card.append(controls);moduleList.append(card);
+      controls.append(status,role,save);
+      const adminAction=el("button",user.is_site_admin?"delete-btn":"secondary-btn",user.is_site_admin?"إلغاء صلاحية مسؤول":"منح مسؤول الموقع");
+      adminAction.type="button";
+      if(user.id===currentUser.id){adminAction.disabled=true;adminAction.textContent="حسابك الحالي";}
+      adminAction.addEventListener("click",async()=>{
+        const action=user.is_site_admin?"revoke":"grant";
+        if(!confirm(action==="grant"?"منح هذا الحساب صلاحيات إدارة الموقع بالكامل؟":"إلغاء صلاحيات مسؤول الموقع لهذا الحساب؟"))return;
+        adminAction.disabled=true;
+        const {data:result,error:actionError}=await client.functions.invoke("manage-school-admin",{body:{user_id:user.id,action}});
+        adminAction.disabled=false;
+        if(actionError||result?.error)return alert(result?.error||"تعذر تحديث صلاحية المسؤول.");
+        await loadUsersModule();
+      });
+      controls.append(adminAction);card.append(controls);moduleList.append(card);
     });
     const {data:links,error:linkError}=await client.from("guardian_student_links").select("id,guardian_id,student_id,status,relationship,created_at").order("created_at",{ascending:false}).limit(100);
     if(!linkError&&links?.length){
