@@ -231,7 +231,10 @@ body.english-mode .about-layout,body.english-mode .teacher-card{direction:ltr}
 body.dark .calendar-event-card h3,body.dark .calendar-event-type{color:#f0cb78}
 @media(max-width:850px){.calendar-events-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
 @media(max-width:560px){.calendar-events-grid{grid-template-columns:1fr}.calendar-filters{justify-content:flex-start;overflow-x:auto;flex-wrap:nowrap;padding:2px 0 8px}.calendar-filter{flex:0 0 auto;padding:9px 13px}}
-\n#publicNotifications .public-data-card{border-right:4px solid #b48732}\n#publicMilitaryArchive .public-data-card img{width:100%;height:180px;object-fit:cover;border-radius:12px}\n
+
+#publicNotifications .public-data-card{border-right:4px solid #b48732}
+#publicMilitaryArchive .public-data-card img{width:100%;height:180px;object-fit:cover;border-radius:12px}
+
 
 /* Secure complaints and suggestions callout */
 .complaints-callout{max-width:900px;margin:0 auto;display:flex;align-items:center;gap:24px;padding:30px;background:var(--card);border:1px solid var(--line);border-radius:22px;box-shadow:var(--shadow)}
@@ -276,3 +279,46 @@ body.photo-viewer-open{overflow:hidden}
 @keyframes unionPortraitTurn{0%,12%{transform:perspective(700px) rotateY(0deg) rotateZ(-2deg)}50%{transform:perspective(700px) rotateY(180deg) rotateZ(2deg)}88%,100%{transform:perspective(700px) rotateY(360deg) rotateZ(-2deg)}}
 @media(prefers-reduced-motion:reduce){.union-member-photo{animation:none}}
 @media(max-width:550px){.union-member-photo{width:112px;height:112px}.school-photo-viewer>img{max-height:72vh}}
+
+
+/* Professional layout refinement */
+:root{--shadow:0 14px 38px rgba(16,43,70,.08)}
+.topbar{gap:12px;padding-inline:max(3%,calc((100% - 1320px)/2))}
+.brand{flex:0 0 auto;min-width:max-content}
+nav{gap:clamp(9px,1.15vw,17px);align-items:center;flex-wrap:wrap;justify-content:center}
+nav a{font-size:11px;padding:7px 0;white-space:nowrap}
+nav a:hover{color:#a77b2b}
+.section{scroll-margin-top:96px}
+.section:nth-of-type(even){position:relative}
+.section-heading{max-width:760px;margin:0 auto 36px}
+.section-heading h2{letter-spacing:-.35px}
+.quick-links{max-width:1150px;margin:24px auto;padding:0 20px}
+.quick-links>a{border:1px solid var(--line);border-radius:15px;background:var(--card);box-shadow:var(--shadow);padding:17px 12px;transition:transform .2s,border-color .2s}
+.quick-links>a:hover{transform:translateY(-4px);border-color:var(--gold)}
+.public-data-grid,.teacher-grid,.gallery-grid,.public-news-list{gap:18px}
+.public-data-card,.teacher-card,.public-news-card,.gallery-tile{border-radius:18px;box-shadow:var(--shadow)}
+#news{max-width:none;background:var(--soft);padding-inline:max(5%,calc((100% - 1150px)/2))}
+#news .section-heading,#news .public-news-list{max-width:1100px;margin-inline:auto}
+#results .public-result-form{max-width:650px;margin:auto;padding:28px;border:1px solid var(--line);border-radius:20px;background:var(--card);box-shadow:var(--shadow)}
+#publicUnion{grid-template-columns:repeat(auto-fit,minmax(210px,1fr))}
+#publicUnion .public-data-card{min-height:270px;align-content:start;gap:10px}
+#publicUnion .union-member-photo{margin:0 auto 8px}
+.gallery-tile{overflow:hidden;background:var(--card)}
+.gallery-photo{width:100%;height:230px;object-fit:cover;transition:transform .35s}
+.gallery-tile:hover .gallery-photo{transform:scale(1.035)}
+.contact-section{margin-top:35px}
+footer{padding:26px 5%;display:flex;justify-content:center;gap:22px;flex-wrap:wrap}
+@media(max-width:1050px){.topbar{padding-inline:4%;gap:8px}nav{gap:12px}}
+@media(max-width:650px){
+ .topbar{height:70px;padding-inline:12px}
+ .brand{font-size:11px;gap:8px;min-width:0;flex:1}
+ .brand-mark,.school-brand-image{width:39px;height:39px}
+ .menu-btn{order:0}
+ .utility-btn{font-size:9px}
+ .section{padding:58px 17px}
+ .quick-links{padding:0 14px}
+ .quick-links>a{padding:14px 8px}
+ .gallery-photo{height:190px}
+ #results .public-result-form{padding:20px}
+ footer{gap:10px;flex-direction:column;align-items:center;text-align:center}
+}
