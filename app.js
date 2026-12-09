@@ -89,7 +89,7 @@ if (menuBtn && nav) {
 
 // Load only approved public announcements from the school database.
 (async function loadPublishedSchoolNews() {
-  const container = document.getElementById('newsList');
+  const container = document.getElementById('newsList') || document.getElementById('homeNewsList');
   if (!container || !window.supabase?.createClient ||
       !window.SCHOOL_SUPABASE_URL || !window.SCHOOL_SUPABASE_ANON_KEY) return;
 
@@ -118,7 +118,7 @@ if (menuBtn && nav) {
     .select('id,title,body,created_at')
     .eq('is_published', true)
     .order('created_at', { ascending: false })
-    .limit(20);
+    .limit(container.id === 'homeNewsList' ? 3 : 20);
 
   if (error) {
     console.error('School news could not be loaded:', error);
