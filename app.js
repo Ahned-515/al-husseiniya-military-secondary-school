@@ -347,16 +347,38 @@ if (menuBtn && nav) {
 
   const unionTarget=document.getElementById("publicUnion");
   if(unionTarget){
-    const {data,error}=await db.from("school_student_union").select("member_name,committee,role_title,description,image_url,academic_year").eq("is_published",true).order("created_at",{ascending:false}).limit(50);
+    const {data,error}=await db.from("school_student_union").select("member_name,committee,role_title,description,image_url,academic_year").eq("is_published",true).order("created_at",{ascending:false}).limit(100);
     if(error||!data?.length)showEmpty(unionTarget,error?"تعذر تحميل بيانات اتحاد الطلاب.":"سيتم نشر بيانات اتحاد الطلاب بعد اعتمادها.");
-    else unionTarget.replaceChildren(...data.map(item=>{
-      const card=node("article","public-data-card");
-      if(item.image_url){const photo=node("img","union-member-photo zoomable-school-photo");photo.src=item.image_url;photo.dataset.fullImage=item.image_url;photo.alt=item.member_name||item.committee;photo.loading="lazy";card.append(photo);}
-      card.append(node("small","public-data-type",item.academic_year||"اتحاد الطلاب"),node("h3","",item.committee));
-      if(item.member_name)card.append(node("p","",item.member_name+(item.role_title?" • "+item.role_title:"")));
-      if(item.description)card.append(node("p","",item.description));
-      return card;
-    }));
+    else{
+      const groups=new Map();
+      data.forEach(item=>{
+        const key=(item.committee||"لجان الاتحاد").trim();
+        if(!groups.has(key))groups.set(key,[]);
+        groups.get(key).push(item);
+      });
+      const sections=[];
+      groups.forEach((members,committee)=>{
+        const group=node("section","union-committee-group");
+        group.append(node("h3","union-committee-title",committee));
+        const cards=node("div","union-committee-members");
+        members.forEach(item=>{
+          const card=node("article","public-data-card union-person-card");
+          if(item.image_url){
+            const photo=node("img","union-member-photo zoomable-school-photo");
+            photo.src=item.image_url;photo.dataset.fullImage=item.image_url;photo.alt=item.member_name||committee;photo.loading="lazy";card.append(photo);
+          }else{
+            const avatar=node("div","union-member-placeholder","🎓");avatar.setAttribute("aria-hidden","true");card.append(avatar);
+          }
+          card.append(node("small","public-data-type",item.academic_year||"اتحاد الطلاب"));
+          if(item.member_name)card.append(node("h4","",item.member_name));
+          if(item.role_title)card.append(node("p","union-role",item.role_title));
+          if(item.description)card.append(node("p","",item.description));
+          cards.append(card);
+        });
+        group.append(cards);sections.push(group);
+      });
+      unionTarget.replaceChildren(...sections);
+    }
   }
 })();
 
