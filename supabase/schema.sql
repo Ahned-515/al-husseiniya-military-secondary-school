@@ -105,7 +105,7 @@ create policy "Admins can delete school gallery"
   using ((select auth.jwt() -> 'app_metadata' ->> 'role') = 'admin');
 
 insert into storage.buckets (id, name, public, file_size_limit, allowed_mime_types)
-values ('school-gallery', 'school-gallery', true, 10485760, array['image/jpeg','image/png','image/webp','image/gif'])
+values ('school-gallery', 'school-gallery', false, 10485760, array['image/jpeg','image/png','image/webp','image/gif'])
 on conflict (id) do update set
   public = excluded.public,
   file_size_limit = excluded.file_size_limit,
@@ -437,3 +437,10 @@ grant insert, update, delete on public.school_news to authenticated;
 revoke all on public.school_gallery from anon, authenticated;
 grant select on public.school_gallery to anon, authenticated;
 grant insert, update, delete on public.school_gallery to authenticated;
+
+drop policy if exists "Admins can read school gallery files" on storage.objects;
+create policy "Admins can read school gallery files" on storage.objects
+for select to authenticated using (
+  bucket_id = 'school-gallery'
+  and ((select auth.jwt())->'app_metadata'->>'role') = 'admin'
+);
