@@ -353,10 +353,11 @@
       {name:"academic_year",label:"العام الدراسي"},
       {name:"is_published",label:"نشر البيانات",type:"checkbox",value:true}
     ]},
-    honors: { title:"لوحة شرف المتفوقين", table:"school_honors", columns:"id,student_name,grade,achievement,academic_year,sort_order,is_published,created_at", fields:[
+    honors: { title:"لوحة شرف المتفوقين", table:"school_honors", columns:"id,student_name,grade,achievement,academic_year,image_url,sort_order,is_published,created_at", fields:[
       {name:"student_name",label:"اسم الطالب",required:true},
       {name:"grade",label:"الصف"},
       {name:"achievement",label:"الإنجاز أو سبب التكريم",type:"textarea"},
+      {name:"image_file",label:"صورة الطالب المتفوق (من الهاتف)",type:"file"},
       {name:"academic_year",label:"العام الدراسي"},
       {name:"sort_order",label:"ترتيب العرض",type:"number",value:"0"},
       {name:"is_published",label:"إظهار على الموقع",type:"checkbox",value:true}
@@ -524,12 +525,12 @@
       }
       const editId = moduleForm.dataset.editId;
       const imageInput = moduleForm.elements.namedItem("image_file");
-      if (imageInput?.files?.[0] && !["teachers","union","archive"].includes(view)) { save.disabled=false; return moduleMessage("رفع الصور متاح من قسم المعرض أو حقول صور المعلمين والاتحاد.",true); }
-      if (["teachers","union","archive"].includes(view) && imageInput?.files?.[0]) {
+      if (imageInput?.files?.[0] && !["teachers","union","archive","honors"].includes(view)) { save.disabled=false; return moduleMessage("رفع الصور غير متاح في هذا القسم.",true); }
+      if (["teachers","union","archive","honors"].includes(view) && imageInput?.files?.[0]) {
         const file=imageInput.files[0];
         if(!["image/jpeg","image/png","image/webp"].includes(file.type) || file.size>5*1024*1024){save.disabled=false;return moduleMessage("اختر صورة JPG أو PNG أو WEBP لا تتجاوز 5 ميجابايت.",true);}
         const ext={"image/jpeg":"jpg","image/png":"png","image/webp":"webp"}[file.type];
-        const path=(view==="archive"?"archive/":"people/"+view+"/")+crypto.randomUUID()+"."+ext;
+        const path=(view==="archive"?"archive/":view==="honors"?"honors/":"people/"+view+"/")+crypto.randomUUID()+"."+ext;
         moduleMessage("جارٍ رفع الصورة إلى مساحة المدرسة…");
         const up=await client.storage.from("school-branding").upload(path,file,{contentType:file.type,cacheControl:"3600",upsert:false});
         if(up.error){save.disabled=false;return moduleMessage("فشل رفع الصورة. "+up.error.message,true);}
@@ -570,8 +571,8 @@
       const body = el("p","",item.description || item.bio || item.body || item.teacher_name || item.class_name || item.role_title || item.academic_year || "");
       const meta = el("small","module-meta",item.is_published ? "منشور" : "مسودة");
       card.append(heading,body,meta);
-      if (["teachers","union","archive"].includes(view) && item.image_url) {
-        const photo=el("img","people-admin-photo");photo.src=item.image_url;photo.alt=item.display_name||item.member_name||item.title||"صورة العضو";photo.loading="lazy";card.prepend(photo);
+      if (["teachers","union","archive","honors"].includes(view) && item.image_url) {
+        const photo=el("img","people-admin-photo");photo.src=item.image_url;photo.alt=item.display_name||item.member_name||item.student_name||item.title||"صورة العضو";photo.loading="lazy";card.prepend(photo);
       }
       if (view === "results") {
         const student = el("small","module-meta","رقم الجلوس: "+(item.seat_number || "—")+" • المجموع: "+(item.total ?? "—")+"/"+(item.max_total ?? "—"));
