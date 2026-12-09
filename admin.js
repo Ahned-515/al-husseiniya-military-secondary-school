@@ -249,6 +249,315 @@
   });
 
 
+
+  const modulePanel = $("modulePanel");
+  const moduleForm = $("moduleForm");
+  const moduleList = $("moduleList");
+  const moduleStatus = document.createElement("div");
+  moduleStatus.className = "status";
+  moduleStatus.setAttribute("role", "status");
+  const moduleDefs = {
+    content: { title:"محتوى الموقع", table:"school_content", columns:"id,slug,title,body,sort_order,is_published,updated_at", fields:[
+      {name:"slug",label:"معرّف القسم",required:true,placeholder:"about-school"},
+      {name:"title",label:"عنوان القسم",required:true},
+      {name:"body",label:"المحتوى",type:"textarea",required:true},
+      {name:"sort_order",label:"ترتيب العرض",type:"number",value:"0"},
+      {name:"is_published",label:"نشر المحتوى",type:"checkbox",value:true}
+    ]},
+    timetable: { title:"الجداول الدراسية", table:"school_timetable", columns:"id,stage,grade,class_name,weekday,period_number,subject,teacher_name,starts_at,ends_at,is_published", fields:[
+      {name:"stage",label:"المرحلة",required:true,placeholder:"الثانوي / البكالوريا"},
+      {name:"grade",label:"الصف",required:true,placeholder:"الصف الثاني بكالوريا"},
+      {name:"class_name",label:"الفصل",placeholder:"2/1"},
+      {name:"weekday",label:"اليوم",type:"select",options:[["0","الأحد"],["1","الاثنين"],["2","الثلاثاء"],["3","الأربعاء"],["4","الخميس"],["5","الجمعة"],["6","السبت"]],value:"0"},
+      {name:"period_number",label:"رقم الحصة",type:"number",value:"1"},
+      {name:"subject",label:"المادة",required:true},
+      {name:"teacher_name",label:"اسم المعلم"},
+      {name:"starts_at",label:"بداية الحصة",type:"time"},
+      {name:"ends_at",label:"نهاية الحصة",type:"time"},
+      {name:"is_published",label:"نشر الجدول",type:"checkbox",value:true}
+    ]},
+    events: { title:"الامتحانات والفعاليات", table:"school_events", columns:"id,event_type,title,description,starts_at,ends_at,location,external_url,is_published,created_at", fields:[
+      {name:"event_type",label:"نوع الفعالية",type:"select",options:[["exam","امتحان"],["activity","نشاط"],["meeting","اجتماع"],["holiday","إجازة"],["other","أخرى"]],value:"exam"},
+      {name:"title",label:"العنوان",required:true},
+      {name:"description",label:"التفاصيل",type:"textarea"},
+      {name:"starts_at",label:"موعد البداية",type:"datetime-local"},
+      {name:"ends_at",label:"موعد النهاية",type:"datetime-local"},
+      {name:"location",label:"المكان"},
+      {name:"external_url",label:"رابط خارجي (اختياري)",type:"url"},
+      {name:"is_published",label:"نشر الفعالية",type:"checkbox",value:true}
+    ]},
+    library: { title:"المكتبة التعليمية", table:"school_library", columns:"id,title,description,subject,stage,grade,track,resource_type,resource_url,storage_path,is_published,created_at", fields:[
+      {name:"title",label:"اسم الكتاب أو المورد",required:true},
+      {name:"description",label:"وصف مختصر",type:"textarea"},
+      {name:"subject",label:"المادة"},
+      {name:"stage",label:"المرحلة"},
+      {name:"grade",label:"الصف"},
+      {name:"track",label:"المسار"},
+      {name:"resource_type",label:"نوع المورد",type:"select",options:[["link","رابط خارجي"],["pdf","ملف PDF"],["document","مستند"],["video","فيديو"]],value:"link"},
+      {name:"resource_url",label:"رابط المورد",type:"url"},
+      {name:"resource_file",label:"رفع ملف (اختياري)",type:"file"},
+      {name:"is_published",label:"إتاحة المورد للطلاب",type:"checkbox",value:true}
+    ]},
+    results: { title:"نتائج الطلاب", table:"school_results", columns:"id,student_id,academic_year,grade,seat_number,total,max_total,details,is_published,created_at", fields:[
+      {name:"student_id",label:"حساب الطالب",type:"select",options:[],required:true},
+      {name:"academic_year",label:"العام الدراسي",required:true,placeholder:"2026/2027"},
+      {name:"grade",label:"الصف"},
+      {name:"seat_number",label:"رقم الجلوس",required:true},
+      {name:"total",label:"المجموع",type:"number"},
+      {name:"max_total",label:"النهاية الكبرى",type:"number"},
+      {name:"details",label:"تفاصيل الدرجات بصيغة JSON",type:"textarea",value:"{}"},
+      {name:"is_published",label:"إتاحة النتيجة للطالب",type:"checkbox",value:true}
+    ]}
+  };
+
+  function moduleMessage(message, error=false) {
+    moduleStatus.textContent = message;
+    moduleStatus.style.color = error ? "#a33" : "#806329";
+    moduleStatus.style.background = error ? "#fff0f0" : "#f6f2e8";
+  }
+  function el(tag, className, value) {
+    const node = document.createElement(tag);
+    if (className) node.className = className;
+    if (value !== undefined) node.textContent = value;
+    return node;
+  }
+  function makeModuleField(field, users=[]) {
+    const wrap = el("div","module-field");
+    const label = el("label","",field.label);
+    label.htmlFor = "mf_" + field.name;
+    let control;
+    if (field.type === "textarea") {
+      control = document.createElement("textarea");
+      control.rows = 3;
+      control.value = field.value || "";
+    } else if (field.type === "select") {
+      control = document.createElement("select");
+      (field.options || []).forEach(([value,labelText]) => {
+        const option = document.createElement("option");
+        option.value = value; option.textContent = labelText; control.append(option);
+      });
+      control.value = field.value ?? "";
+      if (field.name === "student_id") {
+        users.forEach(user => {
+          const option = document.createElement("option");
+          option.value = user.id;
+          option.textContent = (user.display_name || "طالب بلا اسم") + " — " + (user.seat_number || "بدون رقم جلوس");
+          control.append(option);
+        });
+      }
+    } else {
+      control = document.createElement("input");
+      control.type = field.type || "text";
+      if (field.type === "checkbox") control.checked = Boolean(field.value);
+      else control.value = field.value ?? "";
+      if (field.placeholder) control.placeholder = field.placeholder;
+    }
+    control.id = "mf_" + field.name;
+    control.name = field.name;
+    control.required = Boolean(field.required);
+    if (field.type === "file") control.accept = ".pdf,.doc,.docx";
+    wrap.append(label,control);
+    return wrap;
+  }
+  async function loadModule(view) {
+    if (!client || !currentUser) return;
+    modulePanel.hidden = false;
+    $("welcomeCard").hidden = true;
+    $("statsGrid").hidden = true;
+    $("comingGrid").hidden = true;
+    $("newsPanel").hidden = true;
+    $("galleryPanel").hidden = true;
+    $("moduleHeading").textContent = moduleDefs[view]?.title || ({users:"حسابات المستخدمين",messages:"الشكاوى والمقترحات",settings:"إعدادات المدرسة"}[view] || "إدارة القسم");
+    $("moduleEyebrow").textContent = "إدارة البوابة المدرسية";
+    moduleList.replaceChildren(el("div","empty-state","جارٍ تحميل البيانات…"));
+    moduleForm.replaceChildren();
+    moduleForm.hidden = true;
+    moduleStatus.textContent = "";
+    if (view === "users") return loadUsersModule();
+    if (view === "messages") return loadMessagesModule();
+    if (view === "settings") return loadSettingsModule();
+    const def = moduleDefs[view];
+    if (!def) return;
+    let users = [];
+    if (view === "results") {
+      const profiles = await client.from("user_profiles").select("id,display_name,seat_number").eq("role","student").eq("status","approved").order("display_name");
+      if (profiles.error) return moduleMessage("تعذر تحميل قائمة الطلاب المعتمدين.",true);
+      users = profiles.data || [];
+    }
+    moduleForm.append(el("h3","form-subtitle","إضافة " + def.title));
+    def.fields.forEach(field => moduleForm.append(makeModuleField(field,users)));
+    const actions = el("div","form-actions");
+    const save = el("button","primary-btn","حفظ البيانات");
+    save.type = "submit";
+    const reset = el("button","secondary-btn","مسح الحقول");
+    reset.type = "reset";
+    actions.append(save,reset);
+    moduleForm.append(actions,moduleStatus);
+    moduleForm.hidden = false;
+    moduleForm.onsubmit = async event => {
+      event.preventDefault();
+      save.disabled = true;
+      const payload = {};
+      for (const field of def.fields) {
+        const input = moduleForm.elements.namedItem(field.name);
+        if (!input || field.type === "file") continue;
+        if (field.type === "checkbox") payload[field.name] = input.checked;
+        else if (field.type === "number") payload[field.name] = input.value === "" ? null : Number(input.value);
+        else if (field.name === "details") {
+          try { payload.details = JSON.parse(input.value || "{}"); }
+          catch { save.disabled=false; return moduleMessage("صيغة تفاصيل الدرجات غير صحيحة. استخدم JSON صالحًا.",true); }
+        } else if (input.value !== "") payload[field.name] = input.value;
+      }
+      if (payload.starts_at && def.table === "school_events") payload.starts_at = new Date(payload.starts_at).toISOString();
+      if (payload.ends_at && def.table === "school_events") payload.ends_at = new Date(payload.ends_at).toISOString();
+      let uploadedPath = "";
+      const fileInput = moduleForm.elements.namedItem("resource_file");
+      if (view === "library" && fileInput?.files?.[0]) {
+        const file = fileInput.files[0];
+        if (file.size > 30*1024*1024 || !["application/pdf","application/msword","application/vnd.openxmlformats-officedocument.wordprocessingml.document"].includes(file.type)) {
+          save.disabled=false; return moduleMessage("الملف يجب أن يكون PDF أو Word وألا يتجاوز 30 ميجابايت.",true);
+        }
+        uploadedPath = "library/" + crypto.randomUUID() + "-" + file.name.replace(/[^\p{L}\p{N}._-]/gu,"_");
+        const up = await client.storage.from("school-library").upload(uploadedPath,file,{contentType:file.type,upsert:false});
+        if (up.error) { save.disabled=false; return moduleMessage("تعذر رفع الملف: "+up.error.message,true); }
+        payload.storage_path = uploadedPath;
+        if (!payload.resource_type || payload.resource_type === "link") payload.resource_type = file.type === "application/pdf" ? "pdf" : "document";
+      }
+      const {error} = await client.from(def.table).insert(payload);
+      save.disabled=false;
+      if (error) {
+        if (uploadedPath) await client.storage.from("school-library").remove([uploadedPath]);
+        return moduleMessage("تعذر الحفظ: " + error.message,true);
+      }
+      moduleForm.reset();
+      moduleMessage("تم الحفظ بنجاح.");
+      await loadGenericModule(view);
+    };
+    await loadGenericModule(view);
+  }
+  async function loadGenericModule(view) {
+    const def = moduleDefs[view];
+    const {data,error} = await client.from(def.table).select(def.columns).order("created_at",{ascending:false}).limit(100);
+    if (error) { moduleList.replaceChildren(el("div","empty-state","تعذر تحميل البيانات: "+error.message)); return; }
+    $("moduleCount").textContent = data.length + " سجل";
+    moduleList.replaceChildren();
+    if (!data.length) moduleList.append(el("div","empty-state","لا توجد بيانات مسجلة في هذا القسم حتى الآن."));
+    data.forEach(item => {
+      const card = el("article","module-card");
+      const heading = el("h3","",item.title || item.subject || item.slug || item.grade || "سجل");
+      const body = el("p","",item.description || item.body || item.teacher_name || item.class_name || item.academic_year || "");
+      const meta = el("small","module-meta",item.is_published ? "منشور" : "مسودة");
+      card.append(heading,body,meta);
+      if (view === "results") {
+        const student = el("small","module-meta","رقم الجلوس: "+(item.seat_number || "—")+" • المجموع: "+(item.total ?? "—")+"/"+(item.max_total ?? "—"));
+        card.append(student);
+      }
+      if (view === "timetable") card.append(el("small","module-meta","اليوم: "+["الأحد","الاثنين","الثلاثاء","الأربعاء","الخميس","الجمعة","السبت"][item.weekday]+" • الحصة "+item.period_number));
+      if (view === "events" && item.starts_at) card.append(el("small","module-meta",new Date(item.starts_at).toLocaleString("ar-EG")));
+      if (view === "library") {
+        const url = item.storage_path ? client.storage.from("school-library").getPublicUrl(item.storage_path).data.publicUrl : item.resource_url;
+        if (url) {
+          const link = el("a","module-open","فتح المورد");
+          link.href = url; link.target="_blank"; link.rel="noopener noreferrer"; card.append(link);
+        }
+      }
+      const remove = el("button","delete-btn","حذف");
+      remove.type="button";
+      remove.addEventListener("click",async()=>{
+        if(!confirm("هل تريد حذف هذا السجل؟"))return;
+        const {error:delError}=await client.from(def.table).delete().eq("id",item.id);
+        if(delError)return alert("تعذر الحذف: "+delError.message);
+        if(view==="library" && item.storage_path) await client.storage.from("school-library").remove([item.storage_path]);
+        await loadGenericModule(view);
+      });
+      card.append(remove);
+      moduleList.append(card);
+    });
+  }
+  async function loadUsersModule() {
+    const {data,error}=await client.from("user_profiles").select("id,display_name,phone,role,status,grade,class_name,seat_number,created_at").order("created_at",{ascending:false}).limit(150);
+    if(error){moduleList.replaceChildren(el("div","empty-state","تعذر تحميل الحسابات: "+error.message));return;}
+    $("moduleCount").textContent=data.length+" حساب";
+    moduleList.replaceChildren();
+    if(!data.length)moduleList.append(el("div","empty-state","لا توجد طلبات تسجيل حتى الآن."));
+    data.forEach(user=>{
+      const card=el("article","module-card");
+      card.append(el("h3","",user.display_name||"مستخدم جديد"));
+      card.append(el("p","",({student:"طالب",guardian:"ولي أمر",teacher:"معلم"}[user.role]||user.role)+" • "+(user.phone||"لا يوجد هاتف")));
+      card.append(el("small","module-meta","الصف: "+(user.grade||"—")+" • الفصل: "+(user.class_name||"—")+" • رقم الجلوس: "+(user.seat_number||"—")));
+      const controls=el("div","module-actions");
+      const status=document.createElement("select");
+      [["pending","قيد المراجعة"],["approved","مقبول"],["rejected","مرفوض"]].forEach(([v,l])=>{const o=document.createElement("option");o.value=v;o.textContent=l;status.append(o)});
+      status.value=user.status;
+      const role=document.createElement("select");
+      [["student","طالب"],["guardian","ولي أمر"],["teacher","معلم"]].forEach(([v,l])=>{const o=document.createElement("option");o.value=v;o.textContent=l;role.append(o)});
+      role.value=user.role;
+      const save=el("button","primary-btn compact","حفظ");
+      save.type="button";
+      save.onclick=async()=>{
+        save.disabled=true;
+        const {error:updateError}=await client.from("user_profiles").update({status:status.value,role:role.value}).eq("id",user.id);
+        save.disabled=false;
+        if(updateError)return alert("تعذر تحديث الحساب: "+updateError.message);
+        await loadUsersModule();
+      };
+      controls.append(status,role,save);card.append(controls);moduleList.append(card);
+    });
+  }
+  async function loadMessagesModule() {
+    const {data,error}=await client.from("school_complaints").select("id,submitted_by,category,subject,message,status,admin_reply,created_at").order("created_at",{ascending:false}).limit(100);
+    if(error){moduleList.replaceChildren(el("div","empty-state","تعذر تحميل الرسائل: "+error.message));return;}
+    $("moduleCount").textContent=data.length+" رسالة";
+    moduleList.replaceChildren();
+    if(!data.length)moduleList.append(el("div","empty-state","لا توجد شكاوى أو مقترحات حتى الآن."));
+    data.forEach(item=>{
+      const card=el("article","module-card");
+      card.append(el("h3","",item.subject),el("small","module-meta",item.category+" • "+new Date(item.created_at).toLocaleString("ar-EG")),el("p","",item.message));
+      const reply=document.createElement("textarea");reply.rows=3;reply.placeholder="اكتب رد الإدارة هنا…";reply.value=item.admin_reply||"";
+      const status=document.createElement("select");
+      [["new","جديدة"],["in_progress","قيد المتابعة"],["resolved","تم الحل"],["closed","مغلقة"]].forEach(([v,l])=>{const o=document.createElement("option");o.value=v;o.textContent=l;status.append(o)});
+      status.value=item.status;
+      const save=el("button","primary-btn compact","حفظ الرد والحالة");save.type="button";
+      save.onclick=async()=>{
+        save.disabled=true;
+        const {error:updateError}=await client.from("school_complaints").update({admin_reply:reply.value.trim(),status:status.value,replied_by:currentUser.id,replied_at:new Date().toISOString()}).eq("id",item.id);
+        save.disabled=false;
+        if(updateError)return alert("تعذر حفظ الرد: "+updateError.message);
+        await loadMessagesModule();
+      };
+      card.append(reply,status,save);moduleList.append(card);
+    });
+  }
+  async function loadSettingsModule() {
+    const {data,error}=await client.from("school_settings").select("*").eq("id",true).single();
+    if(error){moduleList.replaceChildren(el("div","empty-state","تعذر تحميل الإعدادات: "+error.message));return;}
+    $("moduleCount").textContent="بيانات المدرسة";
+    moduleList.replaceChildren();
+    moduleForm.replaceChildren(el("h3","form-subtitle","بيانات المدرسة وطرق التواصل"));
+    const fields=[
+      ["school_name","اسم المدرسة"],["principal_name","اسم المدير"],["vice_principal_name","اسم الوكيلة"],
+      ["address","العنوان"],["official_email","البريد الرسمي"],["whatsapp","رقم واتساب المدرسة"],
+      ["facebook_url","رابط فيسبوك"],["study_hours","مواعيد الدراسة"],["description","نبذة عن المدرسة"]
+    ];
+    fields.forEach(([name,label])=>{
+      const field={name,label,type:name==="description"?"textarea":"text",value:data[name]||""};
+      moduleForm.append(makeModuleField(field));
+    });
+    const actions=el("div","form-actions");
+    const save=el("button","primary-btn","حفظ إعدادات المدرسة");save.type="submit";
+    actions.append(save);moduleForm.append(actions,moduleStatus);moduleForm.hidden=false;
+    moduleForm.onsubmit=async event=>{
+      event.preventDefault();save.disabled=true;
+      const payload={};
+      fields.forEach(([name])=>{payload[name]=moduleForm.elements.namedItem(name).value.trim()});
+      const {error:updateError}=await client.from("school_settings").update(payload).eq("id",true);
+      save.disabled=false;
+      if(updateError)return moduleMessage("تعذر حفظ الإعدادات: "+updateError.message,true);
+      moduleMessage("تم تحديث بيانات المدرسة بنجاح.");
+    };
+  }
+
+
   $("logoutBtn").addEventListener("click", async () => {
     if (client) await client.auth.signOut();
     currentUser = null;
@@ -262,19 +571,19 @@
     button.addEventListener("click", () => {
       document.querySelectorAll(".side-link").forEach(item => item.classList.remove("active"));
       button.classList.add("active");
-      const labels = { overview: "لوحة الإدارة", news: "الأخبار والإعلانات", gallery: "معرض الصور", content: "محتوى الموقع", users: "المستخدمون", messages: "الشكاوى والمقترحات", settings: "الإعدادات" };
-      $("pageTitle").textContent = labels[button.dataset.view] || "لوحة الإدارة";
       const view = button.dataset.view;
-      $("newsPanel").hidden = view !== "news" && view !== "overview";
+      const labels = {overview:"لوحة الإدارة",news:"الأخبار والإعلانات",gallery:"معرض الصور",content:"محتوى الموقع",timetable:"الجداول الدراسية",events:"الامتحانات والفعاليات",library:"المكتبة التعليمية",results:"النتائج",users:"المستخدمون",messages:"الشكاوى والمقترحات",settings:"الإعدادات"};
+      $("pageTitle").textContent = labels[view] || "لوحة الإدارة";
+      modulePanel.hidden = true;
+      $("welcomeCard").hidden = view !== "overview";
+      $("statsGrid").hidden = view !== "overview";
+      $("comingGrid").hidden = view !== "overview";
+      $("newsPanel").hidden = view !== "news";
       $("galleryPanel").hidden = view !== "gallery";
-      if (view === "gallery") {
-        $("galleryPanel").scrollIntoView({ behavior: "smooth", block: "start" });
-        loadGallery();
-      } else if (view === "news" || view === "overview") {
-        $("newsPanel").scrollIntoView({ behavior: "smooth", block: "start" });
-      } else {
-        alert("هذا القسم ضمن المرحلة التالية من تطوير لوحة الإدارة.");
-      }
+      if (view === "overview") $("welcomeCard").scrollIntoView({behavior:"smooth",block:"start"});
+      else if (view === "news") { $("newsPanel").scrollIntoView({behavior:"smooth",block:"start"}); loadNews(); }
+      else if (view === "gallery") { $("galleryPanel").scrollIntoView({behavior:"smooth",block:"start"}); loadGallery(); }
+      else { loadModule(view); modulePanel.scrollIntoView({behavior:"smooth",block:"start"}); }
     });
   });
 
