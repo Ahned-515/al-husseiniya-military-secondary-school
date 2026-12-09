@@ -191,7 +191,7 @@ if (menuBtn && nav) {
   const showEmpty = (target,message) => { if(target){target.replaceChildren(node("div","public-data-empty",message));} };
   const safeDate = value => value ? new Date(value).toLocaleString("ar-EG",{dateStyle:"medium",timeStyle:"short"}) : "لم يحدد الموعد";
 
-  const settingsTarget = await db.from("school_settings").select("school_name,official_email,whatsapp,facebook_url,address,study_hours,principal_name,vice_principal_name,description").eq("id",true).maybeSingle();
+  const settingsTarget = await db.from("school_settings").select("school_name,official_email,whatsapp,facebook_url,address,study_hours,principal_name,vice_principal_name,description,logo_url,hero_image_url").eq("id",true).maybeSingle();
   if(settingsTarget.data){
     const s=settingsTarget.data;
     const emailLink=document.getElementById("schoolEmailLink");
@@ -203,6 +203,16 @@ if (menuBtn && nav) {
     if(waLink&&s.whatsapp){const digits=s.whatsapp.replace(/\D/g,"");waLink.href="https://wa.me/20"+digits.replace(/^0/,"");if(waText)waText.textContent=s.whatsapp;}
     if(fbLink&&s.facebook_url)fbLink.href=s.facebook_url;
     if(s.school_name){document.title=s.school_name;const brandText=document.querySelector(".brand > span:last-child");if(brandText?.firstChild)brandText.firstChild.nodeValue=s.school_name;}
+    if(s.logo_url){
+      document.querySelectorAll(".brand-mark").forEach(mark=>{const logo=document.createElement("img");logo.src=s.logo_url;logo.alt="شعار المدرسة";logo.className="school-brand-image";mark.replaceWith(logo);});
+      const favicon=document.getElementById("schoolFavicon");if(favicon)favicon.href=s.logo_url;
+    }
+    if(s.hero_image_url){
+      const hero=document.querySelector(".hero");
+      if(hero)hero.style.backgroundImage="linear-gradient(90deg,rgba(7,24,40,.94),rgba(12,45,69,.76)),url('"+s.hero_image_url.replace(/'/g,"%27")+"')";
+      if(hero)hero.style.backgroundSize="cover";
+      if(hero)hero.style.backgroundPosition="center";
+    }
     if(s.description){const about=document.querySelector("#about .about-copy p");if(about)about.textContent=s.description;}
     const principal=document.getElementById("schoolPrincipalName");if(principal&&s.principal_name)principal.textContent=s.principal_name;
     const vice=document.getElementById("schoolVicePrincipalName");if(vice&&s.vice_principal_name)vice.textContent=s.vice_principal_name;
