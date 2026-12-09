@@ -369,12 +369,13 @@
       {name:"resource_url",label:"رابط ملف أو شرح (اختياري)",type:"url"},
       {name:"is_published",label:"نشر الواجب",type:"checkbox",value:true}
     ]},
-    questions: { title:"بنك الأسئلة", table:"school_question_bank", columns:"id,question,subject,grade,topic,options,answer,explanation,is_published,created_at", fields:[
+    questions: { title:"بنك الأسئلة", table:"school_question_bank", columns:"id,question,subject,grade,topic,difficulty,options,answer,explanation,is_published,created_at", fields:[
       {name:"question",label:"نص السؤال",type:"textarea",required:true},
       {name:"subject",label:"المادة",required:true},
       {name:"grade",label:"الصف"},
       {name:"topic",label:"الدرس أو الوحدة"},
-      {name:"options",label:"الاختيارات بصيغة JSON (مثال: [\"اختيار 1\",\"اختيار 2\"])",type:"textarea",value:"[]"},
+      {name:"difficulty",label:"مستوى الصعوبة",type:"select",options:[["easy","سهل"],["medium","متوسط"],["hard","صعب"]],value:"medium"},
+      {name:"options",label:"الاختيارات — كل اختيار في سطر مستقل",type:"textarea",value:"اختيار أول\\nاختيار ثان"},
       {name:"answer",label:"الإجابة الصحيحة"},
       {name:"explanation",label:"شرح الإجابة",type:"textarea"},
       {name:"is_published",label:"نشر السؤال",type:"checkbox",value:true}
@@ -490,9 +491,15 @@
         if (field.type === "checkbox") payload[field.name] = input.checked;
         else if (field.type === "number") payload[field.name] = input.value === "" ? null : Number(input.value);
         else if (field.name === "details") {
-          try { payload[field.name] = JSON.parse(input.value || (field.name === "options" ? "[]" : "{}")); }
+          try { payload[field.name] = JSON.parse(input.value || "{}"); }
           catch { save.disabled=false; return moduleMessage("صيغة تفاصيل الدرجات غير صحيحة. استخدم JSON صالحًا.",true); }
+        } else if (field.name === "options") {
+          payload.options = input.value.split("\\n").map(value=>value.trim()).filter(Boolean);
         } else if (input.value !== "") payload[field.name] = input.value;
+      }
+      if (view === "questions") {
+        if (!Array.isArray(payload.options) || payload.options.length < 2 || payload.options.length > 8) { save.disabled=false; return moduleMessage("أدخل من اختيارين إلى 8 اختيارات، كل اختيار في سطر مستقل.",true); }
+        if (!payload.options.includes(payload.answer)) { save.disabled=false; return moduleMessage("الإجابة الصحيحة يجب أن تطابق أحد الاختيارات حرفيًا.",true); }
       }
       if (payload.starts_at && def.table === "school_events") payload.starts_at = new Date(payload.starts_at).toISOString();
       if (payload.ends_at && def.table === "school_events") payload.ends_at = new Date(payload.ends_at).toISOString();
@@ -550,6 +557,7 @@
       }
       if (view === "timetable") card.append(el("small","module-meta","اليوم: "+["الأحد","الاثنين","الثلاثاء","الأربعاء","الخميس","الجمعة","السبت"][item.weekday]+" • الحصة "+item.period_number));
       if (view === "events" && item.starts_at) card.append(el("small","module-meta",new Date(item.starts_at).toLocaleString("ar-EG")));
+      if (view === "questions") card.append(el("small","module-meta","الصعوبة: "+({easy:"سهل",medium:"متوسط",hard:"صعب"}[item.difficulty]||"متوسط")+" • "+(item.options?.length||0)+" اختيارات"));
       if (view === "library") {
         const url = item.storage_path ? client.storage.from("school-library").getPublicUrl(item.storage_path).data.publicUrl : item.resource_url;
         if (url) {
@@ -570,6 +578,7 @@
           if(field.type==="checkbox")input.checked=Boolean(item[field.name]);
           else if(field.type==="file")input.value="";
           else if(field.name==="details")input.value=JSON.stringify(item.details||{},null,2);
+          else if(field.name==="options")input.value=Array.isArray(item.options)?item.options.join("\\n"):"";
           else if(field.type==="datetime-local"&&item[field.name])input.value=new Date(item[field.name]).toISOString().slice(0,16);
           else input.value=item[field.name]??"";
         });
