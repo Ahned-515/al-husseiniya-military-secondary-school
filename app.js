@@ -408,6 +408,7 @@ if (menuBtn && nav) {
     });
     Object.entries(textMap).forEach(([arabic,englishText])=>{
       document.querySelectorAll("h1,h2,h3,p,a,b,span,small,button,strong").forEach(el=>{
+        if(el.closest("#nav"))return;
         if(el.children.length===0){
           if(!el.dataset.arText)el.dataset.arText=el.textContent;
           if(english&&el.dataset.arText===arabic)el.textContent=englishText;
