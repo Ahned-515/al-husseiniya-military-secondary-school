@@ -298,6 +298,21 @@
       {name:"resource_file",label:"رفع ملف (اختياري)",type:"file"},
       {name:"is_published",label:"إتاحة المورد للطلاب",type:"checkbox",value:true}
     ]},
+    teachers: { title:"هيئة التدريس", table:"school_teachers", columns:"id,display_name,subject,bio,sort_order,is_published,created_at", fields:[
+      {name:"display_name",label:"اسم المعلم",required:true},
+      {name:"subject",label:"التخصص أو المادة",required:true},
+      {name:"bio",label:"نبذة مختصرة",type:"textarea"},
+      {name:"sort_order",label:"ترتيب العرض",type:"number",value:"0"},
+      {name:"is_published",label:"إظهار في دليل المعلمين",type:"checkbox",value:true}
+    ]},
+    union: { title:"اتحاد الطلاب", table:"school_student_union", columns:"id,member_name,committee,role_title,description,academic_year,is_published,created_at", fields:[
+      {name:"member_name",label:"اسم الطالب (اختياري)"},
+      {name:"committee",label:"اللجنة أو النشاط",required:true},
+      {name:"role_title",label:"الدور أو المنصب"},
+      {name:"description",label:"وصف المشاركة",type:"textarea"},
+      {name:"academic_year",label:"العام الدراسي"},
+      {name:"is_published",label:"نشر البيانات",type:"checkbox",value:true}
+    ]},
     results: { title:"نتائج الطلاب", table:"school_results", columns:"id,student_id,academic_year,grade,seat_number,total,max_total,details,is_published,created_at", fields:[
       {name:"student_id",label:"حساب الطالب",type:"select",options:[],required:true},
       {name:"student_name",label:"اسم الطالب كما في كشف المدرسة",required:true},
@@ -438,16 +453,16 @@
   }
   async function loadGenericModule(view) {
     const def = moduleDefs[view];
-    const sortColumn = def.table === "school_content" ? "updated_at" : "created_at";
-    const {data,error} = await client.from(def.table).select(def.columns).order(sortColumn,{ascending:false}).limit(100);
+    const sortColumn = def.table === "school_content" ? "updated_at" : (["school_teachers"].includes(def.table) ? "sort_order" : "created_at");
+    const {data,error} = await client.from(def.table).select(def.columns).order(sortColumn,{ascending:def.table==="school_teachers"}).limit(100);
     if (error) { moduleList.replaceChildren(el("div","empty-state","تعذر تحميل البيانات: "+error.message)); return; }
     $("moduleCount").textContent = data.length + " سجل";
     moduleList.replaceChildren();
     if (!data.length) moduleList.append(el("div","empty-state","لا توجد بيانات مسجلة في هذا القسم حتى الآن."));
     data.forEach(item => {
       const card = el("article","module-card");
-      const heading = el("h3","",item.title || item.subject || item.slug || item.grade || "سجل");
-      const body = el("p","",item.description || item.body || item.teacher_name || item.class_name || item.academic_year || "");
+      const heading = el("h3","",item.title || item.display_name || item.member_name || item.subject || item.committee || item.slug || item.grade || "سجل");
+      const body = el("p","",item.description || item.bio || item.body || item.teacher_name || item.class_name || item.role_title || item.academic_year || "");
       const meta = el("small","module-meta",item.is_published ? "منشور" : "مسودة");
       card.append(heading,body,meta);
       if (view === "results") {
@@ -574,7 +589,7 @@
       document.querySelectorAll(".side-link").forEach(item => item.classList.remove("active"));
       button.classList.add("active");
       const view = button.dataset.view;
-      const labels = {overview:"لوحة الإدارة",news:"الأخبار والإعلانات",gallery:"معرض الصور",content:"محتوى الموقع",timetable:"الجداول الدراسية",events:"الامتحانات والفعاليات",library:"المكتبة التعليمية",results:"النتائج",users:"المستخدمون",messages:"الشكاوى والمقترحات",settings:"الإعدادات"};
+      const labels = {overview:"لوحة الإدارة",news:"الأخبار والإعلانات",gallery:"معرض الصور",content:"محتوى الموقع",timetable:"الجداول الدراسية",events:"الامتحانات والفعاليات",library:"المكتبة التعليمية",results:"النتائج",teachers:"هيئة التدريس",union:"اتحاد الطلاب",users:"المستخدمون",messages:"الشكاوى والمقترحات",settings:"الإعدادات"};
       $("pageTitle").textContent = labels[view] || "لوحة الإدارة";
       modulePanel.hidden = true;
       $("welcomeCard").hidden = view !== "overview";
