@@ -466,15 +466,52 @@ if (menuBtn && nav) {
  if(!window.supabase?.createClient||!window.SCHOOL_SUPABASE_URL||!window.SCHOOL_SUPABASE_ANON_KEY)return;
  const db=window.supabase.createClient(window.SCHOOL_SUPABASE_URL,window.SCHOOL_SUPABASE_ANON_KEY);
  const el=(tag,cls,text)=>{const n=document.createElement(tag);if(cls)n.className=cls;if(text!==undefined)n.textContent=text;return n;};
- async function render(table,targetId,columns,order,build){
-  const target=document.getElementById(targetId);if(!target)return;
-  const {data,error}=await db.from(table).select(columns).eq("is_published",true).order(order,{ascending:true}).limit(60);
-  if(error||!data?.length){target.replaceChildren(el("div","public-data-empty",error?"تعذر تحميل البيانات حاليًا.":"لا توجد بيانات منشورة حاليًا."));return;}
-  target.replaceChildren(...data.map(build));
+ async function fetchPublished(table,columns,order="created_at"){
+  const {data,error}=await db.from(table).select(columns).eq("is_published",true).order(order,{ascending:false}).limit(60);
+  return {data,error};
  }
- await render("school_honors","publicHonors","student_name,grade,achievement,academic_year,sort_order","sort_order",x=>{const c=el("article","public-data-card");c.append(el("small","public-data-type","🏅 لوحة الشرف"),el("h3","",x.student_name),el("p","",x.achievement||"إنجاز متميز"),el("small","public-data-meta",[x.grade,x.academic_year].filter(Boolean).join(" • ")));return c;});
- await render("school_homework","publicHomework","title,description,subject,grade,class_name,due_at,resource_url,created_at","created_at",x=>{const c=el("article","public-data-card");c.append(el("small","public-data-type","📚 "+x.subject),el("h3","",x.title),el("p","",x.description||""),el("small","public-data-meta",[x.grade,x.class_name,x.due_at?("التسليم: "+new Date(x.due_at).toLocaleString("ar-EG")):""].filter(Boolean).join(" • ")));if(x.resource_url){const a=el("a","module-open","فتح المرفق");a.href=x.resource_url;a.target="_blank";a.rel="noopener noreferrer";c.append(a);}return c;});
- await render("school_published_questions","publicQuestions","question,subject,grade,topic,difficulty,options,created_at","created_at",x=>{const c=el("article","public-data-card");c.append(el("small","public-data-type","📝 "+x.subject+" • "+(x.grade||"")+" • "+({easy:"سهل",medium:"متوسط",hard:"صعب"}[x.difficulty]||"")));c.append(el("h3","",x.question));(Array.isArray(x.options)?x.options:[]).forEach((v,i)=>c.append(el("p","",String(i+1)+". "+v)));return c;});
-await render("school_notifications","publicNotifications","title,body,notification_type,created_at","created_at",x=>{const c=el("article","public-data-card");c.append(el("small","public-data-type","🔔 "+({urgent:"عاجل",exam:"امتحان",activity:"نشاط",general:"إشعار عام"}[x.notification_type]||"إشعار")),el("h3","",x.title),el("p","",x.body||""),el("small","public-data-meta",new Date(x.created_at).toLocaleString("ar-EG")));return c;});
-await render("school_military_archive","publicMilitaryArchive","title,description,activity_date,image_url,created_at","created_at",x=>{const c=el("article","public-data-card");if(x.image_url){const img=el("img","archive-photo");img.src=x.image_url;img.alt=x.title;img.loading="lazy";c.append(img);}c.append(el("h3","",x.title),el("p","",x.description||""),el("small","public-data-meta",x.activity_date||""));return c;});
-})();
+ function empty(target,message){target.replaceChildren(el("div","public-data-empty",message));}
+ const honors=document.getElementById("publicHonors");
+ if(honors){
+  const {data,error}=await fetchPublished("school_honors","student_name,grade,achievement,academic_year,sort_order","sort_order");
+  if(error||!data?.length) empty(honors,error?"تعذر تحميل لوحة الشرف حاليًا.":"سيتم عرض أسماء المتفوقين بعد اعتمادها من إدارة المدرسة.");
+  else honors.replaceChildren(...data.map(x=>{
+   const c=el("article","public-data-card honor-card");
+   c.append(el("span","honor-medal","🏆"),el("small","public-data-type","لوحة شرف المتفوقين"),el("h3","",x.student_name),el("p","",x.achievement||"إنجاز متميز يستحق التقدير"),el("small","public-data-meta",[x.grade,x.academic_year].filter(Boolean).join(" • ")));
+   return c;
+  }));
+ }
+ const homework=document.getElementById("publicHomework");
+ if(homework){
+  const {data,error}=await fetchPublished("school_homework","title,description,subject,grade,class_name,due_at,resource_url,created_at");
+  if(error||!data?.length) empty(homework,error?"تعذر تحميل الواجبات حاليًا.":"لا توجد واجبات منشورة حاليًا.");
+  else homework.replaceChildren(...data.map(x=>{
+   const c=el("article","public-data-card homework-card");
+   c.append(el("small","public-data-type","📚 "+(x.subject||"واجب مدرسي")),el("h3","",x.title),el("p","",x.description||"تفاصيل الواجب ستُعلن من خلال المعلم."));
+   const meta=[x.grade,x.class_name].filter(Boolean);
+   if(x.due_at){
+    const due=new Date(x.due_at), valid=!Number.isNaN(due.getTime());
+    if(valid){meta.push("موعد التسليم: "+due.toLocaleString("ar-EG",{dateStyle:"medium",timeStyle:"short"}));c.append(el("span",due.getTime()<Date.now()?"homework-due overdue":"homework-due",due.getTime()<Date.now()?"انتهى موعد التسليم":"موعد التسليم: "+due.toLocaleDateString("ar-EG")));}
+   }
+   if(meta.length)c.append(el("small","public-data-meta",meta.join(" • ")));
+   if(x.resource_url){try{const u=new URL(x.resource_url);if(["https:","http:"].includes(u.protocol)){const a=el("a","public-resource-link","📎 فتح المرفق أو الشرح");a.href=u.href;a.target="_blank";a.rel="noopener noreferrer";c.append(a);}}catch{}}
+   return c;
+  }));
+ }
+ const questions=document.getElementById("publicQuestions");
+ if(questions){
+  const {data,error}=await fetchPublished("school_published_questions","question,subject,grade,topic,difficulty,options,created_at");
+  if(error||!data?.length) empty(questions,error?"تعذر تحميل بنك الأسئلة حاليًا.":"سيتم نشر الأسئلة بعد مراجعتها واعتمادها.");
+  else questions.replaceChildren(...data.map((x,index)=>{
+   const c=el("article","public-data-card question-card");
+   const level={easy:"سهل",medium:"متوسط",hard:"صعب"}[x.difficulty]||"تدريب";
+   c.append(el("small","public-data-type","📝 "+(x.subject||"مادة دراسية")),el("span","question-level level-"+(x.difficulty||"medium"),level),el("h3","",("سؤال "+(index+1)+": ")+(x.question||"")));
+   const meta=[x.grade,x.topic].filter(Boolean);if(meta.length)c.append(el("small","public-data-meta",meta.join(" • ")));
+   const choices=el("div","question-options");
+   (Array.isArray(x.options)?x.options:[]).forEach((v,i)=>{const option=el("div","question-option");option.append(el("b","",String.fromCharCode(65+i)),el("span","",String(v)));choices.append(option);});
+   if(choices.childElementCount)c.append(choices);
+   c.append(el("small","question-note","اختر إجابتك وراجعها مع معلمك."));
+   return c;
+  }));
+ }
+})();;
