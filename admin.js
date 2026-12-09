@@ -496,6 +496,7 @@
       }
       if (payload.starts_at && def.table === "school_events") payload.starts_at = new Date(payload.starts_at).toISOString();
       if (payload.ends_at && def.table === "school_events") payload.ends_at = new Date(payload.ends_at).toISOString();
+      if (payload.due_at && def.table === "school_homework") payload.due_at = new Date(payload.due_at).toISOString();
       let uploadedPath = "";
       const fileInput = moduleForm.elements.namedItem("resource_file");
       if (view === "library" && fileInput?.files?.[0]) {
