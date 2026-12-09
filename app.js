@@ -169,7 +169,8 @@ if (menuBtn && nav) {
     }
     payload.items.forEach(item=>{
       const card=document.createElement("article");card.className="gallery-tile";
-      const image=document.createElement("img");image.className="gallery-photo";
+      const image=document.createElement("img");image.className="gallery-photo zoomable-school-photo";
+      image.dataset.fullImage=item.image_url;
       image.src=item.image_url;image.alt=item.title;image.loading="lazy";
       const caption=document.createElement("div");caption.className="gallery-caption";
       const title=document.createElement("b");title.textContent=item.title;
@@ -299,7 +300,7 @@ if (menuBtn && nav) {
     const {data,error}=await db.from("school_teachers").select("display_name,subject,bio,image_url").eq("is_published",true).order("sort_order").limit(100);
     if(error||!data?.length)showEmpty(teachersTarget,error?"تعذر تحميل دليل المعلمين.":"سيظهر دليل المعلمين بعد نشر البيانات المعتمدة.");
     else teachersTarget.replaceChildren(...data.map(item=>{
-      const card=node("article","teacher-card");if(item.image_url){const photo=node("img","teacher-photo");photo.src=item.image_url;photo.alt=item.display_name;photo.loading="lazy";card.append(photo);}else card.append(node("span","","👨‍🏫"));
+      const card=node("article","teacher-card");if(item.image_url){const photo=node("img","teacher-photo zoomable-school-photo");photo.src=item.image_url;photo.dataset.fullImage=item.image_url;photo.alt=item.display_name;photo.loading="lazy";card.append(photo);}else card.append(node("span","","👨‍🏫"));
       const info=node("div","");info.append(node("b","",item.display_name),node("small","",item.subject||""));
       if(item.bio)info.append(node("small","",item.bio));card.append(info);return card;
     }));
@@ -324,7 +325,7 @@ if (menuBtn && nav) {
     if(error||!data?.length)showEmpty(unionTarget,error?"تعذر تحميل بيانات اتحاد الطلاب.":"سيتم نشر بيانات اتحاد الطلاب بعد اعتمادها.");
     else unionTarget.replaceChildren(...data.map(item=>{
       const card=node("article","public-data-card");
-      if(item.image_url){const photo=node("img","union-member-photo");photo.src=item.image_url;photo.alt=item.member_name||item.committee;photo.loading="lazy";card.append(photo);}
+      if(item.image_url){const photo=node("img","union-member-photo zoomable-school-photo");photo.src=item.image_url;photo.dataset.fullImage=item.image_url;photo.alt=item.member_name||item.committee;photo.loading="lazy";card.append(photo);}
       card.append(node("small","public-data-type",item.academic_year||"اتحاد الطلاب"),node("h3","",item.committee));
       if(item.member_name)card.append(node("p","",item.member_name+(item.role_title?" • "+item.role_title:"")));
       if(item.description)card.append(node("p","",item.description));
@@ -461,57 +462,22 @@ if (menuBtn && nav) {
 })();
 
 
-// Public student resources: approved honors, homework and reviewed practice questions.
-(async function loadStudentResources(){
- if(!window.supabase?.createClient||!window.SCHOOL_SUPABASE_URL||!window.SCHOOL_SUPABASE_ANON_KEY)return;
- const db=window.supabase.createClient(window.SCHOOL_SUPABASE_URL,window.SCHOOL_SUPABASE_ANON_KEY);
- const el=(tag,cls,text)=>{const n=document.createElement(tag);if(cls)n.className=cls;if(text!==undefined)n.textContent=text;return n;};
- async function fetchPublished(table,columns,order="created_at"){
-  const {data,error}=await db.from(table).select(columns).eq("is_published",true).order(order,{ascending:false}).limit(60);
-  return {data,error};
+;
+
+// Accessible photo viewer for published school, staff and student-union photos.
+(function setupSchoolPhotoViewer(){
+ const selectors=".zoomable-school-photo,.union-member-photo,.teacher-photo,.gallery-photo,.archive-photo";
+ let viewer=document.getElementById("schoolPhotoViewer");
+ if(!viewer){
+  viewer=document.createElement("div");viewer.id="schoolPhotoViewer";viewer.className="school-photo-viewer";viewer.hidden=true;
+  viewer.innerHTML='<button class="school-photo-close" type="button" aria-label="إغلاق الصورة">×</button><img alt="صورة مكبرة"><p class="school-photo-caption"></p>';
+  document.body.append(viewer);
  }
- function empty(target,message){target.replaceChildren(el("div","public-data-empty",message));}
- const honors=document.getElementById("publicHonors");
- if(honors){
-  const {data,error}=await fetchPublished("school_honors","student_name,grade,achievement,academic_year,sort_order","sort_order");
-  if(error||!data?.length) empty(honors,error?"تعذر تحميل لوحة الشرف حاليًا.":"سيتم عرض أسماء المتفوقين بعد اعتمادها من إدارة المدرسة.");
-  else honors.replaceChildren(...data.map(x=>{
-   const c=el("article","public-data-card honor-card");
-   c.append(el("span","honor-medal","🏆"),el("small","public-data-type","لوحة شرف المتفوقين"),el("h3","",x.student_name),el("p","",x.achievement||"إنجاز متميز يستحق التقدير"),el("small","public-data-meta",[x.grade,x.academic_year].filter(Boolean).join(" • ")));
-   return c;
-  }));
- }
- const homework=document.getElementById("publicHomework");
- if(homework){
-  const {data,error}=await fetchPublished("school_homework","title,description,subject,grade,class_name,due_at,resource_url,created_at");
-  if(error||!data?.length) empty(homework,error?"تعذر تحميل الواجبات حاليًا.":"لا توجد واجبات منشورة حاليًا.");
-  else homework.replaceChildren(...data.map(x=>{
-   const c=el("article","public-data-card homework-card");
-   c.append(el("small","public-data-type","📚 "+(x.subject||"واجب مدرسي")),el("h3","",x.title),el("p","",x.description||"تفاصيل الواجب ستُعلن من خلال المعلم."));
-   const meta=[x.grade,x.class_name].filter(Boolean);
-   if(x.due_at){
-    const due=new Date(x.due_at), valid=!Number.isNaN(due.getTime());
-    if(valid){meta.push("موعد التسليم: "+due.toLocaleString("ar-EG",{dateStyle:"medium",timeStyle:"short"}));c.append(el("span",due.getTime()<Date.now()?"homework-due overdue":"homework-due",due.getTime()<Date.now()?"انتهى موعد التسليم":"موعد التسليم: "+due.toLocaleDateString("ar-EG")));}
-   }
-   if(meta.length)c.append(el("small","public-data-meta",meta.join(" • ")));
-   if(x.resource_url){try{const u=new URL(x.resource_url);if(["https:","http:"].includes(u.protocol)){const a=el("a","public-resource-link","📎 فتح المرفق أو الشرح");a.href=u.href;a.target="_blank";a.rel="noopener noreferrer";c.append(a);}}catch{}}
-   return c;
-  }));
- }
- const questions=document.getElementById("publicQuestions");
- if(questions){
-  const {data,error}=await fetchPublished("school_published_questions","question,subject,grade,topic,difficulty,options,created_at");
-  if(error||!data?.length) empty(questions,error?"تعذر تحميل بنك الأسئلة حاليًا.":"سيتم نشر الأسئلة بعد مراجعتها واعتمادها.");
-  else questions.replaceChildren(...data.map((x,index)=>{
-   const c=el("article","public-data-card question-card");
-   const level={easy:"سهل",medium:"متوسط",hard:"صعب"}[x.difficulty]||"تدريب";
-   c.append(el("small","public-data-type","📝 "+(x.subject||"مادة دراسية")),el("span","question-level level-"+(x.difficulty||"medium"),level),el("h3","",("سؤال "+(index+1)+": ")+(x.question||"")));
-   const meta=[x.grade,x.topic].filter(Boolean);if(meta.length)c.append(el("small","public-data-meta",meta.join(" • ")));
-   const choices=el("div","question-options");
-   (Array.isArray(x.options)?x.options:[]).forEach((v,i)=>{const option=el("div","question-option");option.append(el("b","",String.fromCharCode(65+i)),el("span","",String(v)));choices.append(option);});
-   if(choices.childElementCount)c.append(choices);
-   c.append(el("small","question-note","اختر إجابتك وراجعها مع معلمك."));
-   return c;
-  }));
- }
-})();;
+ const large=viewer.querySelector("img"),caption=viewer.querySelector(".school-photo-caption"),close=viewer.querySelector("button");
+ function hide(){viewer.hidden=true;document.body.classList.remove("photo-viewer-open");large.src="";caption.textContent="";}
+ function show(img){large.src=img.dataset.fullImage||img.currentSrc||img.src;large.alt=img.alt||"صورة من المدرسة";caption.textContent=img.alt||"اضغط خارج الصورة للإغلاق";viewer.hidden=false;document.body.classList.add("photo-viewer-open");close.focus();}
+ document.addEventListener("click",event=>{const img=event.target.closest(selectors);if(img&&img.src){show(img);}});
+ close.addEventListener("click",hide);
+ viewer.addEventListener("click",event=>{if(event.target===viewer)hide();});
+ document.addEventListener("keydown",event=>{if(event.key==="Escape"&&!viewer.hidden)hide();});
+})();
