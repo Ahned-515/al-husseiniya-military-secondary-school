@@ -197,3 +197,5 @@ body.english-mode .about-layout,body.english-mode .teacher-card{direction:ltr}
 @media(max-width:650px){.utility-btn{padding:7px 8px;font-size:9px}.topbar{gap:5px}}
 
 .school-address{display:block;margin-top:12px;color:var(--muted);font-size:10px;line-height:1.9}
+
+.school-brand-image{width:45px;height:45px;object-fit:contain;border-radius:12px;background:#fff;padding:3px;border:2px solid var(--gold);box-shadow:0 5px 15px #102b4620;flex:0 0 auto}
