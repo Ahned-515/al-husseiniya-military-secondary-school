@@ -202,7 +202,8 @@ if (menuBtn && nav) {
     if(emailLink&&s.official_email){emailLink.href="mailto:"+s.official_email;if(emailText)emailText.textContent=s.official_email;}
     if(waLink&&s.whatsapp){const digits=s.whatsapp.replace(/\D/g,"");waLink.href="https://wa.me/20"+digits.replace(/^0/,"");if(waText)waText.textContent=s.whatsapp;}
     if(fbLink&&s.facebook_url)fbLink.href=s.facebook_url;
-    if(s.school_name){document.title=s.school_name;const brandText=document.querySelector(".brand > span:last-child");if(brandText?.firstChild)brandText.firstChild.nodeValue=s.school_name;}\n    if(s.description){const about=document.querySelector("#about .about-copy p");if(about)about.textContent=s.description;}
+    if(s.school_name){document.title=s.school_name;const brandText=document.querySelector(".brand > span:last-child");if(brandText?.firstChild)brandText.firstChild.nodeValue=s.school_name;}
+    if(s.description){const about=document.querySelector("#about .about-copy p");if(about)about.textContent=s.description;}
     const principal=document.getElementById("schoolPrincipalName");if(principal&&s.principal_name)principal.textContent=s.principal_name;
     const vice=document.getElementById("schoolVicePrincipalName");if(vice&&s.vice_principal_name)vice.textContent=s.vice_principal_name;
     const hours=document.getElementById("schoolStudyHours");if(hours&&s.study_hours)hours.textContent=s.study_hours;
