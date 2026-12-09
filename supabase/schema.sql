@@ -610,3 +610,7 @@ create policy "School branding admin read" on storage.objects for select to auth
 create policy "School branding admin upload" on storage.objects for insert to authenticated with check (bucket_id='school-branding' and ((select auth.jwt())->'app_metadata'->>'role')='admin');
 create policy "School branding admin update" on storage.objects for update to authenticated using (bucket_id='school-branding' and ((select auth.jwt())->'app_metadata'->>'role')='admin') with check (bucket_id='school-branding' and ((select auth.jwt())->'app_metadata'->>'role')='admin');
 create policy "School branding admin delete" on storage.objects for delete to authenticated using (bucket_id='school-branding' and ((select auth.jwt())->'app_metadata'->>'role')='admin');
+
+-- Portraits for teachers and student union members.
+alter table public.school_teachers add column if not exists image_url text not null default '';
+alter table public.school_student_union add column if not exists image_url text not null default '';
