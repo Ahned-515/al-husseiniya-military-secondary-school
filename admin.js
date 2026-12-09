@@ -313,7 +313,7 @@
       {name:"academic_year",label:"العام الدراسي"},
       {name:"is_published",label:"نشر البيانات",type:"checkbox",value:true}
     ]},
-    results: { title:"نتائج الطلاب", table:"school_results", columns:"id,student_id,academic_year,grade,seat_number,total,max_total,details,is_published,created_at", fields:[
+    results: { title:"نتائج الطلاب", table:"school_results", columns:"id,student_id,student_name,academic_year,grade,seat_number,total,max_total,details,is_published,created_at", fields:[
       {name:"student_id",label:"حساب الطالب",type:"select",options:[],required:true},
       {name:"student_name",label:"اسم الطالب كما في كشف المدرسة",required:true},
       {name:"academic_year",label:"العام الدراسي",required:true,placeholder:"2026/2027"},
@@ -387,6 +387,7 @@
     $("moduleEyebrow").textContent = "إدارة البوابة المدرسية";
     moduleList.replaceChildren(el("div","empty-state","جارٍ تحميل البيانات…"));
     moduleForm.replaceChildren();
+    moduleForm.dataset.editId = "";
     moduleForm.hidden = true;
     moduleStatus.textContent = "";
     if (view === "users") return loadUsersModule();
@@ -439,14 +440,18 @@
         payload.storage_path = uploadedPath;
         if (!payload.resource_type || payload.resource_type === "link") payload.resource_type = file.type === "application/pdf" ? "pdf" : "document";
       }
-      const {error} = await client.from(def.table).insert(payload);
+      const editId = moduleForm.dataset.editId;
+      const query = client.from(def.table);
+      const {error} = editId ? await query.update(payload).eq("id",editId) : await query.insert(payload);
       save.disabled=false;
       if (error) {
         if (uploadedPath) await client.storage.from("school-library").remove([uploadedPath]);
         return moduleMessage("تعذر الحفظ: " + error.message,true);
       }
       moduleForm.reset();
-      moduleMessage("تم الحفظ بنجاح.");
+      moduleForm.dataset.editId = "";
+      save.textContent = "حفظ البيانات";
+      moduleMessage(editId ? "تم تحديث السجل بنجاح." : "تم الحفظ بنجاح.");
       await loadGenericModule(view);
     };
     await loadGenericModule(view);
@@ -461,7 +466,7 @@
     if (!data.length) moduleList.append(el("div","empty-state","لا توجد بيانات مسجلة في هذا القسم حتى الآن."));
     data.forEach(item => {
       const card = el("article","module-card");
-      const heading = el("h3","",item.title || item.display_name || item.member_name || item.subject || item.committee || item.slug || item.grade || "سجل");
+      const heading = el("h3","",item.title || item.display_name || item.member_name || item.student_name || item.subject || item.committee || item.slug || item.grade || "سجل");
       const body = el("p","",item.description || item.bio || item.body || item.teacher_name || item.class_name || item.role_title || item.academic_year || "");
       const meta = el("small","module-meta",item.is_published ? "منشور" : "مسودة");
       card.append(heading,body,meta);
@@ -478,6 +483,24 @@
           link.href = url; link.target="_blank"; link.rel="noopener noreferrer"; card.append(link);
         }
       }
+      const edit = el("button","secondary-btn","تعديل");
+      edit.type="button";
+      edit.addEventListener("click",()=>{
+        moduleForm.hidden=false;
+        moduleForm.dataset.editId=item.id;
+        moduleForm.querySelector(".primary-btn").textContent="حفظ التعديلات";
+        def.fields.forEach(field=>{
+          const input=moduleForm.elements.namedItem(field.name);
+          if(!input)return;
+          if(field.type==="checkbox")input.checked=Boolean(item[field.name]);
+          else if(field.type==="file")input.value="";
+          else if(field.name==="details")input.value=JSON.stringify(item.details||{},null,2);
+          else if(field.type==="datetime-local"&&item[field.name])input.value=new Date(item[field.name]).toISOString().slice(0,16);
+          else input.value=item[field.name]??"";
+        });
+        moduleForm.scrollIntoView({behavior:"smooth",block:"center"});
+      });
+      card.append(edit);
       const remove = el("button","delete-btn","حذف");
       remove.type="button";
       remove.addEventListener("click",async()=>{
