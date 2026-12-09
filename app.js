@@ -152,112 +152,32 @@ if (menuBtn && nav) {
 })();
 
 
-// Load only published, approved school gallery images.
+// Public visitors receive signed URLs only for published school photos.
 (async function loadPublishedSchoolGallery() {
-  const grid = document.getElementById("publicGalleryGrid");
-  if (!grid || !window.supabase?.createClient ||
-      !window.SCHOOL_SUPABASE_URL || !window.SCHOOL_SUPABASE_ANON_KEY) return;
-  const client = window.supabase.createClient(
-    window.SCHOOL_SUPABASE_URL,
-    window.SCHOOL_SUPABASE_ANON_KEY
-  );
-  const { data, error } = await client.from("school_gallery")
-    .select("id,title,caption,storage_path,created_at")
-    .eq("is_published", true)
-    .order("created_at", { ascending: false })
-    .limit(30);
-  grid.replaceChildren();
-  if (error || !data?.length) {
-    const empty = document.createElement("div");
-    empty.className = "gallery-loading";
-    empty.textContent = error
-      ? "تعذر تحميل صور المدرسة حاليًا."
-      : "لا توجد صور منشورة حاليًا. ستظهر الصور المعتمدة هنا.";
-    grid.append(empty);
-    if (error) console.error("School gallery could not be loaded:", error);
-    return;
-  }
-  data.forEach(item => {
-    const card = document.createElement("article");
-    card.className = "gallery-tile";
-    const image = document.createElement("img");
-    image.className = "gallery-photo";
-    image.src = client.storage.from("school-gallery").getPublicUrl(item.storage_path).data.publicUrl;
-    image.alt = item.title;
-    image.loading = "lazy";
-    const caption = document.createElement("div");
-    caption.className = "gallery-caption";
-    const title = document.createElement("b");
-    title.textContent = item.title;
-    const description = document.createElement("small");
-    description.textContent = item.caption || new Date(item.created_at).toLocaleDateString("ar-EG");
-    caption.append(title, description);
-    card.append(image, caption);
-    grid.append(card);
-  });
-})();
-
-
-// Exact-name and seat-number lookup through a rate-limited server endpoint.
-(function setupPublicResultLookup() {
-  const form = document.getElementById("publicResultForm");
-  if (!form) return;
-  const status = document.getElementById("publicResultStatus");
-  const output = document.getElementById("publicResultOutput");
-  const setStatus = (message, error = false) => {
-    status.textContent = message;
-    status.dataset.error = error ? "true" : "false";
-  };
-  form.addEventListener("submit", async event => {
-    event.preventDefault();
-    const button = form.querySelector('button[type="submit"]');
-    const name = document.getElementById("resultStudentName").value.trim().replace(/\s+/g," ");
-    const seat = document.getElementById("resultSeatNumber").value.trim();
-    if (name.length < 4 || seat.length < 2) return setStatus("أدخل الاسم الكامل ورقم الجلوس.", true);
-    button.disabled = true;
-    output.hidden = true;
-    output.replaceChildren();
-    setStatus("جارٍ البحث عن النتيجة…");
-    try {
-      const response = await fetch(window.SCHOOL_SUPABASE_URL + "/functions/v1/lookup-school-result", {
-        method: "POST",
-        headers: {
-          "Content-Type": "application/json",
-          "apikey": window.SCHOOL_SUPABASE_ANON_KEY
-        },
-        body: JSON.stringify({ name, seat_number: seat })
-      });
-      const payload = await response.json();
-      if (!response.ok) throw new Error(payload.error || "تعذر العثور على نتيجة مطابقة.");
-      const result = payload.result;
-      const card = document.createElement("article");
-      card.className = "result-card";
-      const heading = document.createElement("h3");
-      heading.textContent = "نتيجة الطالب";
-      const meta = document.createElement("p");
-      meta.textContent = (result.grade || "الصف غير محدد") + " • العام الدراسي " + (result.academic_year || "—");
-      const total = document.createElement("strong");
-      total.textContent = "المجموع: " + (result.total ?? "—") + " من " + (result.max_total ?? "—");
-      card.append(heading, meta, total);
-      if (result.details && typeof result.details === "object") {
-        const list = document.createElement("dl");
-        list.className = "result-subjects";
-        Object.entries(result.details).forEach(([subject, mark]) => {
-          const term = document.createElement("dt"); term.textContent = subject;
-          const value = document.createElement("dd"); value.textContent = String(mark);
-          list.append(term,value);
-        });
-        card.append(list);
-      }
-      output.append(card);
-      output.hidden = false;
-      setStatus("تم العثور على نتيجة مطابقة.");
-    } catch (error) {
-      setStatus(error.message || "حدث خطأ أثناء البحث. حاول مرة أخرى.", true);
-    } finally {
-      button.disabled = false;
+  const grid=document.getElementById("publicGalleryGrid");
+  if(!grid||!window.SCHOOL_SUPABASE_URL||!window.SCHOOL_SUPABASE_ANON_KEY)return;
+  try{
+    const response=await fetch(window.SCHOOL_SUPABASE_URL+"/functions/v1/get-school-gallery",{headers:{apikey:window.SCHOOL_SUPABASE_ANON_KEY}});
+    const payload=await response.json();
+    grid.replaceChildren();
+    if(!response.ok||!payload.items?.length){
+      const empty=document.createElement("div");empty.className="gallery-loading";
+      empty.textContent=response.ok?"لا توجد صور منشورة حاليًا. ستظهر الصور المعتمدة هنا.":"تعذر تحميل صور المدرسة حاليًا.";
+      grid.append(empty);return;
     }
-  });
+    payload.items.forEach(item=>{
+      const card=document.createElement("article");card.className="gallery-tile";
+      const image=document.createElement("img");image.className="gallery-photo";
+      image.src=item.image_url;image.alt=item.title;image.loading="lazy";
+      const caption=document.createElement("div");caption.className="gallery-caption";
+      const title=document.createElement("b");title.textContent=item.title;
+      const description=document.createElement("small");description.textContent=item.caption||new Date(item.created_at).toLocaleDateString("ar-EG");
+      caption.append(title,description);card.append(image,caption);grid.append(card);
+    });
+  }catch(error){
+    const empty=document.createElement("div");empty.className="gallery-loading";empty.textContent="تعذر تحميل صور المدرسة حاليًا.";grid.replaceChildren(empty);
+    console.error("School gallery could not be loaded:",error);
+  }
 })();
 
 
