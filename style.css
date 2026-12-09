@@ -199,3 +199,19 @@ body.english-mode .about-layout,body.english-mode .teacher-card{direction:ltr}
 .school-address{display:block;margin-top:12px;color:var(--muted);font-size:10px;line-height:1.9}
 
 .school-brand-image{width:45px;height:45px;object-fit:contain;border-radius:12px;background:#fff;padding:3px;border:2px solid var(--gold);box-shadow:0 5px 15px #102b4620;flex:0 0 auto}
+
+
+/* Homepage sections: clearer navigation and balanced quick links */
+.quick-links{grid-template-columns:repeat(5,minmax(0,1fr))}
+@media(max-width:1050px){
+  .topbar{position:sticky}
+  .menu-btn{display:block;order:3}
+  nav{display:none;position:absolute;top:82px;right:0;left:0;max-height:calc(100vh - 90px);overflow-y:auto;background:var(--card);padding:18px 6%;flex-direction:column;gap:14px;box-shadow:0 12px 20px #102b4618;border-bottom:1px solid var(--line)}
+  nav.open{display:flex}
+  nav a{font-size:13px}
+  .quick-links{grid-template-columns:repeat(3,minmax(0,1fr))}
+}
+@media(max-width:650px){
+  nav{top:70px;max-height:calc(100vh - 78px)}
+  .quick-links{grid-template-columns:repeat(2,minmax(0,1fr))}
+}
