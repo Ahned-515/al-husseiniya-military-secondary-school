@@ -562,3 +562,25 @@ body.dark .education-link-card b{color:#f0cb78}
  .leadership-info h3{font-size:14px}
 }
 @media(max-width:380px){.leadership-grid{grid-template-columns:1fr}.leadership-photo-wrap{height:240px}}
+
+
+/* Official education links displayed directly over the homepage cover photo */
+.home-hero{position:relative;display:flex;align-items:flex-end;justify-content:center;padding:24px clamp(14px,4vw,48px);isolation:isolate}
+.home-hero:before{content:"";position:absolute;inset:0;background:linear-gradient(180deg,rgba(5,20,35,.03) 10%,rgba(5,20,35,.18) 42%,rgba(5,20,35,.88) 100%);z-index:-1}
+.hero-official-links{width:min(1160px,100%);display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px;position:relative;z-index:2}
+.hero-official-links a{min-height:100px;padding:13px 14px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:5px;text-align:center;border:1px solid rgba(255,224,155,.9);border-radius:15px;background:rgba(7,28,47,.88);box-shadow:0 8px 26px rgba(0,0,0,.25);backdrop-filter:blur(8px);color:#fff;text-decoration:none;transition:transform .2s,background .2s,border-color .2s}
+.hero-official-links a:hover{transform:translateY(-5px);background:rgba(13,48,73,.97);border-color:#ffe3a2}
+.hero-official-links a>span{font-size:20px;line-height:1.2}
+.hero-official-links a>b{font-size:clamp(11px,1.05vw,14px);font-weight:900;color:#ffe09a;line-height:1.6}
+.hero-official-links a>i{font-size:10px;font-style:normal;color:#fff;line-height:1.5}
+@media(max-width:760px){
+ .home-hero{min-height:410px;padding:16px 13px 18px}
+ .hero-official-links{grid-template-columns:repeat(2,minmax(0,1fr));gap:9px}
+ .hero-official-links a{min-height:112px;padding:10px 8px}
+ .hero-official-links a>b{font-size:11px}
+}
+@media(max-width:380px){
+ .home-hero{min-height:440px}
+ .hero-official-links a{min-height:120px}
+ .hero-official-links a>b{font-size:10px}
+}
