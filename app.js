@@ -150,3 +150,49 @@ if (menuBtn && nav) {
   });
   container.replaceChildren(fragment);
 })();
+
+
+// Load only published, approved school gallery images.
+(async function loadPublishedSchoolGallery() {
+  const grid = document.getElementById("publicGalleryGrid");
+  if (!grid || !window.supabase?.createClient ||
+      !window.SCHOOL_SUPABASE_URL || !window.SCHOOL_SUPABASE_ANON_KEY) return;
+  const client = window.supabase.createClient(
+    window.SCHOOL_SUPABASE_URL,
+    window.SCHOOL_SUPABASE_ANON_KEY
+  );
+  const { data, error } = await client.from("school_gallery")
+    .select("id,title,caption,storage_path,created_at")
+    .eq("is_published", true)
+    .order("created_at", { ascending: false })
+    .limit(30);
+  grid.replaceChildren();
+  if (error || !data?.length) {
+    const empty = document.createElement("div");
+    empty.className = "gallery-loading";
+    empty.textContent = error
+      ? "تعذر تحميل صور المدرسة حاليًا."
+      : "لا توجد صور منشورة حاليًا. ستظهر الصور المعتمدة هنا.";
+    grid.append(empty);
+    if (error) console.error("School gallery could not be loaded:", error);
+    return;
+  }
+  data.forEach(item => {
+    const card = document.createElement("article");
+    card.className = "gallery-tile";
+    const image = document.createElement("img");
+    image.className = "gallery-photo";
+    image.src = client.storage.from("school-gallery").getPublicUrl(item.storage_path).data.publicUrl;
+    image.alt = item.title;
+    image.loading = "lazy";
+    const caption = document.createElement("div");
+    caption.className = "gallery-caption";
+    const title = document.createElement("b");
+    title.textContent = item.title;
+    const description = document.createElement("small");
+    description.textContent = item.caption || new Date(item.created_at).toLocaleDateString("ar-EG");
+    caption.append(title, description);
+    card.append(image, caption);
+    grid.append(card);
+  });
+})();
