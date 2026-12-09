@@ -185,3 +185,13 @@ body.dark .public-data-card h3{color:#f0cb78}
 #assistantForm button{border:0;border-radius:9px;padding:8px 12px;background:var(--navy);color:#fff;font:800 10px Cairo}
 body.dark .assistant-user{background:#243c51;color:#f0cb78}
 @media(max-width:550px){.school-assistant{right:10px;bottom:10px}.assistant-toggle{padding:10px 13px}.assistant-panel{bottom:52px}}
+
+/* Install and language controls */
+.utility-btn{border:1px solid var(--gold);border-radius:9px;padding:8px 10px;background:var(--card);color:var(--navy);font:800 10px Cairo;cursor:pointer;white-space:nowrap}
+body.dark .utility-btn{background:var(--card);color:#f0cb78}
+body.english-mode{direction:ltr}
+body.english-mode .topbar,body.english-mode .ticker,body.english-mode .quick-links,body.english-mode .contact-inner{direction:ltr}
+body.english-mode .public-news-card{border-right:1px solid var(--line);border-left:4px solid var(--gold)}
+body.english-mode .public-data-card{direction:ltr;text-align:left}
+body.english-mode .about-layout,body.english-mode .teacher-card{direction:ltr}
+@media(max-width:650px){.utility-btn{padding:7px 8px;font-size:9px}.topbar{gap:5px}}
