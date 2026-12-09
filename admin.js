@@ -65,12 +65,37 @@
       meta.className = "news-meta";
       meta.textContent = (item.is_published ? "منشور" : "مسودة") + " • " + new Date(item.created_at).toLocaleDateString("ar-EG");
       info.append(title, body, meta);
+      const actions = document.createElement("div");
+      actions.className = "module-actions";
+      const edit = document.createElement("button");
+      edit.className = "secondary-btn";
+      edit.type = "button";
+      edit.textContent = "تعديل";
+      edit.addEventListener("click", async () => {
+        const nextTitle = prompt("تعديل عنوان الإعلان:", item.title);
+        if (nextTitle === null || !nextTitle.trim()) return;
+        const nextBody = prompt("تعديل تفاصيل الإعلان:", item.body);
+        if (nextBody === null || !nextBody.trim()) return;
+        const { error } = await client.from("school_news").update({ title: nextTitle.trim(), body: nextBody.trim() }).eq("id", item.id);
+        if (error) return alert("تعذر تعديل الإعلان: " + error.message);
+        await loadNews();
+      });
+      const publish = document.createElement("button");
+      publish.className = "secondary-btn";
+      publish.type = "button";
+      publish.textContent = item.is_published ? "إخفاء" : "نشر";
+      publish.addEventListener("click", async () => {
+        const { error } = await client.from("school_news").update({ is_published: !item.is_published }).eq("id", item.id);
+        if (error) return alert("تعذر تحديث حالة الإعلان: " + error.message);
+        await loadNews();
+      });
       const del = document.createElement("button");
       del.className = "delete-btn";
       del.type = "button";
       del.textContent = "حذف";
       del.addEventListener("click", () => deleteNews(item.id));
-      row.append(info, del);
+      actions.append(edit,publish,del);
+      row.append(info, actions);
       return row;
     }));
   }
