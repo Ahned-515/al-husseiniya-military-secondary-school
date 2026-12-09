@@ -209,7 +209,7 @@ if (menuBtn && nav) {
     }
     if(s.hero_image_url){
       const hero=document.querySelector(".hero");
-      if(hero)hero.style.backgroundImage="linear-gradient(90deg,rgba(7,24,40,.94),rgba(12,45,69,.76)),url('"+s.hero_image_url.replace(/'/g,"%27")+"')";
+      if(hero)hero.style.backgroundImage="url('"+s.hero_image_url.replace(/'/g,"%27")+"')";
       if(hero)hero.style.backgroundSize="cover";
       if(hero)hero.style.backgroundPosition="center";
     }
