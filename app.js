@@ -196,3 +196,66 @@ if (menuBtn && nav) {
     grid.append(card);
   });
 })();
+
+
+// Exact-name and seat-number lookup through a rate-limited server endpoint.
+(function setupPublicResultLookup() {
+  const form = document.getElementById("publicResultForm");
+  if (!form) return;
+  const status = document.getElementById("publicResultStatus");
+  const output = document.getElementById("publicResultOutput");
+  const setStatus = (message, error = false) => {
+    status.textContent = message;
+    status.dataset.error = error ? "true" : "false";
+  };
+  form.addEventListener("submit", async event => {
+    event.preventDefault();
+    const button = form.querySelector('button[type="submit"]');
+    const name = document.getElementById("resultStudentName").value.trim().replace(/\s+/g," ");
+    const seat = document.getElementById("resultSeatNumber").value.trim();
+    if (name.length < 4 || seat.length < 2) return setStatus("أدخل الاسم الكامل ورقم الجلوس.", true);
+    button.disabled = true;
+    output.hidden = true;
+    output.replaceChildren();
+    setStatus("جارٍ البحث عن النتيجة…");
+    try {
+      const response = await fetch(window.SCHOOL_SUPABASE_URL + "/functions/v1/lookup-school-result", {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json",
+          "apikey": window.SCHOOL_SUPABASE_ANON_KEY
+        },
+        body: JSON.stringify({ name, seat_number: seat })
+      });
+      const payload = await response.json();
+      if (!response.ok) throw new Error(payload.error || "تعذر العثور على نتيجة مطابقة.");
+      const result = payload.result;
+      const card = document.createElement("article");
+      card.className = "result-card";
+      const heading = document.createElement("h3");
+      heading.textContent = "نتيجة الطالب";
+      const meta = document.createElement("p");
+      meta.textContent = (result.grade || "الصف غير محدد") + " • العام الدراسي " + (result.academic_year || "—");
+      const total = document.createElement("strong");
+      total.textContent = "المجموع: " + (result.total ?? "—") + " من " + (result.max_total ?? "—");
+      card.append(heading, meta, total);
+      if (result.details && typeof result.details === "object") {
+        const list = document.createElement("dl");
+        list.className = "result-subjects";
+        Object.entries(result.details).forEach(([subject, mark]) => {
+          const term = document.createElement("dt"); term.textContent = subject;
+          const value = document.createElement("dd"); value.textContent = String(mark);
+          list.append(term,value);
+        });
+        card.append(list);
+      }
+      output.append(card);
+      output.hidden = false;
+      setStatus("تم العثور على نتيجة مطابقة.");
+    } catch (error) {
+      setStatus(error.message || "حدث خطأ أثناء البحث. حاول مرة أخرى.", true);
+    } finally {
+      button.disabled = false;
+    }
+  });
+})();
