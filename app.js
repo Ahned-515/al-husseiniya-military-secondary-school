@@ -401,7 +401,7 @@ if (menuBtn && nav) {
   if(!button)return;
   const navEnglish={
     "#about":"About","#services":"Services","#teachers":"Teachers","#calendar":"Calendar",
-    "#student-corner":"Student Corner","#faq":"FAQ","#activities":"Activities","#gallery":"Gallery",
+    "#notifications":"Notifications","#militaryArchive":"Military Archive","#student-corner":"Student Corner","#faq":"FAQ","#activities":"Activities","#gallery":"Gallery",
     "#news":"News","#timetable":"Timetable","#library":"Library","#results":"Results",
     "portal.html":"Student Portal","#contact":"Contact"
   };
@@ -474,5 +474,7 @@ if (menuBtn && nav) {
  }
  await render("school_honors","publicHonors","student_name,grade,achievement,academic_year,sort_order","sort_order",x=>{const c=el("article","public-data-card");c.append(el("small","public-data-type","🏅 لوحة الشرف"),el("h3","",x.student_name),el("p","",x.achievement||"إنجاز متميز"),el("small","public-data-meta",[x.grade,x.academic_year].filter(Boolean).join(" • ")));return c;});
  await render("school_homework","publicHomework","title,description,subject,grade,class_name,due_at,resource_url,created_at","created_at",x=>{const c=el("article","public-data-card");c.append(el("small","public-data-type","📚 "+x.subject),el("h3","",x.title),el("p","",x.description||""),el("small","public-data-meta",[x.grade,x.class_name,x.due_at?("التسليم: "+new Date(x.due_at).toLocaleString("ar-EG")):""].filter(Boolean).join(" • ")));if(x.resource_url){const a=el("a","module-open","فتح المرفق");a.href=x.resource_url;a.target="_blank";a.rel="noopener noreferrer";c.append(a);}return c;});
- await render("school_question_bank","publicQuestions","question,subject,grade,topic,options,answer,explanation","created_at",x=>{const c=el("article","public-data-card");c.append(el("small","public-data-type","📝 "+x.subject+" • "+(x.grade||"")));c.append(el("h3","",x.question));(Array.isArray(x.options)?x.options:[]).forEach((v,i)=>c.append(el("p","",String(i+1)+". "+v)));const details=document.createElement("details");const summary=el("summary","","عرض الإجابة والشرح");details.append(summary,el("p","", "الإجابة: "+x.answer),el("p","",x.explanation||""));c.append(details);return c;});
+ await render("school_published_questions","publicQuestions","question,subject,grade,topic,difficulty,options,created_at","created_at",x=>{const c=el("article","public-data-card");c.append(el("small","public-data-type","📝 "+x.subject+" • "+(x.grade||"")+" • "+({easy:"سهل",medium:"متوسط",hard:"صعب"}[x.difficulty]||"")));c.append(el("h3","",x.question));(Array.isArray(x.options)?x.options:[]).forEach((v,i)=>c.append(el("p","",String(i+1)+". "+v)));return c;});
+await render("school_notifications","publicNotifications","title,body,notification_type,created_at","created_at",x=>{const c=el("article","public-data-card");c.append(el("small","public-data-type","🔔 "+({urgent:"عاجل",exam:"امتحان",activity:"نشاط",general:"إشعار عام"}[x.notification_type]||"إشعار")),el("h3","",x.title),el("p","",x.body||""),el("small","public-data-meta",new Date(x.created_at).toLocaleString("ar-EG")));return c;});
+await render("school_military_archive","publicMilitaryArchive","title,description,activity_date,image_url,created_at","created_at",x=>{const c=el("article","public-data-card");if(x.image_url){const img=el("img","archive-photo");img.src=x.image_url;img.alt=x.title;img.loading="lazy";c.append(img);}c.append(el("h3","",x.title),el("p","",x.description||""),el("small","public-data-meta",x.activity_date||""));return c;});
 })();
