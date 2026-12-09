@@ -1,0 +1,7 @@
+User-agent: *
+Allow: /
+Disallow: /admin.html
+Disallow: /portal.html
+Disallow: /supabase-config.js
+
+Sitemap: https://ahned-515.github.io/al-husseiniya-military-secondary-school/sitemap.xml
