@@ -258,3 +258,21 @@ body.dark .complaints-copy h3,body.dark .complaints-copy .ghost{color:#f0cb78}
 .question-option b{width:23px;height:23px;flex:0 0 23px;display:grid;place-items:center;border-radius:7px;background:var(--navy);color:#fff;font-size:10px}
 .question-note{color:var(--muted);font-size:10px}
 @media(max-width:550px){.honor-card,.homework-card,.question-card{padding:15px}}
+
+
+/* Click-to-open school photo viewer */
+.zoomable-school-photo,.union-member-photo,.teacher-photo,.gallery-photo,.archive-photo{cursor:zoom-in}
+.school-photo-viewer{position:fixed;inset:0;z-index:2000;display:flex;align-items:center;justify-content:center;flex-direction:column;gap:14px;padding:55px 18px 25px;background:rgba(3,12,22,.92);backdrop-filter:blur(8px)}
+.school-photo-viewer[hidden]{display:none}
+.school-photo-viewer>img{display:block;max-width:min(94vw,1100px);max-height:78vh;object-fit:contain;border-radius:13px;box-shadow:0 20px 70px #0008}
+.school-photo-caption{margin:0;color:#fff;text-align:center;font-size:13px}
+.school-photo-close{position:absolute;top:16px;left:18px;width:44px;height:44px;border:1px solid #ffffff66;border-radius:50%;background:#ffffff18;color:#fff;font-size:30px;line-height:1;cursor:pointer}
+body.photo-viewer-open{overflow:hidden}
+
+/* Student union portraits rotate gently in 3D */
+.union-member-photo{width:132px;height:132px;object-fit:cover;border-radius:50%;border:4px solid #d4ad60;box-shadow:0 9px 25px #102b4626;justify-self:center;animation:unionPortraitTurn 9s ease-in-out infinite;transform-style:preserve-3d;backface-visibility:visible}
+#publicUnion .public-data-card{justify-items:center;text-align:center;overflow:visible;padding-top:23px}
+#publicUnion .public-data-card h3{font-size:15px}
+@keyframes unionPortraitTurn{0%,12%{transform:perspective(700px) rotateY(0deg) rotateZ(-2deg)}50%{transform:perspective(700px) rotateY(180deg) rotateZ(2deg)}88%,100%{transform:perspective(700px) rotateY(360deg) rotateZ(-2deg)}}
+@media(prefers-reduced-motion:reduce){.union-member-photo{animation:none}}
+@media(max-width:550px){.union-member-photo{width:112px;height:112px}.school-photo-viewer>img{max-height:72vh}}
