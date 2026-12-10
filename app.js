@@ -4,14 +4,37 @@ if (year) year.textContent = new Date().getFullYear();
 const menuBtn = document.getElementById('menuBtn');
 const nav = document.getElementById('nav');
 let drawerBackdrop = document.querySelector('.section-drawer-backdrop');
+
+function closeSchoolDrawer() {
+  if (!nav || !menuBtn) return;
+  nav.classList.remove('open');
+  if (drawerBackdrop) drawerBackdrop.classList.remove('visible');
+  menuBtn.setAttribute('aria-expanded', 'false');
+  menuBtn.setAttribute('aria-label', 'فتح قائمة الأقسام');
+  menuBtn.textContent = '☰';
+  document.body.classList.remove('drawer-open');
+}
+
+function openSchoolDrawer() {
+  if (!nav || !menuBtn) return;
+  nav.classList.add('open');
+  if (drawerBackdrop) drawerBackdrop.classList.add('visible');
+  menuBtn.setAttribute('aria-expanded', 'true');
+  menuBtn.setAttribute('aria-label', 'إغلاق قائمة الأقسام');
+  menuBtn.textContent = '×';
+  document.body.classList.add('drawer-open');
+}
+
 if (menuBtn && nav) {
   if (!drawerBackdrop) {
     drawerBackdrop = document.createElement('button');
     drawerBackdrop.type = 'button';
     drawerBackdrop.className = 'section-drawer-backdrop';
     drawerBackdrop.setAttribute('aria-label', 'إغلاق قائمة الأقسام');
+    drawerBackdrop.setAttribute('tabindex', '-1');
     document.body.appendChild(drawerBackdrop);
   }
+
   let drawerHeading = nav.querySelector('.section-drawer-heading');
   if (!drawerHeading) {
     drawerHeading = document.createElement('div');
@@ -25,28 +48,25 @@ if (menuBtn && nav) {
     drawerClose.textContent = '×';
     drawerHeading.append(drawerTitle, drawerClose);
     nav.prepend(drawerHeading);
-    drawerClose.addEventListener('click', () => closeDrawer());
+    drawerClose.addEventListener('click', closeSchoolDrawer);
   }
-  const closeDrawer = () => {
-    nav.classList.remove('open');
-    drawerBackdrop.classList.remove('visible');
-    menuBtn.setAttribute('aria-expanded', 'false');
-    menuBtn.textContent = '☰';
-    document.body.classList.remove('drawer-open');
-  };
-  menuBtn.setAttribute('aria-label', 'عرض أقسام المدرسة');
+
+  menuBtn.type = 'button';
+  menuBtn.setAttribute('aria-controls', 'nav');
+  menuBtn.setAttribute('aria-expanded', 'false');
+  menuBtn.setAttribute('aria-label', 'فتح قائمة الأقسام');
   menuBtn.addEventListener('click', () => {
-    const isOpen = nav.classList.toggle('open');
-    drawerBackdrop.classList.toggle('visible', isOpen);
-    menuBtn.setAttribute('aria-expanded', String(isOpen));
-    menuBtn.textContent = isOpen ? '×' : '☰';
-    document.body.classList.toggle('drawer-open', isOpen);
+    if (nav.classList.contains('open')) closeSchoolDrawer();
+    else openSchoolDrawer();
   });
-  drawerBackdrop.addEventListener('click', closeDrawer);
+  drawerBackdrop.addEventListener('click', closeSchoolDrawer);
+  nav.querySelectorAll('a').forEach(link => link.addEventListener('click', closeSchoolDrawer));
   document.addEventListener('keydown', event => {
-    if (event.key === 'Escape') closeDrawer();
+    if (event.key === 'Escape' && nav.classList.contains('open')) {
+      closeSchoolDrawer();
+      menuBtn.focus();
+    }
   });
-  nav.querySelectorAll('a').forEach(link => link.addEventListener('click', closeDrawer));
 }
 
 const currentPage = (location.pathname.split('/').pop() || 'index.html').toLowerCase();
@@ -110,23 +130,6 @@ if ('IntersectionObserver' in window && !window.matchMedia('(prefers-reduced-mot
   revealItems.forEach(item => revealObserver.observe(item));
 }
 
-if (menuBtn && nav) {
-  document.addEventListener('keydown', event => {
-    if (event.key === 'Escape' && nav.classList.contains('open')) {
-      nav.classList.remove('open');
-      menuBtn.setAttribute('aria-expanded', 'false');
-      menuBtn.textContent = '☰';
-      menuBtn.focus();
-    }
-  });
-  document.addEventListener('click', event => {
-    if (nav.classList.contains('open') && !nav.contains(event.target) && !menuBtn.contains(event.target)) {
-      nav.classList.remove('open');
-      menuBtn.setAttribute('aria-expanded', 'false');
-      menuBtn.textContent = '☰';
-    }
-  });
-}
 
 
 // Load only approved public announcements from the school database.
