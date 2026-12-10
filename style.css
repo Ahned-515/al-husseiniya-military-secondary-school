@@ -931,3 +931,56 @@ body.dark .topbar nav a{background:var(--card)!important}
 @media(prefers-reduced-motion:reduce){.topbar nav,.section-drawer-backdrop{transition:none}}
 
 .topbar nav::before{content:"أقسام المدرسة";grid-column:1/-1;display:block;padding:0 4px 12px;color:var(--ink);font-size:18px;font-weight:900;border-bottom:1px solid var(--line);margin-bottom:2px}
+
+
+/* Official text-based school masthead replacing the homepage cover image */
+.home-hero.official-school-heading{
+  min-height:clamp(310px,38vw,470px);
+  display:grid;
+  place-items:center;
+  padding:clamp(30px,6vw,72px) 20px;
+  background:
+    radial-gradient(ellipse at 50% 0%,rgba(198,161,90,.18),transparent 55%),
+    linear-gradient(135deg,#0b2035 0%,#173b59 52%,#0b2035 100%)!important;
+  position:relative;
+  isolation:isolate;
+  overflow:hidden;
+}
+.home-hero.official-school-heading:before,
+.home-hero.official-school-heading:after{
+  content:"";
+  position:absolute;
+  z-index:-1;
+  width: min(42vw,440px);
+  aspect-ratio:1;
+  border:1px solid rgba(234,215,168,.18);
+  border-radius:50%;
+  pointer-events:none;
+}
+.home-hero.official-school-heading:before{inset-inline-start:-16%;top:-48%}
+.home-hero.official-school-heading:after{inset-inline-end:-16%;bottom:-58%;width:min(50vw,520px)}
+.official-school-heading-inner{
+  width:min(100%,920px);
+  text-align:center;
+  color:#fff;
+  padding:clamp(22px,4vw,42px);
+  border:1px solid rgba(234,215,168,.48);
+  outline:1px solid rgba(234,215,168,.16);
+  outline-offset:7px;
+  background:rgba(5,19,33,.22);
+  box-shadow:0 20px 55px rgba(0,0,0,.18);
+}
+.official-school-heading-inner p{margin:0}
+.official-ministry{font-size:clamp(18px,2.4vw,25px);font-weight:800;color:#f4e6c6}
+.official-directorate{font-size:clamp(15px,2vw,21px);font-weight:700;margin-top:7px!important}
+.official-administration{font-size:clamp(14px,1.8vw,19px);font-weight:600;color:#e7d4a6;margin-top:3px!important}
+.official-heading-divider{display:flex;align-items:center;gap:15px;max-width:260px;margin:20px auto 13px;color:#d8b76e}
+.official-heading-divider:before,.official-heading-divider:after{content:"";height:1px;flex:1;background:linear-gradient(90deg,transparent,#d8b76e)}
+.official-heading-divider:after{transform:scaleX(-1)}
+.official-school-heading-inner h1{margin:0;color:#fff;font-size:clamp(24px,4.2vw,43px);font-weight:900;line-height:1.65;text-shadow:0 3px 18px #0005}
+.official-motto{margin-top:10px!important;color:#f0d28f;font-size:clamp(18px,2.5vw,25px);font-weight:800;letter-spacing:1px}
+@media(max-width:520px){
+ .home-hero.official-school-heading{min-height:320px;padding:25px 16px}
+ .official-school-heading-inner{padding:24px 13px}
+ .official-heading-divider{margin:15px auto 9px}
+}
