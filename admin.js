@@ -1,5 +1,28 @@
 (() => {
   const $ = id => document.getElementById(id);
+
+  const sidebarToggle = $("sidebarToggle");
+  const sidebarBackdrop = $("sidebarBackdrop");
+  const sidebar = $("adminSidebar");
+  const closeSidebar = () => {
+    document.body.classList.remove("admin-menu-open");
+    sidebarToggle?.setAttribute("aria-expanded","false");
+    sidebarToggle?.setAttribute("aria-label","فتح القائمة");
+    if (sidebarBackdrop) sidebarBackdrop.hidden = true;
+  };
+  const toggleSidebar = () => {
+    const opening = !document.body.classList.contains("admin-menu-open");
+    document.body.classList.toggle("admin-menu-open", opening);
+    sidebarToggle?.setAttribute("aria-expanded",String(opening));
+    sidebarToggle?.setAttribute("aria-label",opening?"إغلاق القائمة":"فتح القائمة");
+    if (sidebarBackdrop) sidebarBackdrop.hidden = !opening;
+    if (sidebar) sidebar.setAttribute("aria-hidden",String(!opening && window.innerWidth<=700));
+  };
+  sidebarToggle?.addEventListener("click",event=>{event.preventDefault();event.stopPropagation();toggleSidebar();});
+  sidebarBackdrop?.addEventListener("click",closeSidebar);
+  document.addEventListener("keydown",event=>{if(event.key==="Escape")closeSidebar();});
+  window.addEventListener("resize",()=>{if(window.innerWidth>700){closeSidebar();sidebar?.removeAttribute("aria-hidden");}else if(!document.body.classList.contains("admin-menu-open")){sidebar?.setAttribute("aria-hidden","true");}});
+  if(window.innerWidth<=700)sidebar?.setAttribute("aria-hidden","true");
   const configured = window.SCHOOL_SUPABASE_URL && !window.SCHOOL_SUPABASE_URL.includes("YOUR-PROJECT") &&
     window.SCHOOL_SUPABASE_ANON_KEY && !window.SCHOOL_SUPABASE_ANON_KEY.includes("YOUR_SUPABASE");
   const status = $("loginStatus");
@@ -944,28 +967,7 @@
 
   document.querySelectorAll("[data-open-view]").forEach(button => button.addEventListener("click",()=>openAdminView(button.dataset.openView)));
 
-  const sidebarToggle = $("sidebarToggle");
-  const sidebarBackdrop = $("sidebarBackdrop");
-  const sidebar = $("adminSidebar");
-  const closeSidebar = () => {
-    document.body.classList.remove("admin-menu-open");
-    sidebarToggle?.setAttribute("aria-expanded","false");
-    sidebarToggle?.setAttribute("aria-label","فتح القائمة");
-    if (sidebarBackdrop) sidebarBackdrop.hidden = true;
-  };
-  const toggleSidebar = () => {
-    const opening = !document.body.classList.contains("admin-menu-open");
-    document.body.classList.toggle("admin-menu-open", opening);
-    sidebarToggle?.setAttribute("aria-expanded",String(opening));
-    sidebarToggle?.setAttribute("aria-label",opening?"إغلاق القائمة":"فتح القائمة");
-    if (sidebarBackdrop) sidebarBackdrop.hidden = !opening;
-    if (sidebar) sidebar.setAttribute("aria-hidden",String(!opening && window.innerWidth<=700));
-  };
-  sidebarToggle?.addEventListener("click",event=>{event.preventDefault();event.stopPropagation();toggleSidebar();});
-  sidebarBackdrop?.addEventListener("click",closeSidebar);
-  document.addEventListener("keydown",event=>{if(event.key==="Escape")closeSidebar();});
-  window.addEventListener("resize",()=>{if(window.innerWidth>700){closeSidebar();sidebar?.removeAttribute("aria-hidden");}else if(!document.body.classList.contains("admin-menu-open")){sidebar?.setAttribute("aria-hidden","true");}});
-  if(window.innerWidth<=700)sidebar?.setAttribute("aria-hidden","true");
+
 
   document.querySelectorAll(".side-link[data-view]").forEach(button => {
     button.addEventListener("click", () => {
