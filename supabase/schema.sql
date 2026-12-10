@@ -643,3 +643,8 @@ alter table public.school_question_bank add column if not exists difficulty text
 create or replace view public.school_published_questions with (security_barrier=true) as select id,question,subject,grade,topic,difficulty,options,created_at from public.school_question_bank where is_published=true;
 revoke all on public.school_published_questions from public,anon,authenticated;
 grant select on public.school_published_questions to anon,authenticated;
+
+
+-- Student union media: allow administrators to publish photos and short videos.
+alter table public.school_gallery add column if not exists media_type text not null default 'image' check (media_type in ('image','video'));
+update storage.buckets set allowed_mime_types = array['image/jpeg','image/png','image/webp','image/gif','video/mp4','video/webm'], file_size_limit = 104857600 where id = 'school-gallery';
