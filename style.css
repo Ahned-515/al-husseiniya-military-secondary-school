@@ -929,3 +929,5 @@ body.dark .school-life-card b{color:#f0cb78}
 body.dark .topbar nav a{background:var(--card)!important}
 @media(max-width:420px){.topbar nav{width:min(390px,92vw)!important;padding:76px 12px 18px!important;gap:9px!important}.topbar nav a::before{height:68px;flex-basis:68px}.topbar nav a{font-size:10px!important}}
 @media(prefers-reduced-motion:reduce){.topbar nav,.section-drawer-backdrop{transition:none}}
+
+.topbar nav::before{content:"أقسام المدرسة";grid-column:1/-1;display:block;padding:0 4px 12px;color:var(--ink);font-size:18px;font-weight:900;border-bottom:1px solid var(--line);margin-bottom:2px}
