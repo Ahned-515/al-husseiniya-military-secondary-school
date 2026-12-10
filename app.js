@@ -3,21 +3,36 @@ if (year) year.textContent = new Date().getFullYear();
 
 const menuBtn = document.getElementById('menuBtn');
 const nav = document.getElementById('nav');
+let drawerBackdrop = document.querySelector('.section-drawer-backdrop');
 if (menuBtn && nav) {
+  if (!drawerBackdrop) {
+    drawerBackdrop = document.createElement('button');
+    drawerBackdrop.type = 'button';
+    drawerBackdrop.className = 'section-drawer-backdrop';
+    drawerBackdrop.setAttribute('aria-label', 'إغلاق قائمة الأقسام');
+    document.body.appendChild(drawerBackdrop);
+  }
+  const closeDrawer = () => {
+    nav.classList.remove('open');
+    drawerBackdrop.classList.remove('visible');
+    menuBtn.setAttribute('aria-expanded', 'false');
+    menuBtn.textContent = '☰';
+    document.body.classList.remove('drawer-open');
+  };
+  menuBtn.setAttribute('aria-label', 'عرض أقسام المدرسة');
   menuBtn.addEventListener('click', () => {
     const isOpen = nav.classList.toggle('open');
+    drawerBackdrop.classList.toggle('visible', isOpen);
     menuBtn.setAttribute('aria-expanded', String(isOpen));
     menuBtn.textContent = isOpen ? '×' : '☰';
+    document.body.classList.toggle('drawer-open', isOpen);
   });
-  nav.querySelectorAll('a').forEach(link => {
-    link.addEventListener('click', () => {
-      nav.classList.remove('open');
-      menuBtn.setAttribute('aria-expanded', 'false');
-      menuBtn.textContent = '☰';
-    });
+  drawerBackdrop.addEventListener('click', closeDrawer);
+  document.addEventListener('keydown', event => {
+    if (event.key === 'Escape') closeDrawer();
   });
+  nav.querySelectorAll('a').forEach(link => link.addEventListener('click', closeDrawer));
 }
-
 
 const currentPage = (location.pathname.split('/').pop() || 'index.html').toLowerCase();
 if (nav) {
