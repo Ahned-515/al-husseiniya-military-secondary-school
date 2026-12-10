@@ -1279,3 +1279,5 @@ body.dark .leadership-placeholder-card{background:linear-gradient(145deg,#1a3044
  .site-designer-copy p{font-size:11px}
  .site-designer-links{justify-content:center}
 }
+
+.site-designer-avatar.site-developer-photo{display:block;object-fit:cover;object-position:center;width:150px;height:150px;padding:0;border-radius:50%}@media(max-width:560px){.site-designer-avatar.site-developer-photo{width:118px;height:118px}}
