@@ -209,7 +209,7 @@
     loading.textContent = "جارٍ تحميل الصور…";
     list.append(loading);
     const { data, error } = await client.from("school_gallery")
-      .select("id,title,caption,storage_path,is_published,created_at")
+      .select("id,title,caption,storage_path,media_type,is_published,created_at")
       .order("created_at", { ascending: false }).limit(100);
     if (error) {
       list.replaceChildren();
@@ -220,7 +220,7 @@
       console.error(error);
       return;
     }
-    $("galleryCount").textContent = data.length + " صورة";
+    $("galleryCount").textContent = data.length + " ملف وسائط";
     if (!data.length) {
       list.replaceChildren();
       const empty = document.createElement("div");
@@ -232,10 +232,9 @@
     list.replaceChildren(...data.map(item => {
       const card = document.createElement("article");
       card.className = "admin-gallery-card";
-      const image = document.createElement("img");
+      const image = document.createElement(item.media_type === "video" ? "video" : "img");
       client.storage.from(galleryBucket).createSignedUrl(item.storage_path, 3600).then(({data,error}) => { if (!error && data?.signedUrl) image.src = data.signedUrl; });
-      image.alt = item.title;
-      image.loading = "lazy";
+      if (item.media_type === "video") { image.controls = true; image.preload = "metadata"; } else { image.alt = item.title; image.loading = "lazy"; }
       const info = document.createElement("div");
       info.className = "admin-gallery-info";
       const title = document.createElement("b");
@@ -297,9 +296,9 @@
     event.preventDefault();
     if (!client || !currentUser) return;
     const files = Array.from($("galleryFiles").files || []);
-    if (!files.length) return setGalleryStatus("اختر صورة واحدة على الأقل.", true);
-    if (files.some(file => !["image/jpeg","image/png","image/webp","image/gif"].includes(file.type) || file.size > 10 * 1024 * 1024)) {
-      return setGalleryStatus("تأكد أن كل الملفات صور مدعومة ولا يتجاوز حجم الصورة 10 ميجابايت.", true);
+    if (!files.length) return setGalleryStatus("اختر صورة أو فيديو واحدًا على الأقل.", true);
+    if (files.some(file => { const image = ["image/jpeg","image/png","image/webp","image/gif"].includes(file.type); const video = ["video/mp4","video/webm"].includes(file.type); return (!image && !video) || file.size > (video ? 100 : 10) * 1024 * 1024; })) {
+      return setGalleryStatus("الصور حتى 10 ميجابايت والفيديوهات MP4/WEBM حتى 100 ميجابايت.", true);
     }
     const button = event.currentTarget.querySelector('button[type="submit"]');
     button.disabled = true;
@@ -308,7 +307,8 @@
     const caption = $("galleryCaption").value.trim();
     const published = $("galleryPublished").checked;
     for (const file of files) {
-      setGalleryStatus("جارٍ رفع الصورة " + (saved + 1) + " من " + files.length + "…");
+      setGalleryStatus("جارٍ رفع الملف " + (saved + 1) + " من " + files.length + "…");
+      const isVideo = file.type.startsWith("video/");
       const extension = file.type === "image/jpeg" ? "jpg" : file.type.split("/")[1];
       const path = "uploads/" + crypto.randomUUID() + "." + extension;
       const { error: uploadError } = await client.storage.from(galleryBucket).upload(path, file, { contentType: file.type, upsert: false });
@@ -317,7 +317,7 @@
         break;
       }
       const { error: rowError } = await client.from("school_gallery").insert({
-        title, caption, storage_path: path, is_published: published, created_by: currentUser.id
+        title, caption, storage_path: path, media_type: isVideo ? "video" : "image", is_published: published, created_by: currentUser.id
       });
       if (rowError) {
         await client.storage.from(galleryBucket).remove([path]);
@@ -329,7 +329,7 @@
     button.disabled = false;
     if (saved) {
       $("galleryForm").reset();
-      setGalleryStatus("تم حفظ " + saved + " صورة بنجاح.");
+      setGalleryStatus("تم حفظ " + saved + " ملف وسائط بنجاح.");
       await loadGallery();
     }
   });
