@@ -41,7 +41,25 @@
 </div></section>
 <section id="dashboardView" hidden>
 <div class="welcome-card" id="welcomeCard"><div><span class="eyebrow">مرحبًا بك</span><h2>إدارة البوابة المدرسية</h2><p>من هنا يمكنك إدارة أخبار المدرسة وصورها وجداولها ونتائجها وطلبات المستخدمين وبنك الأسئلة من مكان واحد.</p></div><div class="welcome-mark">هـ</div></div>
-<div class="stats-grid" id="statsGrid"><article><span>📰</span><b id="newsCount">—</b><small>إجمالي الأخبار</small></article><article><span>📢</span><b id="publishedCount">—</b><small>إعلانات منشورة</small></article><article><span>🛡️</span><b>مؤمّن</b><small>صلاحيات الإدارة</small></article></div>
+<div class="stats-grid" id="statsGrid">
+<article><span>📰</span><b id="newsCount">—</b><small>إجمالي الأخبار</small></article>
+<article><span>📢</span><b id="publishedCount">—</b><small>إعلانات منشورة</small></article>
+<article><span>👥</span><b id="pendingUsersCount">—</b><small>طلبات حسابات معلقة</small></article>
+<article><span>✉️</span><b id="newComplaintsCount">—</b><small>شكاوى جديدة</small></article>
+<article><span>🎓</span><b id="unionDraftsCount">—</b><small>أعضاء اتحاد غير منشورين</small></article>
+<article><span>📅</span><b id="upcomingEventsCount">—</b><small>مواعيد قادمة</small></article>
+</div>
+<section class="panel admin-overview-panel" id="adminOverviewPanel">
+<div class="panel-heading"><div><span class="eyebrow">مركز المتابعة</span><h2>أولويات الإدارة</h2></div><span class="overview-updated" id="overviewUpdated">يتم تحديث المؤشرات عند فتح اللوحة</span></div>
+<div class="overview-alerts" id="overviewAlerts"><div class="empty-state">جارٍ تجهيز ملخص الإدارة…</div></div>
+<div class="overview-shortcuts">
+<button type="button" class="overview-shortcut" data-open-view="users">👥 مراجعة حسابات المستخدمين</button>
+<button type="button" class="overview-shortcut" data-open-view="messages">✉️ متابعة الشكاوى</button>
+<button type="button" class="overview-shortcut" data-open-view="union">🎓 إدارة اتحاد الطلاب</button>
+<button type="button" class="overview-shortcut" data-open-view="events">📅 إدارة المواعيد والفعاليات</button>
+<button type="button" class="overview-shortcut" data-open-view="settings">⚙️ إعدادات المدرسة</button>
+</div>
+</section>
 <section class="panel" id="newsPanel"><div class="panel-heading"><div><span class="eyebrow">إدارة المحتوى</span><h2>الأخبار والإعلانات</h2></div><button id="showNewsForm" class="primary-btn compact">＋ إضافة إعلان</button></div>
 <form id="newsForm" class="news-form" hidden><label for="newsTitle">عنوان الإعلان</label><input id="newsTitle" maxlength="160" required><label for="newsBody">تفاصيل الإعلان</label><textarea id="newsBody" rows="4" maxlength="5000" required></textarea><label class="check-row"><input id="newsPublished" type="checkbox" checked> نشر الإعلان مباشرة</label><div class="form-actions"><button class="primary-btn" type="submit">حفظ الإعلان</button><button id="cancelNews" class="secondary-btn" type="button">إلغاء</button></div></form>
 <div id="newsList" class="news-list"><div class="empty-state">سجّل الدخول لعرض الأخبار.</div></div></section>
@@ -66,5 +84,5 @@
 <footer>مدرسة الحسينية الثانوية العسكرية <span>•</span> لوحة الإدارة</footer>
 </main></div>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
-<script src="supabase-config.js?v=20261209"></script><script src="admin.js?v=20261209-leadership-photos"></script>
+<script src="supabase-config.js?v=20261209"></script><script src="admin.js?v=20261210-admin-overview"></script>
 </body></html>
