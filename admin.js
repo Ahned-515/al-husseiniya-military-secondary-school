@@ -895,8 +895,29 @@
 
   document.querySelectorAll("[data-open-view]").forEach(button => button.addEventListener("click",()=>openAdminView(button.dataset.openView)));
 
+  const sidebarToggle = $("sidebarToggle");
+  const sidebarBackdrop = $("sidebarBackdrop");
+  const closeSidebar = () => {
+    document.body.classList.remove("admin-menu-open");
+    sidebarToggle?.setAttribute("aria-expanded","false");
+    sidebarToggle?.setAttribute("aria-label","فتح القائمة");
+    if (sidebarBackdrop) sidebarBackdrop.hidden = true;
+  };
+  const toggleSidebar = () => {
+    const opening = !document.body.classList.contains("admin-menu-open");
+    document.body.classList.toggle("admin-menu-open", opening);
+    sidebarToggle?.setAttribute("aria-expanded", String(opening));
+    sidebarToggle?.setAttribute("aria-label", opening ? "إغلاق القائمة" : "فتح القائمة");
+    if (sidebarBackdrop) sidebarBackdrop.hidden = !opening;
+  };
+  sidebarToggle?.addEventListener("click",toggleSidebar);
+  sidebarBackdrop?.addEventListener("click",closeSidebar);
+  document.addEventListener("keydown",event=>{if(event.key==="Escape")closeSidebar();});
+  window.addEventListener("resize",()=>{if(window.innerWidth>700)closeSidebar();});
+
   document.querySelectorAll(".side-link").forEach(button => {
     button.addEventListener("click", () => {
+      closeSidebar();
       document.querySelectorAll(".side-link").forEach(item => item.classList.remove("active"));
       button.classList.add("active");
       const view = button.dataset.view;
