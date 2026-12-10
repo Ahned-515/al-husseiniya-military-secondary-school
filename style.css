@@ -1050,3 +1050,24 @@ body.dark .topbar nav a{background:var(--card)!important}
  .official-heading-divider{margin:10px auto 6px}
  .official-motto{font-size:18px}
 }
+
+
+/* Display the school cover photo naturally without a decorative frame */
+.official-school-photo-wrap{
+  border:0!important;
+  border-radius:0!important;
+  box-shadow:none!important;
+  background:transparent!important;
+  overflow:hidden;
+}
+.official-school-photo{
+  border:0!important;
+  border-radius:0!important;
+  box-shadow:none!important;
+  object-fit:contain;
+}
+.official-school-photo-placeholder{
+  border:0!important;
+  border-radius:0!important;
+  box-shadow:none!important;
+}
