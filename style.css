@@ -841,3 +841,32 @@ body.dark .union-activities-band p{color:#bdcbd5}
  .home-stats article:last-child b{font-size:10px}
 }
 @media(prefers-reduced-motion:reduce){.home-hero-actions a{transition:none}}
+
+
+/* Institutional information strip and homepage hierarchy */
+.school-topline{min-height:34px;background:#081a2b;color:#e8edf1;border-bottom:1px solid #d8b15e55;font-size:10px}
+.school-topline-inner{width:min(100% - 40px,1240px);min-height:34px;margin:auto;display:flex;align-items:center;gap:12px}
+.school-topline-inner i{width:4px;height:4px;border-radius:50%;background:#d8b15e;flex:0 0 auto}
+.school-topline-inner b{margin-right:auto;color:#f0d28d;font-weight:800}
+.topbar{top:0}
+.home-intro{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(320px,.9fr);align-items:center;gap:32px;padding-top:54px;padding-bottom:54px;background:linear-gradient(135deg,#fff 0%,#f7f3e9 100%);border-bottom:1px solid #e8dfce}
+.home-intro-copy{max-width:650px}
+.home-intro-copy h2{margin:8px 0 10px;color:var(--navy);font-size:clamp(23px,3vw,32px);line-height:1.6}
+.home-intro-copy p{margin:0;color:var(--muted);font-size:13px;line-height:2.2}
+.home-stats{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
+.home-stats article{min-width:0;min-height:105px;padding:16px 10px;border:1px solid #e7dece;border-radius:15px;background:#fff;display:flex;flex-direction:column;justify-content:center;align-items:center;text-align:center;box-shadow:0 8px 22px #102b4609}
+.home-stats b{font-size:clamp(13px,1.5vw,18px);line-height:1.6;white-space:normal;color:#a77b2b}
+.home-stats span{font-size:10px;color:var(--muted);margin-top:5px}
+.home-services-section{background:#f2efe7}
+.home-services-section .section-heading{margin-bottom:25px}
+.school-leadership-section,.education-links-section,.home-news-section{margin-block:26px!important}
+@media(max-width:760px){
+ .school-topline-inner{width:calc(100% - 24px);gap:7px;font-size:8px;white-space:nowrap}
+ .school-topline-inner b{font-size:8px}
+ .home-intro{grid-template-columns:1fr;gap:20px;padding:38px 18px}
+ .home-stats{grid-template-columns:repeat(3,minmax(0,1fr));gap:7px}
+ .home-stats article{min-height:88px;padding:12px 5px}
+ .home-stats b{font-size:12px}
+ .home-stats span{font-size:9px}
+}
+@media(max-width:390px){.school-topline-inner{gap:5px;font-size:7px}.school-topline-inner b{font-size:7px}}
