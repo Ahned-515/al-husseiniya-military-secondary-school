@@ -93,3 +93,19 @@ body.dark .branding-manager{background:#172a3c;border-color:var(--line)}
  .sidebar .side-link{font-size:9px;padding:8px 6px}
  .main-area{padding-inline:9px}
 }
+
+
+/* Student union administration cards */
+.union-admin-card{align-content:start;text-align:center;justify-items:center}
+.union-admin-photo,.union-admin-avatar{width:104px;height:104px;border-radius:50%;object-fit:cover;border:4px solid #d7b56a;background:#f3ead7;display:grid;place-items:center}
+.union-admin-avatar{font-size:38px;color:#9a742d}
+.union-admin-card h3{font-size:15px!important;margin:4px 0 0!important}
+.union-admin-role{margin:0;color:var(--ink);font-weight:800;font-size:12px}
+.union-admin-committee{display:inline-flex;padding:5px 12px;border-radius:999px;background:#f5ecd9;color:#79591f;font-size:10px;font-weight:800}
+.union-admin-description{max-width:100%;white-space:pre-wrap;overflow-wrap:anywhere}
+.union-status{display:inline-flex;padding:5px 10px;border-radius:999px;font-size:10px;font-weight:800}
+.union-status.published{background:#e7f5ec;color:#24633b}
+.union-status.draft{background:#fff2d9;color:#8b5b12}
+body.dark .union-admin-committee{background:#3b3425;color:#f0cb78}
+body.dark .union-status.published{background:#203b2b;color:#a9e0ba}
+body.dark .union-status.draft{background:#47351d;color:#f5ce83}
