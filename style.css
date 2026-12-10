@@ -1165,3 +1165,80 @@ body.dark .section-drawer-close{background:#20384d;color:var(--ink);border-color
     margin:0!important;
   }
 }
+
+
+/* Official masthead links, live announcement ticker and accessible side navigation */
+.home-hero.official-school-heading{
+  padding-top:clamp(48px,7vw,92px)!important;
+  padding-bottom:clamp(38px,5vw,66px)!important;
+}
+.official-school-heading-inner{
+  transform:translateY(18px);
+  border:0!important;
+  outline:0!important;
+  background:transparent!important;
+  box-shadow:none!important;
+  padding:clamp(18px,3vw,32px)!important;
+}
+.official-authority{
+  display:flex;
+  align-items:center;
+  justify-content:center;
+  gap:10px;
+  width:max-content;
+  max-width:100%;
+  margin-inline:auto;
+  text-decoration:none!important;
+  transition:color .2s,opacity .2s;
+}
+.official-authority:hover,.official-school-name-link:hover{color:#f5d58e!important;opacity:.88}
+.official-ministry{font-size:clamp(17px,2.2vw,24px)!important;color:#f4e6c6!important}
+.official-ministry-emblem{
+  width:54px;height:64px;object-fit:contain;
+  filter:drop-shadow(0 2px 5px #0004);
+  flex:0 0 auto;
+}
+.official-directorate{margin-top:9px!important;color:#fff!important}
+.official-administration{margin-top:4px!important;color:#ead7a8!important}
+.official-school-name-link{display:block;text-decoration:none!important;color:#fff!important;margin-top:3px}
+.official-school-name-link h1{margin:0!important}
+.official-motto{margin-top:12px!important}
+.ticker{gap:14px;overflow:hidden;min-height:64px}
+.ticker-track{flex:1;min-width:0;overflow:hidden;white-space:nowrap}
+.ticker-track span{display:inline-block;min-width:100%;animation:schoolTickerMove 24s linear infinite}
+.ticker-track:hover span{animation-play-state:paused}
+.school-live-clock{
+  flex:0 0 auto;
+  direction:ltr;
+  font-variant-numeric:tabular-nums;
+  color:var(--navy);
+  background:var(--soft);
+  border:1px solid var(--line);
+  border-radius:9px;
+  padding:8px 12px;
+  font-weight:900;
+  white-space:nowrap;
+}
+@keyframes schoolTickerMove{
+  0%{transform:translateX(100%)}
+  100%{transform:translateX(-100%)}
+}
+/* Keep the section menu visible through its dedicated menu button on every screen size. */
+.menu-btn{display:inline-flex!important;align-items:center;justify-content:center;order:5;width:42px;height:42px;padding:0;cursor:pointer}
+.topbar nav{display:grid!important;position:fixed!important;top:0!important;right:0!important;left:auto!important;bottom:0!important;width:min(430px,90vw)!important;height:100vh!important;height:100dvh!important;max-height:100dvh!important;overflow-y:auto!important;overflow-x:hidden!important;z-index:100!important;padding:82px 18px 24px!important;margin:0!important;grid-template-columns:repeat(2,minmax(0,1fr))!important;align-content:start!important;gap:12px!important;background:var(--card)!important;border:0!important;border-left:3px solid var(--gold)!important;box-shadow:-18px 0 50px #07182735!important;transform:translateX(110%);visibility:hidden;transition:transform .28s ease,visibility .28s ease}
+.topbar nav.open{display:grid!important;transform:translateX(0)!important;visibility:visible!important}
+.topbar nav .section-drawer-heading{grid-column:1/-1;position:sticky;top:-82px;z-index:5;display:flex;align-items:center;justify-content:space-between;min-height:54px;margin:-82px -18px 8px;padding:15px 20px;background:var(--card);border-bottom:1px solid var(--line)}
+.topbar nav .section-drawer-heading strong{color:var(--ink);font-size:18px;font-weight:900}
+.topbar nav .section-drawer-close{width:38px;height:38px;display:grid;place-items:center;border:1px solid var(--line);border-radius:11px;background:var(--soft);color:var(--ink);font-size:25px;cursor:pointer}
+body.drawer-open{overflow:hidden}
+.section-drawer-backdrop{display:block!important}
+@media(max-width:650px){
+ .home-hero.official-school-heading{padding-top:38px!important;padding-bottom:30px!important}
+ .official-school-heading-inner{transform:translateY(12px);padding:12px!important}
+ .official-ministry-emblem{width:44px;height:53px}
+ .ticker{flex-wrap:wrap;padding:12px 14px;gap:8px}
+ .ticker-track{order:3;flex-basis:100%}
+ .school-live-clock{margin-inline-start:auto}
+ .ticker-track span{animation-duration:28s}
+}
+@media(prefers-reduced-motion:reduce){.ticker-track span{animation:none;white-space:normal}.topbar nav{transition:none}}
