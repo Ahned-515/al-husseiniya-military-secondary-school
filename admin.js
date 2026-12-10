@@ -519,6 +519,7 @@
     if (unionShortcut) unionShortcut.hidden = view !== "union";
     if (view === "users") return loadUsersModule();
     if (view === "messages") return loadMessagesModule();
+    if (view === "developer") return loadDeveloperModule();
     if (view === "settings") return loadSettingsModule();
     if (view === "serviceRequests") return loadServiceRequestsModule();
     const def = moduleDefs[view];
@@ -808,6 +809,54 @@
     });
   }
 
+  async function loadDeveloperModule() {
+    const {data,error}=await client.from("school_settings").select("developer_name,developer_title,developer_bio,developer_image_url,developer_website_url,developer_github_url,developer_email").eq("id",true).single();
+    if(error){moduleList.replaceChildren(el("div","empty-state","تعذر تحميل بيانات المطور: "+error.message));return;}
+    moduleCount.textContent="بيانات المطور";
+    moduleList.replaceChildren(el("div","empty-state","عدّل البيانات التي تظهر في بطاقة مصمم ومطور الموقع على الصفحة الرئيسية."));
+    moduleForm.replaceChildren(el("h3","form-subtitle","بيانات قسم المطور"));
+    const fields=[
+      ["developer_name","الاسم الظاهر","text"],
+      ["developer_title","المسمى أو الصفة","text"],
+      ["developer_bio","نبذة تعريفية","textarea"],
+      ["developer_website_url","رابط الملف الشخصي","url"],
+      ["developer_github_url","رابط GitHub","url"],
+      ["developer_email","البريد الإلكتروني","email"]
+    ];
+    fields.forEach(([name,label,type])=>moduleForm.append(makeModuleField({name,label,type,value:data[name]||""})));
+    const photoBox=el("div","branding-manager");
+    photoBox.append(el("h3","form-subtitle","الصورة الشخصية"));
+    photoBox.append(el("p","branding-help","ارفع صورة JPG أو PNG أو WEBP بحجم لا يتجاوز 5 ميجابايت."));
+    const preview=el("img","branding-preview");preview.alt="صورة المطور";preview.hidden=!data.developer_image_url;if(data.developer_image_url)preview.src=data.developer_image_url;
+    const file=document.createElement("input");file.type="file";file.accept="image/jpeg,image/png,image/webp";
+    const fileState=el("small","branding-state",data.developer_image_url?"الصورة الحالية محفوظة":"لم يتم رفع صورة بعد");
+    let imageUrl=data.developer_image_url||"";
+    file.addEventListener("change",async()=>{
+      const selected=file.files?.[0];if(!selected)return;
+      if(selected.size>5*1024*1024||!["image/jpeg","image/png","image/webp"].includes(selected.type)){file.value="";fileState.textContent="اختر صورة صحيحة لا تتجاوز 5 ميجابايت.";return;}
+      const ext=selected.type==="image/jpeg"?"jpg":selected.type.split("/")[1];
+      const path="people/developer/"+crypto.randomUUID()+"."+ext;
+      file.disabled=true;fileState.textContent="جارٍ رفع الصورة…";
+      const {error:uploadError}=await client.storage.from("school-branding").upload(path,selected,{cacheControl:"3600",contentType:selected.type,upsert:false});
+      file.disabled=false;
+      if(uploadError){fileState.textContent="فشل رفع الصورة";return moduleMessage("تعذر رفع صورة المطور: "+uploadError.message,true);}
+      const {data:publicData}=client.storage.from("school-branding").getPublicUrl(path);
+      imageUrl=publicData.publicUrl;preview.src=imageUrl;preview.hidden=false;fileState.textContent="تم رفع الصورة. اضغط حفظ لتطبيقها على الموقع.";
+      file.value="";
+    });
+    photoBox.append(preview,file,fileState);moduleForm.append(photoBox);
+    const actions=el("div","form-actions");const save=el("button","primary-btn","حفظ بيانات المطور");save.type="submit";actions.append(save);moduleForm.append(actions,moduleStatus);moduleForm.hidden=false;
+    moduleForm.onsubmit=async event=>{
+      event.preventDefault();save.disabled=true;
+      const payload={developer_image_url:imageUrl};
+      fields.forEach(([name])=>payload[name]=moduleForm.elements.namedItem(name).value.trim());
+      const {error:updateError}=await client.from("school_settings").update(payload).eq("id",true);
+      save.disabled=false;
+      if(updateError)return moduleMessage("تعذر حفظ بيانات المطور: "+updateError.message,true);
+      moduleMessage("تم حفظ بيانات قسم المطور. حدّث الصفحة الرئيسية لرؤية التعديلات.");
+    };
+  }
+
   async function loadSettingsModule() {
     const {data,error}=await client.from("school_settings").select("*").eq("id",true).single();
     if(error){moduleList.replaceChildren(el("div","empty-state","تعذر تحميل الإعدادات: "+error.message));return;}
@@ -897,6 +946,7 @@
 
   const sidebarToggle = $("sidebarToggle");
   const sidebarBackdrop = $("sidebarBackdrop");
+  const sidebar = $("adminSidebar");
   const closeSidebar = () => {
     document.body.classList.remove("admin-menu-open");
     sidebarToggle?.setAttribute("aria-expanded","false");
@@ -906,22 +956,24 @@
   const toggleSidebar = () => {
     const opening = !document.body.classList.contains("admin-menu-open");
     document.body.classList.toggle("admin-menu-open", opening);
-    sidebarToggle?.setAttribute("aria-expanded", String(opening));
-    sidebarToggle?.setAttribute("aria-label", opening ? "إغلاق القائمة" : "فتح القائمة");
+    sidebarToggle?.setAttribute("aria-expanded",String(opening));
+    sidebarToggle?.setAttribute("aria-label",opening?"إغلاق القائمة":"فتح القائمة");
     if (sidebarBackdrop) sidebarBackdrop.hidden = !opening;
+    if (sidebar) sidebar.setAttribute("aria-hidden",String(!opening && window.innerWidth<=700));
   };
-  sidebarToggle?.addEventListener("click",toggleSidebar);
+  sidebarToggle?.addEventListener("click",event=>{event.preventDefault();event.stopPropagation();toggleSidebar();});
   sidebarBackdrop?.addEventListener("click",closeSidebar);
   document.addEventListener("keydown",event=>{if(event.key==="Escape")closeSidebar();});
-  window.addEventListener("resize",()=>{if(window.innerWidth>700)closeSidebar();});
+  window.addEventListener("resize",()=>{if(window.innerWidth>700){closeSidebar();sidebar?.removeAttribute("aria-hidden");}else if(!document.body.classList.contains("admin-menu-open")){sidebar?.setAttribute("aria-hidden","true");}});
+  if(window.innerWidth<=700)sidebar?.setAttribute("aria-hidden","true");
 
-  document.querySelectorAll(".side-link").forEach(button => {
+  document.querySelectorAll(".side-link[data-view]").forEach(button => {
     button.addEventListener("click", () => {
       closeSidebar();
       document.querySelectorAll(".side-link").forEach(item => item.classList.remove("active"));
       button.classList.add("active");
       const view = button.dataset.view;
-      const labels = {overview:"لوحة الإدارة",notifications:"مركز الإشعارات",archive:"أرشيف الأنشطة العسكرية",attendance:"الحضور والغياب",honors:"لوحة شرف المتفوقين",homework:"الواجبات المدرسية",questions:"بنك الأسئلة",serviceRequests:"طلبات الخدمات",news:"الأخبار والإعلانات",gallery:"معرض الصور",content:"محتوى الموقع",timetable:"الجداول الدراسية",events:"الامتحانات والفعاليات",library:"المكتبة التعليمية",results:"النتائج",teachers:"هيئة التدريس",union:"اتحاد الطلاب",users:"المستخدمون",messages:"الشكاوى والمقترحات",settings:"الإعدادات"};
+      const labels = {overview:"لوحة الإدارة",notifications:"مركز الإشعارات",archive:"أرشيف الأنشطة العسكرية",attendance:"الحضور والغياب",honors:"لوحة شرف المتفوقين",homework:"الواجبات المدرسية",questions:"بنك الأسئلة",serviceRequests:"طلبات الخدمات",news:"الأخبار والإعلانات",gallery:"معرض الصور",content:"محتوى الموقع",timetable:"الجداول الدراسية",events:"الامتحانات والفعاليات",library:"المكتبة التعليمية",results:"النتائج",teachers:"هيئة التدريس",union:"اتحاد الطلاب",users:"المستخدمون",messages:"الشكاوى والمقترحات",developer:"قسم المطور",settings:"الإعدادات"};
       $("pageTitle").textContent = labels[view] || "لوحة الإدارة";
       modulePanel.hidden = true;
       $("welcomeCard").hidden = view !== "overview";
