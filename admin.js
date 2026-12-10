@@ -891,6 +891,7 @@
       $("welcomeCard").hidden = view !== "overview";
       $("statsGrid").hidden = view !== "overview";
       $("comingGrid").hidden = view !== "overview";
+      $("adminOverviewPanel").hidden = view !== "overview";
       $("newsPanel").hidden = view !== "news";
       $("galleryPanel").hidden = view !== "gallery";
       if (view === "overview") { loadAdminOverview(); $("welcomeCard").scrollIntoView({behavior:"smooth",block:"start"}); }
