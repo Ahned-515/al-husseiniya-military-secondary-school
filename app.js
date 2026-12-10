@@ -234,7 +234,7 @@ if (menuBtn && nav) {
   const showEmpty = (target,message) => { if(target){target.replaceChildren(node("div","public-data-empty",message));} };
   const safeDate = value => value ? new Date(value).toLocaleString("ar-EG",{dateStyle:"medium",timeStyle:"short"}) : "لم يحدد الموعد";
 
-  const settingsTarget = await db.from("school_settings").select("school_name,official_email,whatsapp,facebook_url,address,study_hours,principal_name,vice_principal_name,military_commander_name,description,logo_url,hero_image_url,manager_image_url,military_commander_image_url").eq("id",true).maybeSingle();
+  const settingsTarget = await db.from("school_settings").select("school_name,official_email,whatsapp,facebook_url,address,study_hours,principal_name,vice_principal_name,military_commander_name,description,logo_url,hero_image_url,manager_image_url,military_commander_image_url,director_general_name,director_general_image_url,directorate_female_deputy_name,directorate_female_deputy_image_url,directorate_male_deputy_name,directorate_male_deputy_image_url,vice_principal_image_url").eq("id",true).maybeSingle();
   if(settingsTarget.data){
     const s=settingsTarget.data;
     const emailLink=document.getElementById("schoolEmailLink");
@@ -268,12 +268,23 @@ if (menuBtn && nav) {
     }
     if(s.description){const about=document.querySelector("#about .about-copy p");if(about)about.textContent=s.description;}
     const principal=document.getElementById("schoolPrincipalName");if(principal&&s.principal_name)principal.textContent=s.principal_name;
+    const leadership=[
+      {key:"directorGeneral",name:s.director_general_name,image:s.director_general_image_url},
+      {key:"directorateFemaleDeputy",name:s.directorate_female_deputy_name,image:s.directorate_female_deputy_image_url},
+      {key:"directorateMaleDeputy",name:s.directorate_male_deputy_name,image:s.directorate_male_deputy_image_url},
+      {key:"schoolPrincipal",name:s.principal_name,image:s.manager_image_url},
+      {key:"militaryCommander",name:s.military_commander_name,image:s.military_commander_image_url},
+      {key:"schoolVicePrincipal",name:s.vice_principal_name,image:s.vice_principal_image_url}
+    ];
+    leadership.forEach(person=>{
+      const name=document.getElementById(person.key+"Name");
+      if(name&&person.name)name.textContent=person.name;
+      const photo=document.getElementById(person.key+"Photo");
+      const placeholder=document.getElementById(person.key+"PhotoPlaceholder");
+      if(photo&&person.image){photo.src=person.image;photo.hidden=false;if(placeholder)placeholder.hidden=true;}
+    });
     const managerName=document.getElementById("managerDisplayName");if(managerName&&s.principal_name)managerName.textContent=s.principal_name;
     const commanderName=document.getElementById("commanderDisplayName");if(commanderName&&s.military_commander_name)commanderName.textContent=s.military_commander_name;
-    const managerPhoto=document.getElementById("managerPhoto");const managerPlaceholder=document.getElementById("managerPhotoPlaceholder");
-    if(managerPhoto&&s.manager_image_url){managerPhoto.src=s.manager_image_url;managerPhoto.hidden=false;if(managerPlaceholder)managerPlaceholder.hidden=true;}
-    const commanderPhoto=document.getElementById("commanderPhoto");const commanderPlaceholder=document.getElementById("commanderPhotoPlaceholder");
-    if(commanderPhoto&&s.military_commander_image_url){commanderPhoto.src=s.military_commander_image_url;commanderPhoto.hidden=false;if(commanderPlaceholder)commanderPlaceholder.hidden=true;}
     const vice=document.getElementById("schoolVicePrincipalName");if(vice&&s.vice_principal_name)vice.textContent=s.vice_principal_name;
     const hours=document.getElementById("schoolStudyHours");if(hours&&s.study_hours)hours.textContent=s.study_hours;
     const address=document.getElementById("schoolAddressText");if(address&&s.address)address.textContent=s.address;
