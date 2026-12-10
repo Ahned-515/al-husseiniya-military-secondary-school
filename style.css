@@ -1290,3 +1290,10 @@ body.dark .leadership-placeholder-card{background:linear-gradient(145deg,#1a3044
 .topbar nav.open{pointer-events:auto}
 body.drawer-open{overflow:hidden!important;touch-action:none}
 .menu-btn{position:relative;z-index:110;touch-action:manipulation}
+
+
+/* Keep the drawer above its backdrop: the sticky header creates a stacking context. */
+.topbar{z-index:120!important}
+.topbar nav{z-index:130!important}
+.topbar .menu-btn{z-index:140!important}
+.section-drawer-backdrop{z-index:110!important}
