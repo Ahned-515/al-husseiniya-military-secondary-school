@@ -345,13 +345,13 @@
       {name:"is_published",label:"إظهار في دليل المعلمين",type:"checkbox",value:true}
     ]},
     union: { title:"اتحاد الطلاب", table:"school_student_union", columns:"id,member_name,committee,role_title,description,image_url,academic_year,is_published,created_at", fields:[
-      {name:"member_name",label:"اسم الطالب (اختياري)"},
-      {name:"committee",label:"اللجنة أو النشاط",required:true},
-      {name:"role_title",label:"الدور أو المنصب"},
+      {name:"member_name",label:"اسم الطالب",required:true},
+      {name:"committee",label:"اللجنة أو النشاط",required:true,placeholder:"مثال: اللجنة الاجتماعية"},
+      {name:"role_title",label:"الدور أو المنصب",required:true,placeholder:"مثال: أمين اللجنة"},
       {name:"description",label:"وصف المشاركة",type:"textarea"},
       {name:"image_file",label:"صورة عضو الاتحاد (من الهاتف)",type:"file"},
-      {name:"academic_year",label:"العام الدراسي"},
-      {name:"is_published",label:"نشر البيانات",type:"checkbox",value:true}
+      {name:"academic_year",label:"العام الدراسي",value:"2026/2027"},
+      {name:"is_published",label:"نشر البيانات",type:"checkbox",value:false}
     ]},
     honors: { title:"لوحة شرف المتفوقين", table:"school_honors", columns:"id,student_name,grade,achievement,academic_year,image_url,sort_order,is_published,created_at", fields:[
       {name:"student_name",label:"اسم الطالب",required:true},
@@ -566,11 +566,29 @@
     moduleList.replaceChildren();
     if (!data.length) moduleList.append(el("div","empty-state","لا توجد بيانات مسجلة في هذا القسم حتى الآن."));
     data.forEach(item => {
-      const card = el("article","module-card");
-      const heading = el("h3","",item.title || item.display_name || item.member_name || item.student_name || item.subject || item.committee || item.slug || item.grade || "سجل");
-      const body = el("p","",item.description || item.bio || item.body || item.teacher_name || item.class_name || item.role_title || item.academic_year || "");
-      const meta = el("small","module-meta",item.is_published ? "منشور" : "مسودة");
-      card.append(heading,body,meta);
+      const card = el("article",view === "union" ? "module-card union-admin-card" : "module-card");
+      if (view === "union") {
+        if (item.image_url) {
+          const photo = el("img","union-admin-photo");
+          photo.src = item.image_url;
+          photo.alt = "صورة " + (item.member_name || "عضو الاتحاد");
+          photo.loading = "lazy";
+          card.append(photo);
+        } else {
+          card.append(el("div","union-admin-avatar","🎓"));
+        }
+        card.append(el("h3","",item.member_name || "عضو الاتحاد"));
+        if (item.role_title) card.append(el("p","union-admin-role",item.role_title));
+        card.append(el("span","union-admin-committee",item.committee || "لجنة غير محددة"));
+        if (item.description) card.append(el("p","union-admin-description",item.description));
+        card.append(el("small","module-meta","العام الدراسي: " + (item.academic_year || "غير محدد")));
+        card.append(el("small",item.is_published ? "union-status published" : "union-status draft",item.is_published ? "منشور للزوار" : "مسودة — غير ظاهر للزوار"));
+      } else {
+        const heading = el("h3","",item.title || item.display_name || item.member_name || item.student_name || item.subject || item.committee || item.slug || item.grade || "سجل");
+        const body = el("p","",item.description || item.bio || item.body || item.teacher_name || item.class_name || item.role_title || item.academic_year || "");
+        const meta = el("small","module-meta",item.is_published ? "منشور" : "مسودة");
+        card.append(heading,body,meta);
+      }
       if (["teachers","union","archive","honors"].includes(view) && item.image_url) {
         const photo=el("img","people-admin-photo");photo.src=item.image_url;photo.alt=item.display_name||item.member_name||item.student_name||item.title||"صورة العضو";photo.loading="lazy";card.prepend(photo);
       }
