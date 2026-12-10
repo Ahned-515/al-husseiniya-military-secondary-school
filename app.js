@@ -237,9 +237,11 @@ if (menuBtn && nav) {
     }
     if(s.hero_image_url){
       const hero=document.querySelector(".hero");
-      if(hero)hero.style.backgroundImage="url('"+s.hero_image_url.replace(/'/g,"%27")+"')";
-      if(hero)hero.style.backgroundSize="cover";
-      if(hero)hero.style.backgroundPosition="center";
+      if(hero && !hero.classList.contains("official-school-heading")){
+        hero.style.backgroundImage="url('"+s.hero_image_url.replace(/'/g,"%27")+"')";
+        hero.style.backgroundSize="cover";
+        hero.style.backgroundPosition="center";
+      }
     }
     if(s.description){const about=document.querySelector("#about .about-copy p");if(about)about.textContent=s.description;}
     const principal=document.getElementById("schoolPrincipalName");if(principal&&s.principal_name)principal.textContent=s.principal_name;
