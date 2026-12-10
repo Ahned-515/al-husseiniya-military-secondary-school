@@ -142,3 +142,50 @@ body.dark .overview-shortcut{background:#172a3c;color:var(--ink)}
 
 /* Union media controls in admin */
 .gallery-panel-intro{margin:4px 0 0;color:var(--muted);font-size:11px;line-height:1.9}.union-media-admin-shortcut{display:flex;align-items:center;justify-content:space-between;gap:14px;padding:16px;margin:12px 0 18px;border:1px solid #d8b15e;border-radius:14px;background:linear-gradient(110deg,#fffaf0,#f4f7fa)}.union-media-admin-shortcut div{display:grid;gap:5px}.union-media-admin-shortcut b{font-size:13px;color:var(--navy)}.union-media-admin-shortcut small{font-size:10px;color:var(--muted);line-height:1.8}.admin-gallery-card>img,.admin-gallery-card>video{width:100%;height:155px;object-fit:cover;display:block;background:var(--paper)}@media(max-width:650px){.union-media-admin-shortcut{align-items:stretch;flex-direction:column}.union-media-admin-shortcut button{width:100%}}
+
+
+/* Rebuilt responsive administration navigation */
+.admin-shell{grid-template-columns:272px minmax(0,1fr);align-items:start}
+.sidebar{position:sticky;top:0;height:100vh;height:100dvh;min-height:0;max-height:100dvh;overflow-y:auto;overflow-x:hidden;gap:2px;padding:20px 14px 14px;z-index:40}
+.sidebar .brand{flex:0 0 auto;margin-bottom:4px;padding:6px 8px 18px}
+.sidebar .side-label{flex:0 0 auto;margin:15px 10px 8px}
+.sidebar .side-link{width:100%;min-width:0;min-height:42px;flex:0 0 auto;margin:2px 0;padding:10px 12px;line-height:1.55;white-space:normal;overflow-wrap:anywhere}
+.sidebar .side-link>span{min-width:0}
+.sidebar a.side-link{text-decoration:none}
+.sidebar .side-bottom{flex:0 0 auto;margin-top:auto;padding-top:14px}
+.main-area{min-width:0}
+.topbar-heading{display:flex;align-items:center;gap:12px;min-width:0}
+.sidebar-toggle{display:none;align-items:center;justify-content:center;width:43px;height:43px;flex:0 0 43px;border:1px solid var(--line);border-radius:12px;background:var(--card);color:var(--navy);font-size:20px;cursor:pointer}
+.sidebar-backdrop{display:none}
+@media(max-width:900px) and (min-width:701px){
+ .admin-shell{grid-template-columns:235px minmax(0,1fr)}
+ .sidebar{padding-inline:10px}
+ .sidebar .side-link{font-size:11px;padding-inline:9px}
+}
+@media(max-width:700px){
+ .admin-shell{display:block;min-height:100vh}
+ .sidebar{position:fixed;inset:0 0 0 auto;width:min(86vw,330px);height:100dvh;max-height:100dvh;min-height:0;padding:18px 14px calc(18px + env(safe-area-inset-bottom));overflow-y:auto;overflow-x:hidden;display:flex;flex-direction:column;align-items:stretch;gap:2px;transform:translateX(110%);visibility:hidden;transition:transform .24s ease,visibility .24s ease;box-shadow:-18px 0 45px #07182735;border-left:1px solid #ffffff18}
+ body.admin-menu-open .sidebar{transform:translateX(0);visibility:visible}
+ .sidebar .brand{display:flex;grid-column:auto;padding:5px 8px 16px}
+ .sidebar .side-label{display:block;margin:15px 10px 8px}
+ .sidebar .side-link{display:flex;width:100%;min-height:45px;margin:2px 0;padding:10px 12px;font-size:12px;vertical-align:initial}
+ .sidebar .side-bottom{display:grid;grid-column:auto;grid-template-columns:1fr;gap:8px;margin-top:auto;padding:14px 6px 0;border-top:1px solid #ffffff1c}
+ .sidebar-toggle{display:inline-flex}
+ .sidebar-backdrop{position:fixed;inset:0;z-index:35;display:block;background:#07182775;backdrop-filter:blur(2px)}
+ .sidebar-backdrop[hidden]{display:none}
+ .main-area{padding:15px 12px 24px}
+ .main-area>.topbar{align-items:center;flex-direction:row;justify-content:space-between;gap:10px;padding-bottom:14px;margin-bottom:17px}
+ .topbar-heading{gap:9px}
+ .main-area>.topbar h1{font-size:clamp(17px,5vw,22px);margin:2px 0}
+ .topbar .eyebrow{font-size:9px}
+ .admin-user{max-width:42%;padding:7px 9px;font-size:9px;overflow-wrap:anywhere}
+ .sidebar-backdrop{cursor:pointer}
+}
+@media(max-width:390px){
+ .sidebar{width:min(90vw,310px)}
+ .main-area>.topbar{align-items:flex-start}
+ .admin-user{max-width:38%;font-size:8px}
+}
+@media(prefers-reduced-motion:reduce){
+ .sidebar{transition:none}
+}
