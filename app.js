@@ -234,7 +234,7 @@ if (menuBtn && nav) {
   const showEmpty = (target,message) => { if(target){target.replaceChildren(node("div","public-data-empty",message));} };
   const safeDate = value => value ? new Date(value).toLocaleString("ar-EG",{dateStyle:"medium",timeStyle:"short"}) : "لم يحدد الموعد";
 
-  const settingsTarget = await db.from("school_settings").select("school_name,official_email,whatsapp,facebook_url,address,study_hours,principal_name,vice_principal_name,military_commander_name,description,logo_url,hero_image_url,manager_image_url,military_commander_image_url,director_general_name,director_general_image_url,directorate_female_deputy_name,directorate_female_deputy_image_url,directorate_male_deputy_name,directorate_male_deputy_image_url,vice_principal_image_url").eq("id",true).maybeSingle();
+  const settingsTarget = await db.from("school_settings").select("school_name,official_email,whatsapp,facebook_url,address,study_hours,principal_name,vice_principal_name,military_commander_name,description,logo_url,hero_image_url,manager_image_url,military_commander_image_url,director_general_name,director_general_image_url,directorate_female_deputy_name,directorate_female_deputy_image_url,directorate_male_deputy_name,directorate_male_deputy_image_url,vice_principal_image_url,developer_name,developer_title,developer_bio,developer_image_url,developer_website_url,developer_github_url,developer_email").eq("id",true).maybeSingle();
   if(settingsTarget.data){
     const s=settingsTarget.data;
     const emailLink=document.getElementById("schoolEmailLink");
@@ -286,6 +286,14 @@ if (menuBtn && nav) {
     const managerName=document.getElementById("managerDisplayName");if(managerName&&s.principal_name)managerName.textContent=s.principal_name;
     const commanderName=document.getElementById("commanderDisplayName");if(commanderName&&s.military_commander_name)commanderName.textContent=s.military_commander_name;
     const vice=document.getElementById("schoolVicePrincipalName");if(vice&&s.vice_principal_name)vice.textContent=s.vice_principal_name;
+    const developerName=document.getElementById("siteDeveloperName");if(developerName&&s.developer_name)developerName.textContent=s.developer_name;
+    const developerTitle=document.querySelector(".site-designer-copy h2");if(developerTitle&&s.developer_title)developerTitle.textContent=s.developer_title;
+    const developerBio=document.getElementById("siteDeveloperBio");if(developerBio&&s.developer_bio)developerBio.textContent=s.developer_bio;
+    const developerAvatar=document.getElementById("siteDeveloperAvatar");
+    if(developerAvatar&&s.developer_image_url){const image=document.createElement("img");image.src=s.developer_image_url;image.alt=s.developer_name||"صورة مطور الموقع";image.className="site-designer-avatar site-developer-photo";developerAvatar.replaceWith(image);}
+    const developerWebsite=document.getElementById("siteDeveloperWebsite");if(developerWebsite&&s.developer_website_url)developerWebsite.href=s.developer_website_url;
+    const developerGithub=document.getElementById("siteDeveloperGithub");if(developerGithub&&s.developer_github_url)developerGithub.href=s.developer_github_url;
+    const developerEmail=document.getElementById("siteDeveloperEmail");if(developerEmail&&s.developer_email){developerEmail.href="mailto:"+s.developer_email;developerEmail.hidden=false;developerEmail.textContent="البريد الإلكتروني";}
     const hours=document.getElementById("schoolStudyHours");if(hours&&s.study_hours)hours.textContent=s.study_hours;
     const address=document.getElementById("schoolAddressText");if(address&&s.address)address.textContent=s.address;
   }
