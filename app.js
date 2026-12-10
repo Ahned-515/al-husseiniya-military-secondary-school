@@ -236,11 +236,19 @@ if (menuBtn && nav) {
       const favicon=document.getElementById("schoolFavicon");if(favicon)favicon.href=s.logo_url;
     }
     if(s.hero_image_url){
-      const hero=document.querySelector(".hero");
-      if(hero && !hero.classList.contains("official-school-heading")){
-        hero.style.backgroundImage="url('"+s.hero_image_url.replace(/'/g,"%27")+"')";
-        hero.style.backgroundSize="cover";
-        hero.style.backgroundPosition="center";
+      const heroPhoto=document.getElementById("officialSchoolHeroImage");
+      const heroPlaceholder=document.getElementById("officialSchoolHeroPlaceholder");
+      if(heroPhoto){
+        heroPhoto.src=s.hero_image_url;
+        heroPhoto.hidden=false;
+        if(heroPlaceholder)heroPlaceholder.hidden=true;
+      }else{
+        const hero=document.querySelector(".hero");
+        if(hero){
+          hero.style.backgroundImage="url('"+s.hero_image_url.replace(/'/g,"%27")+"')";
+          hero.style.backgroundSize="cover";
+          hero.style.backgroundPosition="center";
+        }
       }
     }
     if(s.description){const about=document.querySelector("#about .about-copy p");if(about)about.textContent=s.description;}
