@@ -507,7 +507,7 @@
     $("comingGrid").hidden = true;
     $("newsPanel").hidden = true;
     $("galleryPanel").hidden = true;
-    $("moduleHeading").textContent = moduleDefs[view]?.title || ({users:"حسابات المستخدمين",messages:"الشكاوى والمقترحات",settings:"إعدادات المدرسة"}[view] || "إدارة القسم");
+    $("moduleHeading").textContent = moduleDefs[view]?.title || ({users:"حسابات المستخدمين",messages:"الشكاوى والمقترحات",developer:"قسم المطور",settings:"إعدادات المدرسة"}[view] || "إدارة القسم");
     $("moduleEyebrow").textContent = "إدارة البوابة المدرسية";
     moduleList.replaceChildren(el("div","empty-state","جارٍ تحميل البيانات…"));
     moduleForm.replaceChildren();
@@ -812,7 +812,7 @@
   async function loadDeveloperModule() {
     const {data,error}=await client.from("school_settings").select("developer_name,developer_title,developer_bio,developer_image_url,developer_website_url,developer_github_url,developer_email").eq("id",true).single();
     if(error){moduleList.replaceChildren(el("div","empty-state","تعذر تحميل بيانات المطور: "+error.message));return;}
-    moduleCount.textContent="بيانات المطور";
+    $("moduleCount").textContent="بيانات المطور";
     moduleList.replaceChildren(el("div","empty-state","عدّل البيانات التي تظهر في بطاقة مصمم ومطور الموقع على الصفحة الرئيسية."));
     moduleForm.replaceChildren(el("h3","form-subtitle","بيانات قسم المطور"));
     const fields=[
