@@ -109,3 +109,33 @@ body.dark .branding-manager{background:#172a3c;border-color:var(--line)}
 body.dark .union-admin-committee{background:#3b3425;color:#f0cb78}
 body.dark .union-status.published{background:#203b2b;color:#a9e0ba}
 body.dark .union-status.draft{background:#47351d;color:#f5ce83}
+
+/* Operations overview and administrative priorities */
+.admin-overview-panel{margin:16px 0 20px}
+.overview-updated{font-size:10px;color:var(--muted)}
+.overview-alerts{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin-top:16px}
+.overview-alert{display:flex;align-items:center;gap:11px;min-width:0;padding:13px;border:1px solid var(--line);border-radius:12px;background:var(--paper)}
+.overview-alert-icon{width:39px;height:39px;flex:0 0 39px;display:grid;place-items:center;border-radius:11px;background:#f5ecd9;font-size:19px}
+.overview-alert-copy{display:grid;gap:3px;flex:1;min-width:0}
+.overview-alert-copy b{font-size:11px;color:var(--navy)}
+.overview-alert-copy small{font-size:10px;color:var(--muted)}
+.overview-alert button{font-size:10px;padding:7px 10px;white-space:nowrap}
+.overview-clear{grid-column:1/-1;padding:16px;border-radius:11px;background:#edf6ef;color:#2f6840;font-size:11px;line-height:1.9}
+.overview-note{grid-column:1/-1;color:#9a6b24;font-size:10px;margin:0}
+.overview-shortcuts{display:flex;flex-wrap:wrap;gap:8px;margin-top:15px;padding-top:15px;border-top:1px solid var(--line)}
+.overview-shortcut{border:1px solid var(--line);border-radius:9px;padding:9px 12px;background:var(--card);color:var(--ink);font:700 10px Cairo;cursor:pointer}
+.overview-shortcut:hover{border-color:var(--gold);color:var(--navy)}
+body.dark .overview-alert{background:#172a3c}
+body.dark .overview-alert-copy b{color:#f0cb78}
+body.dark .overview-clear{background:#203b2b;color:#a9e0ba}
+body.dark .overview-shortcut{background:#172a3c;color:var(--ink)}
+@media(max-width:700px){
+ .stats-grid{grid-template-columns:repeat(2,minmax(0,1fr))}
+ .overview-alerts{grid-template-columns:1fr}
+ .overview-alert{align-items:flex-start;flex-wrap:wrap}
+ .overview-alert-copy{min-width:calc(100% - 60px)}
+ .overview-alert button{margin-inline-start:50px}
+ .overview-shortcuts{display:grid;grid-template-columns:1fr 1fr}
+ .overview-shortcut{min-height:42px}
+}
+@media(max-width:390px){.overview-shortcuts{grid-template-columns:1fr}.overview-updated{display:none}}
