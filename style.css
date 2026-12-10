@@ -984,3 +984,69 @@ body.dark .topbar nav a{background:var(--card)!important}
  .official-school-heading-inner{padding:24px 13px}
  .official-heading-divider{margin:15px auto 9px}
 }
+
+
+/* Balanced split hero: official heading beside the school cover photo */
+.home-hero.official-school-heading{
+  min-height:clamp(300px,34vw,430px);
+  display:grid;
+  grid-template-columns:minmax(0,1.08fr) minmax(280px,.92fr);
+  align-items:center;
+  gap:clamp(22px,4vw,56px);
+  padding:clamp(24px,4vw,54px) clamp(20px,5vw,68px);
+  background:linear-gradient(120deg,#0b2035 0%,#173b59 55%,#102b46 100%)!important;
+  position:relative;
+  overflow:hidden;
+}
+.official-school-heading-inner{
+  width:100%;
+  padding:0;
+  border:0;
+  outline:0;
+  outline-offset:0;
+  background:transparent;
+  box-shadow:none;
+  text-align:center;
+  position:relative;
+  z-index:1;
+}
+.official-school-heading-inner h1{
+  font-size:clamp(25px,3.1vw,39px);
+  line-height:1.55;
+  margin:13px 0 0;
+}
+.official-ministry{font-size:clamp(17px,2vw,23px)}
+.official-directorate{font-size:clamp(14px,1.7vw,19px)}
+.official-administration{font-size:clamp(13px,1.55vw,17px)}
+.official-heading-divider{margin:14px auto 9px}
+.official-motto{font-size:clamp(17px,2vw,23px);margin-top:7px!important}
+.official-school-photo-wrap{
+  width:100%;
+  height:clamp(220px,27vw,330px);
+  min-width:0;
+  border:3px solid #d8b76e;
+  border-radius:18px;
+  overflow:hidden;
+  background:#e9e5da;
+  box-shadow:0 18px 42px rgba(0,0,0,.28);
+  position:relative;
+  z-index:1;
+}
+.official-school-photo{display:block;width:100%;height:100%;object-fit:cover;object-position:center}
+.official-school-photo-placeholder{width:100%;height:100%;display:grid;place-items:center;color:#173b59;font-weight:800;background:linear-gradient(135deg,#f6f2e8,#d8d0bd)}
+@media(max-width:700px){
+ .home-hero.official-school-heading{
+   grid-template-columns:1fr;
+   gap:17px;
+   min-height:0;
+   padding:23px 16px 25px;
+ }
+ .official-school-heading-inner{grid-row:1}
+ .official-school-photo-wrap{grid-row:2;height:clamp(165px,48vw,250px);max-width:520px;margin:0 auto}
+ .official-school-heading-inner h1{font-size:clamp(22px,6vw,30px)}
+ .official-ministry{font-size:18px}
+ .official-directorate{font-size:15px}
+ .official-administration{font-size:14px}
+ .official-heading-divider{margin:10px auto 6px}
+ .official-motto{font-size:18px}
+}
