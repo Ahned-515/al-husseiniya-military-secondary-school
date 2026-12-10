@@ -10,7 +10,7 @@
 </head>
 <body>
 <div class="admin-shell">
-<aside class="sidebar">
+<aside class="sidebar" id="adminSidebar" aria-label="القائمة الرئيسية">
 <a class="brand" href="index.html"><span class="brand-mark">هـ</span><span>إدارة المدرسة<small>الحسينية الثانوية العسكرية</small></span></a>
 <div class="side-label">القائمة الرئيسية</div>
 <button class="side-link active" data-view="overview">▦ <span>الرئيسية</span></button>
@@ -33,8 +33,9 @@
 <button class="side-link" data-view="settings">⚙ <span>الإعدادات</span></button>
 <div class="side-bottom"><a href="index.html">↩ العودة للموقع</a><button id="logoutBtn" hidden>تسجيل الخروج</button></div>
 </aside>
+<div class="sidebar-backdrop" id="sidebarBackdrop" hidden></div>
 <main class="main-area">
-<header class="topbar"><div><span class="eyebrow">بوابة التحكم المركزية</span><h1 id="pageTitle">لوحة الإدارة</h1></div><div class="admin-user"><span class="user-dot">●</span><span id="userLabel">غير مسجل الدخول</span></div></header>
+<header class="topbar"><div class="topbar-heading"><button type="button" class="sidebar-toggle" id="sidebarToggle" aria-controls="adminSidebar" aria-expanded="false" aria-label="فتح القائمة">☰</button><div><span class="eyebrow">بوابة التحكم المركزية</span><h1 id="pageTitle">لوحة الإدارة</h1></div></div><div class="admin-user"><span class="user-dot">●</span><span id="userLabel">غير مسجل الدخول</span></div></header>
 <section id="loginView" class="login-wrap">
 <div class="login-card"><div class="login-icon">🔐</div><span class="eyebrow">منطقة مخصصة للإدارة</span><h2>تسجيل دخول الإدارة</h2><p>سجّل الدخول بحساب إداري معتمد للوصول إلى أدوات إدارة المدرسة.</p>
 <form id="loginForm"><label for="email">البريد الإلكتروني الإداري</label><input id="email" type="email" autocomplete="username" required placeholder="admin@example.com"><label for="password">كلمة المرور</label><input id="password" type="password" autocomplete="current-password" required placeholder="أدخل كلمة المرور"><button class="primary-btn" type="submit">دخول آمن <span>←</span></button></form>
