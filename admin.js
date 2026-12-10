@@ -589,7 +589,7 @@
         const meta = el("small","module-meta",item.is_published ? "منشور" : "مسودة");
         card.append(heading,body,meta);
       }
-      if (["teachers","union","archive","honors"].includes(view) && item.image_url) {
+      if (["teachers","archive","honors"].includes(view) && item.image_url) {
         const photo=el("img","people-admin-photo");photo.src=item.image_url;photo.alt=item.display_name||item.member_name||item.student_name||item.title||"صورة العضو";photo.loading="lazy";card.prepend(photo);
       }
       if (view === "results") {
