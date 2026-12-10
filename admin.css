@@ -139,3 +139,6 @@ body.dark .overview-shortcut{background:#172a3c;color:var(--ink)}
  .overview-shortcut{min-height:42px}
 }
 @media(max-width:390px){.overview-shortcuts{grid-template-columns:1fr}.overview-updated{display:none}}
+
+/* Union media controls in admin */
+.gallery-panel-intro{margin:4px 0 0;color:var(--muted);font-size:11px;line-height:1.9}.union-media-admin-shortcut{display:flex;align-items:center;justify-content:space-between;gap:14px;padding:16px;margin:12px 0 18px;border:1px solid #d8b15e;border-radius:14px;background:linear-gradient(110deg,#fffaf0,#f4f7fa)}.union-media-admin-shortcut div{display:grid;gap:5px}.union-media-admin-shortcut b{font-size:13px;color:var(--navy)}.union-media-admin-shortcut small{font-size:10px;color:var(--muted);line-height:1.8}.admin-gallery-card>img,.admin-gallery-card>video{width:100%;height:155px;object-fit:cover;display:block;background:var(--paper)}@media(max-width:650px){.union-media-admin-shortcut{align-items:stretch;flex-direction:column}.union-media-admin-shortcut button{width:100%}}
