@@ -155,6 +155,8 @@
     await loadNews();
   }
 
+  $("openUnionMediaGallery")?.addEventListener("click", () => openAdminView("gallery"));
+
   $("loginForm").addEventListener("submit", async event => {
     event.preventDefault();
     if (!client) return setStatus("لا يمكن تسجيل الدخول قبل إعداد اتصال Supabase الخاص بالمدرسة.", true);
@@ -513,6 +515,8 @@
     moduleForm.dataset.oldStoragePath = "";
     moduleForm.hidden = true;
     moduleStatus.textContent = "";
+    const unionShortcut = $("unionMediaAdminShortcut");
+    if (unionShortcut) unionShortcut.hidden = view !== "union";
     if (view === "users") return loadUsersModule();
     if (view === "messages") return loadMessagesModule();
     if (view === "settings") return loadSettingsModule();
