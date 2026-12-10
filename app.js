@@ -12,6 +12,21 @@ if (menuBtn && nav) {
     drawerBackdrop.setAttribute('aria-label', 'إغلاق قائمة الأقسام');
     document.body.appendChild(drawerBackdrop);
   }
+  let drawerHeading = nav.querySelector('.section-drawer-heading');
+  if (!drawerHeading) {
+    drawerHeading = document.createElement('div');
+    drawerHeading.className = 'section-drawer-heading';
+    const drawerTitle = document.createElement('strong');
+    drawerTitle.textContent = 'أقسام المدرسة';
+    const drawerClose = document.createElement('button');
+    drawerClose.type = 'button';
+    drawerClose.className = 'section-drawer-close';
+    drawerClose.setAttribute('aria-label', 'إغلاق قائمة الأقسام');
+    drawerClose.textContent = '×';
+    drawerHeading.append(drawerTitle, drawerClose);
+    nav.prepend(drawerHeading);
+    drawerClose.addEventListener('click', () => closeDrawer());
+  }
   const closeDrawer = () => {
     nav.classList.remove('open');
     drawerBackdrop.classList.remove('visible');
