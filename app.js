@@ -581,3 +581,17 @@ if (menuBtn && nav) {
  viewer.addEventListener("click",event=>{if(event.target===viewer)hide();});
  document.addEventListener("keydown",event=>{if(event.key==="Escape"&&!viewer.hidden)hide();});
 })();
+
+
+// Live Egyptian local clock for the school announcement bar.
+(function setupSchoolLiveClock(){
+  const clock=document.getElementById("schoolLiveClock");
+  if(!clock)return;
+  const update=()=>{
+    const now=new Date();
+    clock.dateTime=now.toISOString();
+    clock.textContent=new Intl.DateTimeFormat("ar-EG",{timeZone:"Africa/Cairo",hour:"2-digit",minute:"2-digit",second:"2-digit",hour12:true}).format(now);
+  };
+  update();
+  window.setInterval(update,1000);
+})();
