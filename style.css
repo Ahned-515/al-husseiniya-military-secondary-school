@@ -896,3 +896,36 @@ body.dark .school-life-card{background:var(--card);border-color:var(--line)}
 body.dark .school-life-card b{color:#f0cb78}
 @media(max-width:900px){.school-life-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
 @media(max-width:650px){.school-life-grid{gap:9px}.school-life-card{min-height:120px;padding:13px 10px;gap:9px}.school-life-card>span{width:38px;height:38px;flex-basis:38px;font-size:20px}.school-life-card b{font-size:11px}.school-life-card small{font-size:9px}.student-gateway-section{grid-template-columns:1fr;margin:24px 14px!important;padding:25px 20px!important}.student-gateway-mark{width:130px;height:130px;grid-row:1}.student-gateway-mark span{font-size:55px}.student-gateway-actions a{font-size:10px;padding:10px 12px}}
+
+
+/* Visual side drawer for school sections */
+.section-drawer-backdrop{position:fixed;inset:0;background:rgba(5,17,29,.58);backdrop-filter:blur(3px);z-index:90;opacity:0;visibility:hidden;transition:opacity .25s,visibility .25s}
+.section-drawer-backdrop.visible{opacity:1;visibility:visible}
+.topbar nav{display:grid!important;position:fixed!important;top:0!important;right:0!important;left:auto!important;bottom:0!important;width:min(430px,90vw)!important;height:100dvh!important;max-height:100dvh!important;overflow-y:auto!important;overflow-x:hidden!important;z-index:100!important;padding:82px 18px 24px!important;margin:0!important;grid-template-columns:repeat(2,minmax(0,1fr))!important;align-content:start!important;gap:12px!important;background:var(--card)!important;border:0!important;border-left:3px solid var(--gold)!important;box-shadow:-18px 0 50px #07182735!important;transform:translateX(110%);visibility:hidden;transition:transform .28s ease,visibility .28s ease}
+.topbar nav.open{transform:translateX(0);visibility:visible}
+.topbar nav a{min-width:0;min-height:0!important;padding:0 0 10px!important;display:flex!important;flex-direction:column!important;align-items:stretch!important;gap:8px!important;overflow:hidden;border:1px solid var(--line)!important;border-radius:14px!important;background:var(--card)!important;text-align:center;font-size:11px!important;line-height:1.6;white-space:normal!important}
+.topbar nav a::before{content:"";display:block;width:100%;height:78px;flex:0 0 78px;background-image:url("assets/section-thumbnails.svg");background-size:500% 400%;background-repeat:no-repeat;background-position:0 0;border-radius:12px 12px 0 0}
+.topbar nav a:hover,.topbar nav a.is-current{border-color:var(--gold)!important;background:var(--soft)!important;color:#a77b2b!important;transform:translateY(-2px)}
+.topbar nav a:nth-child(1)::before{background-position:0 0}
+.topbar nav a:nth-child(2)::before{background-position:25% 0}
+.topbar nav a:nth-child(3)::before{background-position:50% 0}
+.topbar nav a:nth-child(4)::before{background-position:75% 0}
+.topbar nav a:nth-child(5)::before{background-position:100% 0}
+.topbar nav a:nth-child(6)::before{background-position:0 33.333%}
+.topbar nav a:nth-child(7)::before{background-position:25% 33.333%}
+.topbar nav a:nth-child(8)::before{background-position:50% 33.333%}
+.topbar nav a:nth-child(9)::before{background-position:75% 33.333%}
+.topbar nav a:nth-child(10)::before{background-position:100% 33.333%}
+.topbar nav a:nth-child(11)::before{background-position:0 66.666%}
+.topbar nav a:nth-child(12)::before{background-position:25% 66.666%}
+.topbar nav a:nth-child(13)::before{background-position:50% 66.666%}
+.topbar nav a:nth-child(14)::before{background-position:75% 66.666%}
+.topbar nav a:nth-child(15)::before{background-position:100% 66.666%}
+.topbar nav a:nth-child(16)::before{background-position:0 100%}
+.topbar nav a:nth-child(17)::before{background-position:25% 100%}
+.topbar nav a:nth-child(18)::before{background-position:50% 100%}
+.topbar nav a:nth-child(19)::before{background-position:75% 100%}
+.topbar nav a:nth-child(20)::before{background-position:100% 100%}
+body.dark .topbar nav a{background:var(--card)!important}
+@media(max-width:420px){.topbar nav{width:min(390px,92vw)!important;padding:76px 12px 18px!important;gap:9px!important}.topbar nav a::before{height:68px;flex-basis:68px}.topbar nav a{font-size:10px!important}}
+@media(prefers-reduced-motion:reduce){.topbar nav,.section-drawer-backdrop{transition:none}}
