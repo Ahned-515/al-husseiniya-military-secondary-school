@@ -32,8 +32,7 @@
     $("dashboardView").hidden = false;
     $("logoutBtn").hidden = false;
     $("userLabel").textContent = user.email || "مسؤول الإدارة";
-    await loadNews();
-    await loadGallery();
+    await Promise.all([loadNews(), loadGallery(), loadAdminOverview()]);
   }
 
   async function loadNews() {
@@ -98,6 +97,55 @@
       row.append(info, actions);
       return row;
     }));
+  }
+
+  async function loadAdminOverview() {
+    const cards = [
+      { key:"pendingUsersCount", table:"user_profiles", column:"status", value:"pending", icon:"👥", title:"طلبات حسابات تنتظر المراجعة", view:"users", action:"مراجعة الحسابات" },
+      { key:"newComplaintsCount", table:"school_complaints", column:"status", value:"new", icon:"✉️", title:"شكاوى ومقترحات جديدة", view:"messages", action:"فتح صندوق الرسائل" },
+      { key:"unionDraftsCount", table:"school_student_union", column:"is_published", value:false, icon:"🎓", title:"أعضاء اتحاد طلاب غير منشورين", view:"union", action:"مراجعة أعضاء الاتحاد" },
+      { key:"galleryPendingCount", table:"school_gallery", column:"is_published", value:false, icon:"🖼️", title:"صور تنتظر النشر", view:"gallery", action:"مراجعة الصور" },
+      { key:"newsDraftsCount", table:"school_news", column:"is_published", value:false, icon:"📰", title:"إعلانات محفوظة كمسودات", view:"news", action:"مراجعة الإعلانات" }
+    ];
+    const requests = cards.map(async item => {
+      const { count, error } = await client.from(item.table).select("id",{count:"exact",head:true}).eq(item.column,item.value);
+      return { ...item, count: error ? null : (count || 0), error };
+    });
+    requests.push((async()=>{
+      const {count,error}=await client.from("school_events").select("id",{count:"exact",head:true}).gte("starts_at",new Date().toISOString());
+      return {key:"upcomingEventsCount",table:"school_events",icon:"📅",title:"مواعيد وفعاليات قادمة",view:"events",action:"إدارة التقويم",count:error?null:(count||0),error};
+    })());
+    const results=await Promise.all(requests);
+    results.forEach(item=>{const target=$(item.key);if(target)target.textContent=item.count===null?"—":item.count;});
+    const target=$("overviewAlerts");
+    if(target){
+      const actionable=results.filter(item=>item.count>0);
+      target.replaceChildren();
+      if(!actionable.length){
+        const empty=el("div","overview-clear","✓ لا توجد مهام معلقة ظاهرة حاليًا. راجع الأقسام دوريًا للتأكد من تحديث المحتوى.");
+        target.append(empty);
+      }else{
+        actionable.sort((a,b)=>b.count-a.count);
+        actionable.forEach(item=>{
+          const card=el("article","overview-alert");
+          card.append(el("span","overview-alert-icon",item.icon),el("div","overview-alert-copy"));
+          const copy=card.querySelector(".overview-alert-copy");
+          copy.append(el("b","",item.title),el("small","",item.count+" عنصر يحتاج إلى مراجعة"));
+          const button=el("button","secondary-btn",item.action);button.type="button";
+          button.addEventListener("click",()=>openAdminView(item.view));
+          card.append(button);target.append(card);
+        });
+      }
+      const failed=results.filter(item=>item.error);
+      if(failed.length)target.append(el("p","overview-note","بعض المؤشرات لم تُحمّل بسبب إعدادات قاعدة البيانات أو الصلاحيات؛ راجع القسم المعني."));
+    }
+    const updated=$("overviewUpdated");
+    if(updated)updated.textContent="آخر تحديث: "+new Date().toLocaleTimeString("ar-EG",{hour:"2-digit",minute:"2-digit"});
+  }
+
+  function openAdminView(view) {
+    const button=document.querySelector('.side-link[data-view="'+view+'"]');
+    if(button)button.click();
   }
 
   async function deleteNews(id) {
@@ -830,6 +878,8 @@
     $("userLabel").textContent = "غير مسجل الدخول";
   });
 
+  document.querySelectorAll("[data-open-view]").forEach(button => button.addEventListener("click",()=>openAdminView(button.dataset.openView)));
+
   document.querySelectorAll(".side-link").forEach(button => {
     button.addEventListener("click", () => {
       document.querySelectorAll(".side-link").forEach(item => item.classList.remove("active"));
@@ -843,7 +893,7 @@
       $("comingGrid").hidden = view !== "overview";
       $("newsPanel").hidden = view !== "news";
       $("galleryPanel").hidden = view !== "gallery";
-      if (view === "overview") $("welcomeCard").scrollIntoView({behavior:"smooth",block:"start"});
+      if (view === "overview") { loadAdminOverview(); $("welcomeCard").scrollIntoView({behavior:"smooth",block:"start"}); }
       else if (view === "news") { $("newsPanel").scrollIntoView({behavior:"smooth",block:"start"}); loadNews(); }
       else if (view === "gallery") { $("galleryPanel").scrollIntoView({behavior:"smooth",block:"start"}); loadGallery(); }
       else { loadModule(view); modulePanel.scrollIntoView({behavior:"smooth",block:"start"}); }
