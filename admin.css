@@ -266,3 +266,18 @@ body.dark .overview-shortcut{background:#172a3c;color:var(--ink)}
 .forum-admin-settings{display:grid;gap:12px}.forum-admin-field{display:grid;gap:7px;margin:12px 0;font-size:12px;font-weight:800;color:var(--navy)}.forum-admin-field input,.forum-admin-field textarea{width:100%;border:1px solid var(--line);border-radius:10px;padding:11px;font:500 12px Cairo;color:var(--ink);background:var(--card)}.forum-member-permissions{display:flex;gap:12px;flex-wrap:wrap;margin:12px 0}.forum-member-permissions .check-row{font-size:11px}
 
 .admin-stats-room-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:14px;margin-top:18px}.admin-stat-card{background:linear-gradient(145deg,#fffdf8,#f5f0e5);border:1px solid #e8dfcb;border-radius:16px;padding:18px;display:flex;flex-direction:column;gap:8px;min-width:0;box-shadow:0 8px 22px #10213a0a}.admin-stat-icon{font-size:24px}.admin-stat-card b{font-size:27px;color:#142b49;line-height:1.2}.admin-stat-card small{font-weight:800;color:#79663f;font-size:12px}.admin-stats-note{margin:16px 0 0;padding:12px 14px;border-radius:12px;background:#f5f2ea;color:#6d634e;font-size:12px;line-height:1.8}.admin-stats-room-grid+.admin-stats-note{margin-top:16px}@media(max-width:900px){.admin-stats-room-grid{grid-template-columns:repeat(3,minmax(0,1fr))}}@media(max-width:600px){.admin-stats-room-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:9px}.admin-stat-card{padding:13px;border-radius:13px}.admin-stat-card b{font-size:23px}.admin-stat-card small{font-size:11px}}
+
+.leadership-manager-panel{background:linear-gradient(145deg,var(--card),#f5f2e9);border:1px solid #d9c28c;border-radius:18px;padding:20px;margin:0 0 20px;box-shadow:0 12px 30px #102b460c}
+.leadership-manager-heading{font-size:18px;font-weight:900;color:var(--navy);margin-bottom:6px}
+.leadership-manager-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px;margin-top:16px}
+.leadership-manager-card{display:grid;gap:9px;align-content:start;background:var(--card);border:1px solid var(--line);border-radius:15px;padding:14px;min-width:0}
+.leadership-manager-role{font-size:13px;font-weight:900;color:var(--navy)}
+.leadership-manager-preview,.leadership-manager-placeholder{width:112px;height:112px;border-radius:50%;object-fit:cover;margin:3px auto;border:4px solid #e4ca8b;box-shadow:0 6px 18px #102b4618}
+.leadership-manager-placeholder{display:grid;place-items:center;background:linear-gradient(145deg,#edf2f5,#f6edd8);color:#6e6859;font-size:11px;text-align:center;padding:8px}
+.leadership-manager-preview[hidden],.leadership-manager-placeholder[hidden]{display:none}
+.leadership-manager-label{display:grid;gap:6px;font-size:11px;font-weight:800;color:var(--muted)}
+.leadership-manager-label input{width:100%;min-width:0;padding:10px;border:1px solid var(--line);border-radius:9px;background:var(--paper);color:var(--ink);font:600 12px Cairo}
+.leadership-manager-state{font-size:10px;color:var(--muted);line-height:1.7}
+.leadership-manager-actions{grid-column:1/-1;display:flex;justify-content:flex-start;padding-top:5px}
+@media(max-width:850px){.leadership-manager-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:560px){.leadership-manager-panel{padding:13px}.leadership-manager-grid{grid-template-columns:1fr}.leadership-manager-card{grid-template-columns:100px minmax(0,1fr);align-items:center}.leadership-manager-role{grid-column:1/-1}.leadership-manager-preview,.leadership-manager-placeholder{grid-row:2/5;width:88px;height:88px}.leadership-manager-label{grid-column:2}.leadership-manager-state{grid-column:2}.leadership-manager-actions{grid-column:1/-1}.leadership-manager-actions button{width:100%}}
