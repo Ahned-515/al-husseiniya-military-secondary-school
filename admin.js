@@ -2019,7 +2019,7 @@
       else if (view === "news") { $("newsPanel").scrollIntoView({behavior:"smooth",block:"start"}); loadNews(); }
       else if (view === "gallery") { $("galleryPanel").scrollIntoView({behavior:"smooth",block:"start"}); loadGallery(); }
       else if (view === "staffAccounts" && isMainAdmin) { $("staffAccountsPanel").scrollIntoView({behavior:"smooth",block:"start"}); loadStaffAccounts(); }
-      else if (view === "activityLog" && isMainAdmin) { $("activityLogPanel").scrollIntoView({behavior:"smooth",block:"start"}); loadActivityLog(); }
+      else if (view === "activityLog" && isMainAdmin) { $("activityLogPanel").scrollIntoView({behavior:"smooth",block:"start"}); refreshMonitoringRoom(); }
       else if (view === "stats" && isSchoolStaff) { loadStaffOverview(); $("welcomeCard").scrollIntoView({behavior:"smooth",block:"start"}); }
       else { loadModule(view); modulePanel.scrollIntoView({behavior:"smooth",block:"start"}); }
     });
