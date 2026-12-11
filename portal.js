@@ -103,6 +103,7 @@
   }
   async function loadResults(){
     const target=$("portalResults");target.replaceChildren();
+    if(!["student","guardian"].includes(currentProfile?.role)){target.textContent="خدمة النتائج متاحة للطالب وولي الأمر فقط.";return;}
     const {data,error}=await client.rpc("get_my_school_results");
     if(error){target.textContent="تعذر تحميل النتائج المنشورة لحسابك حاليًا.";return;}
     if(!data?.length){target.textContent="لا توجد نتائج منشورة مرتبطة بحسابك حتى الآن.";return;}
