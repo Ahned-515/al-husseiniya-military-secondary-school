@@ -1319,3 +1319,23 @@ body.drawer-open{overflow:hidden!important;touch-action:none}
 .public-result-file-info{display:grid;gap:5px;min-width:0}.public-result-file-info b{font-size:14px;color:var(--navy)}.public-result-file-info small{font-size:11px;color:var(--muted);overflow-wrap:anywhere}
 .public-result-file-card .button{white-space:nowrap;flex:0 0 auto}.leadership-directory-section .leadership-grid{margin-bottom:45px}
 @media(max-width:600px){.public-result-file-card{align-items:stretch;flex-direction:column}.public-result-file-card .button{justify-content:center}}
+
+
+/* Circular leadership portraits: administration and school leaders share one directory. */
+.leadership-directory-section .leadership-grid{grid-template-columns:repeat(3,minmax(0,1fr));max-width:1050px;gap:22px}
+.leadership-directory-section .leadership-card{padding:22px 14px 18px;border-radius:20px}
+.leadership-directory-section .leadership-photo-wrap{height:auto;min-height:0;padding:0;background:transparent;display:grid;place-items:center;overflow:visible}
+.leadership-directory-section .leadership-photo,.leadership-directory-section .leadership-photo-placeholder{width:158px;height:158px;max-width:100%;aspect-ratio:1;border-radius:50%;object-fit:cover;object-position:center top;border:4px solid var(--gold);box-shadow:0 8px 22px rgba(16,38,63,.14);overflow:hidden}
+.leadership-directory-section .leadership-photo-placeholder{display:grid;place-items:center;align-content:center;padding:12px;text-align:center;font-size:11px;line-height:1.8;background:linear-gradient(135deg,var(--soft),var(--card))}
+.leadership-directory-section .leadership-info{padding:14px 6px 0}
+.leadership-directory-section .leadership-info h3{font-size:15px;line-height:1.8}
+.result-student-heading{padding:18px;border:1px solid var(--line);border-radius:16px;background:var(--card);text-align:center;margin-top:16px}
+.result-success-badge{display:inline-block;border-radius:30px;padding:5px 13px;background:#e5f5eb;color:#247448;font-size:11px;font-weight:800}
+.result-student-heading h3{font-size:21px;color:var(--navy);margin:10px 0 4px}
+.result-student-heading p,.result-student-heading small{color:var(--muted);font-size:12px;margin:2px 0}
+.result-grades-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin-top:14px}
+.result-grade-item{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:13px 15px;border:1px solid var(--line);border-radius:12px;background:var(--card)}
+.result-grade-item span{font-size:12px;color:var(--muted)}
+.result-grade-item b{font-size:15px;color:var(--navy)}
+@media(max-width:850px){.leadership-directory-section .leadership-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:560px){.leadership-directory-section .leadership-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}.leadership-directory-section .leadership-card{padding:15px 8px}.leadership-directory-section .leadership-photo,.leadership-directory-section .leadership-photo-placeholder{width:124px;height:124px}.leadership-directory-section .leadership-info h3{font-size:12px}.result-grades-grid{grid-template-columns:1fr}}
