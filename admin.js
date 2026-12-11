@@ -1144,7 +1144,7 @@
           trafficAlert.classList.add("is-warning");
           trafficAlert.append(
             el("strong","","⚠️ ارتفاع ملحوظ في الزيارات"),
-            el("p","", "شهد الموقع "+currentWindowVisits.toLocaleString("ar-EG")+" زيارة خلال آخر 24 ساعة، مقابل متوسط "+baselineDailyAverage.toFixed(1).replace(/\\.0$/,"")+" زيارة يوميًا في الأيام السبعة السابقة؛ أي زيادة تقارب "+increase.toLocaleString("ar-EG")+"٪.")
+            el("p","", "شهد الموقع "+currentWindowVisits.toLocaleString("ar-EG")+" زيارة خلال آخر 24 ساعة، مقابل متوسط "+baselineDailyAverage.toFixed(1).replace(/\.0$/,"")+" زيارة يوميًا في الأيام السبعة السابقة؛ أي زيادة تقارب "+increase.toLocaleString("ar-EG")+"٪.")
           );
         }else if(currentWindowVisits<10){
           trafficAlert.classList.add("is-neutral");
