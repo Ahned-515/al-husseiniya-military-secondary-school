@@ -1163,6 +1163,28 @@
           );
         }
         pageVisitsPanel.append(trafficAlert);
+        const lowActivitySections=Object.entries(pageNames).map(([key,title])=>{
+          const current=currentByPage.get(key)||0;
+          const previous=baselineByPage.get(key)||0;
+          const dailyAverage=previous/7;
+          return {key,title,current,previous,dailyAverage};
+        }).filter(item=>item.previous>=14 && item.dailyAverage>=2 && item.current<=item.dailyAverage*0.4)
+          .sort((a,b)=>(a.current/Math.max(a.dailyAverage,0.01))-(b.current/Math.max(b.dailyAverage,0.01)));
+        const lowActivityAlert=el("div","admin-page-visit-alert is-low");
+        if(lowActivitySections.length){
+          lowActivityAlert.append(el("strong","","📉 تنبيه: انخفاض ملحوظ في نشاط بعض الأقسام"));
+          lowActivitySections.slice(0,5).forEach(item=>{
+            const decline=Math.round((1-item.current/item.dailyAverage)*100);
+            lowActivityAlert.append(el("p","",item.title+": "+item.current.toLocaleString("ar-EG")+" زيارة خلال آخر 24 ساعة، مقابل متوسط "+item.dailyAverage.toFixed(1).replace(/\\.0$/,"")+" زيارة يوميًا خلال الأيام السبعة السابقة (انخفاض يقارب "+decline.toLocaleString("ar-EG")+"٪)."));
+          });
+          if(lowActivitySections.length>5)lowActivityAlert.append(el("p","","هناك "+(lowActivitySections.length-5)+" أقسام أخرى تحقق شرط انخفاض النشاط."));
+        }else{
+          lowActivityAlert.append(
+            el("strong","","مؤشر استقرار نشاط الأقسام"),
+            el("p","","لا يوجد حاليًا قسم انخفض نشاطه بنسبة 60٪ أو أكثر مقارنة بمتوسطه اليومي السابق. لا يظهر التنبيه إلا بعد توفر 14 زيارة على الأقل في فترة المقارنة السابقة.")
+          );
+        }
+        pageVisitsPanel.append(lowActivityAlert);
         const trendTitle=el("h4","","مقارنة الزيارات اليومية — آخر 7 أيام");
         trendTitle.style.cssText="margin:18px 0 10px;color:#142b49;font-size:14px";
         pageVisitsPanel.append(trendTitle);
