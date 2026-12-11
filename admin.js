@@ -1974,22 +1974,24 @@
     if(!summary||!box)return;
     summary.textContent="جارٍ تحميل مؤشرات تسجيل الدخول…";
     box.textContent="جارٍ تحميل السجل…";
-    const {data,error}=await client.from("school_admin_login_attempts")
-      .select("identifier_type,succeeded,failure_code,attempted_at")
-      .order("attempted_at",{ascending:false}).limit(100);
+    const since=new Date(Date.now()-24*60*60*1000).toISOString();
+    const [listResult,totalResult,successResult,failedResult]=await Promise.all([
+      client.from("school_admin_login_attempts").select("identifier_type,succeeded,failure_code,attempted_at").order("attempted_at",{ascending:false}).limit(40),
+      client.from("school_admin_login_attempts").select("id",{count:"exact",head:true}).gte("attempted_at",since),
+      client.from("school_admin_login_attempts").select("id",{count:"exact",head:true}).eq("succeeded",true).gte("attempted_at",since),
+      client.from("school_admin_login_attempts").select("id",{count:"exact",head:true}).eq("succeeded",false).gte("attempted_at",since)
+    ]);
+    const error=listResult.error||totalResult.error||successResult.error||failedResult.error;
     if(error){summary.textContent="تعذر تحميل مؤشرات الدخول: "+error.message;box.replaceChildren();return;}
-    const rows=data||[],since=Date.now()-24*60*60*1000;
-    const lastDay=rows.filter(row=>new Date(row.attempted_at).getTime()>=since);
-    const failed=lastDay.filter(row=>!row.succeeded).length;
-    const succeeded=lastDay.filter(row=>row.succeeded).length;
+    const rows=listResult.data||[];
     summary.replaceChildren(
-      el("span","admin-monitor-pill","محاولات آخر 24 ساعة: "+lastDay.length),
-      el("span","admin-monitor-pill is-success","دخول ناجح: "+succeeded),
-      el("span","admin-monitor-pill is-warning","محاولات فاشلة: "+failed)
+      el("span","admin-monitor-pill","محاولات آخر 24 ساعة: "+(totalResult.count||0)),
+      el("span","admin-monitor-pill is-success","دخول ناجح: "+(successResult.count||0)),
+      el("span","admin-monitor-pill is-warning","محاولات فاشلة: "+(failedResult.count||0))
     );
     box.replaceChildren();
     if(!rows.length){box.textContent="لا توجد محاولات مسجلة حتى الآن.";return;}
-    rows.slice(0,40).forEach(item=>{
+    rows.forEach(item=>{
       const row=el("article","news-item");
       const status=item.succeeded?"دخول ناجح":"محاولة مرفوضة";
       row.append(el("b","",status+" • "+(item.identifier_type==="email"?"بريد إلكتروني":"اسم مستخدم")),
