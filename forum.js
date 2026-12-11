@@ -19,6 +19,7 @@ async function init(){
  const {data:s}=await db.from("school_forum_settings").select("*").eq("id",1).single();settings=s;
  if(!settings){gateView("تعذر تحميل إعدادات المنتدى","حاول تحديث الصفحة لاحقًا.");return;}
  $("forumRulesText").textContent=settings.rules;
+ $("forumTitle").textContent=settings.forum_name||"منتدى طلاب مدرسة الحسينية الثانوية العسكرية";
  if(!settings.is_open&&user.app_metadata?.role!=="admin"){gateView("المنتدى مغلق حاليًا","أوقفت إدارة المدرسة المنتدى مؤقتًا. تابع الإعلانات لمعرفة موعد إعادة فتحه.");return;}
  if(user.app_metadata?.role!=="admin"){
    const {data:m}=await db.from("school_forum_members").select("*").eq("user_id",user.id).maybeSingle();member=m;
@@ -40,8 +41,7 @@ async function init(){
  $("forumRefresh").addEventListener("click",loadMessages);
  $("forumMessageForm").addEventListener("submit",async event=>{event.preventDefault();const body=$("forumMessageInput").value.trim();if(!body)return;const button=event.currentTarget.querySelector("button");button.disabled=true;const {error}=await db.from("school_forum_messages").insert({user_id:user.id,body,parent_id:null});button.disabled=false;if(error){updateStatus("تعذر نشر الرسالة. قد تكون الدردشة مغلقة أو صلاحيتك محدودة.",true);return;}event.currentTarget.reset();updateStatus("تم نشر رسالتك.");});
  await Promise.all([loadMessages(),loadNotifications()]);
- channel=db.channel("school-forum-live").on("postgres_changes",{event:"*",schema:"public",table:"school_forum_messages"},()=>loadMessages()).on("postgres_changes",{event:"*",schema:"public",table:"school_forum_reactions"},()=>loadMessages()).subscribe();
- channel.on("postgres_changes",{event:"UPDATE",schema:"public",table:"school_forum_settings",filter:"id=eq.1"},()=>location.reload()).subscribe();
+ channel=db.channel("school-forum-live").on("postgres_changes",{event:"*",schema:"public",table:"school_forum_messages"},()=>loadMessages()).on("postgres_changes",{event:"*",schema:"public",table:"school_forum_reactions"},()=>loadMessages()).on("postgres_changes",{event:"UPDATE",schema:"public",table:"school_forum_settings",filter:"id=eq.1"},()=>location.reload()).subscribe();
  notificationChannel=db.channel("school-forum-notifications-"+user.id).on("postgres_changes",{event:"INSERT",schema:"public",table:"school_forum_notifications",filter:"recipient_id=eq."+user.id},payload=>{loadNotifications();notify(payload.new);}).subscribe();
 }
 async function loadMember(){const {data}=await db.from("school_forum_members").select("*").eq("user_id",user.id).maybeSingle();member=data;await init();}
