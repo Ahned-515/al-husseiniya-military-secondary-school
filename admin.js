@@ -890,12 +890,24 @@
       const {data:activeCount,error:activeError}=await client.rpc("get_school_active_users_count");
       results.push({label:"المستخدمون النشطون خلال آخر 30 يومًا",icon:"🟢",count:activeCount??0,error:activeError});
     }
+    const schoolToday=new Intl.DateTimeFormat("en-CA",{timeZone:"Africa/Cairo",year:"numeric",month:"2-digit",day:"2-digit"}).format(new Date());
+    const attendanceStatuses=[
+      ["الحاضرون اليوم","present","✅"],
+      ["الغائبون اليوم","absent","⛔"],
+      ["المتأخرون اليوم","late","⏰"],
+      ["الحضور بعذر اليوم","excused","📝"]
+    ];
+    const todayAttendance=await Promise.all(attendanceStatuses.map(async([label,status,icon])=>{
+      const {count,error}=await client.from("school_attendance").select("id",{count:"exact",head:true}).eq("attendance_date",schoolToday).eq("status",status);
+      return {label,icon,count:count??0,error};
+    }));
+    results.push(...todayAttendance);
     const failed=results.filter(x=>x.error);
     count.textContent=failed.length?("تعذر قراءة "+failed.length+" مؤشرات"):"مؤشرات مباشرة من قاعدة البيانات";
     const grid=el("div","admin-stats-room-grid");
     results.forEach(item=>{const card=el("article","admin-stat-card");card.append(el("span","admin-stat-icon",item.icon),el("b","",item.error?"—":Number(item.count).toLocaleString("ar-EG")),el("small","",item.label));if(item.error)card.title="تعذر تحميل هذا المؤشر بسبب صلاحيات الجدول أو الاتصال";grid.append(card);});
     const refresh=el("button","secondary-btn","↻ تحديث الإحصائيات");refresh.type="button";refresh.onclick=loadStatsModule;
-    const note=el("p","admin-stats-note","الأرقام تُحسب مباشرة من قاعدة البيانات وقت فتح الغرفة. المستخدم النشط هو حساب طالب أو ولي أمر أو معلم معتمد سجّل الدخول خلال آخر 30 يومًا. لا يشمل المؤشر زيارات الموقع أو الزوار غير المسجلين.");
+    const note=el("p","admin-stats-note","الأرقام تُحسب مباشرة من قاعدة البيانات وقت فتح الغرفة. مؤشرات الحضور تخص تاريخ اليوم حسب توقيت القاهرة، وتشمل الحضور والغياب والتأخير والحضور بعذر. المستخدم النشط هو حساب طالب أو ولي أمر أو معلم معتمد سجّل الدخول خلال آخر 30 يومًا؛ ولا يشمل زيارات الموقع أو الزوار غير المسجلين.");
     list.replaceChildren(refresh,grid,note);
   }
   async function loadLeadershipManager() {
