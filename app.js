@@ -237,6 +237,49 @@ if ('IntersectionObserver' in window && !window.matchMedia('(prefers-reduced-mot
   const showEmpty = (target,message) => { if(target){target.replaceChildren(node("div","public-data-empty",message));} };
   const safeDate = value => value ? new Date(value).toLocaleString("ar-EG",{dateStyle:"medium",timeStyle:"short"}) : "لم يحدد الموعد";
 
+  const sectionRows = await db.from("school_site_sections").select("section_key,page_path,is_visible");
+  if(!sectionRows.error && sectionRows.data){
+    const currentPage=(window.location.pathname.split("/").pop()||"index.html").toLowerCase();
+    const homeSelectors={
+      home_intro:".home-intro",home_services:".home-services-section",school_life:".school-life-section",
+      school_leadership:".school-leadership-section",education_links:".education-links-section",
+      student_gateway:".student-gateway-section",home_news:".home-news-section",site_designer:".site-designer-section"
+    };
+    sectionRows.data.forEach(section=>{
+      if(section.is_visible)return;
+      if(section.page_path==="index.html" && currentPage==="index.html"){
+        const target=document.querySelector(homeSelectors[section.section_key]||"");
+        if(target)target.hidden=true;
+      }else if(section.page_path===currentPage && currentPage!=="index.html"){
+        document.querySelectorAll("main .section").forEach(target=>target.hidden=true);
+      }
+      document.querySelectorAll("#nav a").forEach(link=>{
+        const href=(link.getAttribute("href")||"").split("#")[0];
+        if(section.page_path!=="index.html" && href===section.page_path)link.hidden=true;
+      });
+    });
+  }
+
+  const publicResultFiles=document.getElementById("publicResultFiles");
+  if(publicResultFiles){
+    const {data:files,error:fileError}=await db.from("school_result_files").select("id,title,academic_year,file_name,public_url,created_at").eq("is_published",true).order("created_at",{ascending:false}).limit(30);
+    if(fileError || !files?.length){
+      publicResultFiles.replaceChildren(node("p","public-data-empty",fileError?"تعذر تحميل ملفات النتائج حاليًا.":"لا توجد ملفات نتائج منشورة للتنزيل حاليًا."));
+    }else{
+      publicResultFiles.replaceChildren(...files.map(item=>{
+        const card=node("article","public-result-file-card");
+        const info=node("div","public-result-file-info");
+        info.append(node("b","",item.title),node("small","",item.academic_year+" • "+item.file_name));
+        const link=node("a","button button-primary","⬇ تحميل الملف");
+        link.href=item.public_url+"?download="+encodeURIComponent(item.file_name);
+        link.setAttribute("download",item.file_name);
+        link.setAttribute("aria-label","تحميل "+item.title);
+        card.append(info,link);return card;
+      }));
+    }
+  }
+
+
   const settingsTarget = await db.from("school_settings").select("school_name,official_email,whatsapp,facebook_url,address,study_hours,principal_name,vice_principal_name,military_commander_name,description,logo_url,hero_image_url,manager_image_url,military_commander_image_url,director_general_name,director_general_image_url,directorate_female_deputy_name,directorate_female_deputy_image_url,directorate_male_deputy_name,directorate_male_deputy_image_url,vice_principal_image_url,developer_name,developer_title,developer_bio,developer_image_url,developer_website_url,developer_github_url,developer_email").eq("id",true).maybeSingle();
   if(settingsTarget.data){
     const s=settingsTarget.data;
@@ -523,7 +566,7 @@ if ('IntersectionObserver' in window && !window.matchMedia('(prefers-reduced-mot
   const button=document.getElementById("languageBtn");
   if(!button)return;
   const navEnglish={
-    "#about":"About","#services":"Services","#teachers":"Teachers","#calendar":"Calendar",
+    "#about":"About","#services":"Services","#teachers":"School Leadership","#calendar":"Calendar",
     "#notifications":"Notifications","#militaryArchive":"Military Archive","#student-corner":"Student Corner","#faq":"FAQ","#activities":"Activities","#gallery":"Gallery",
     "#news":"News","#timetable":"Timetable","#library":"Library","#results":"Results",
     "portal.html":"Student Portal","#contact":"Contact"
@@ -537,7 +580,7 @@ if ('IntersectionObserver' in window && !window.matchMedia('(prefers-reduced-mot
     "استكشف الخدمات":"Explore Services","تعرّف على المدرسة":"About the School",
     "مدرستنا… بيئة للتعلم والتميز":"Our School — A Place to Learn and Excel",
     "الخدمات والمنصات الإلكترونية":"Educational Services & Platforms",
-    "هيئة التدريس":"Teaching Staff","التقويم المدرسي":"School Calendar",
+    "القيادات المدرسية":"School Leadership","باقي المعلمين":"Teaching Staff","التقويم المدرسي":"School Calendar",
     "ركن الطالب":"Student Corner","الأسئلة الشائعة":"Frequently Asked Questions",
     "مساحات للمعرفة والمشاركة":"Learning and Participation",
     "معرض الصور والفعاليات":"Photo Gallery and Events",
