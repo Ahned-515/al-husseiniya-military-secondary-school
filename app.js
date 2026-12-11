@@ -261,23 +261,37 @@ if ('IntersectionObserver' in window && !window.matchMedia('(prefers-reduced-mot
     });
   }
 
-  const publicResultFiles=document.getElementById("publicResultFiles");
-  if(publicResultFiles){
-    const {data:files,error:fileError}=await db.from("school_result_files").select("id,title,academic_year,file_name,public_url,created_at").eq("is_published",true).order("created_at",{ascending:false}).limit(30);
-    if(fileError || !files?.length){
-      publicResultFiles.replaceChildren(node("p","public-data-empty",fileError?"تعذر تحميل ملفات النتائج حاليًا.":"لا توجد ملفات نتائج منشورة للتنزيل حاليًا."));
-    }else{
-      publicResultFiles.replaceChildren(...files.map(item=>{
-        const card=node("article","public-result-file-card");
-        const info=node("div","public-result-file-info");
-        info.append(node("b","",item.title),node("small","",item.academic_year+" • "+item.file_name));
-        const link=node("a","button button-primary","⬇ تحميل الملف");
-        link.href=item.public_url+"?download="+encodeURIComponent(item.file_name);
-        link.setAttribute("download",item.file_name);
-        link.setAttribute("aria-label","تحميل "+item.title);
-        card.append(info,link);return card;
-      }));
-    }
+  const publicResultForm=document.getElementById("publicResultForm");
+  if(publicResultForm){
+    const nameInput=document.getElementById("resultStudentName");
+    const seatInput=document.getElementById("resultSeatNumber");
+    const statusBox=document.getElementById("publicResultStatus");
+    const output=document.getElementById("publicResultOutput");
+    publicResultForm.addEventListener("submit",async event=>{
+      event.preventDefault();
+      const studentName=nameInput.value.trim();
+      const seatNumber=seatInput.value.trim();
+      const button=publicResultForm.querySelector('button[type="submit"]');
+      output.hidden=true;output.replaceChildren();
+      button.disabled=true;statusBox.textContent="جارٍ البحث عن نتيجتك…";
+      const {data,error}=await db.rpc("lookup_school_student_result",{p_student_name:studentName,p_seat_number:seatNumber});
+      button.disabled=false;
+      if(error){statusBox.textContent="تعذر الاستعلام حاليًا. حاول مرة أخرى بعد قليل.";return;}
+      const result=Array.isArray(data)?data[0]:data;
+      if(!result?.ok){statusBox.textContent=result?.message||"لم يتم العثور على نتيجة مطابقة.";return;}
+      statusBox.textContent="تم العثور على نتيجتك بنجاح.";
+      const heading=node("div","result-student-heading");
+      heading.append(node("span","result-success-badge","✓ نتيجة معتمدة"),node("h3","",result.student_name),node("p","",result.exam_title+" • "+result.academic_year),node("small","","رقم الجلوس: "+result.seat_number));
+      const grades=node("div","result-grades-grid");
+      const gradeEntries=Object.entries(result.grades||{}).filter(([key,value])=>String(key).trim()&&value!==null&&value!==undefined&&String(value).trim()!=="");
+      gradeEntries.forEach(([key,value])=>{
+        const item=node("div","result-grade-item");
+        item.append(node("span","",key),node("b","",String(value)));
+        grades.append(item);
+      });
+      if(!gradeEntries.length)grades.append(node("p","public-data-empty","لم تُسجل تفاصيل درجات في كشف النتائج."));
+      output.append(heading,grades);output.hidden=false;
+    });
   }
 
 
