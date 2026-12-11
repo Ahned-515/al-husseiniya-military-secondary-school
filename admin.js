@@ -260,21 +260,19 @@
     button.disabled = true;
     setStatus("جارٍ التحقق من بيانات الدخول…");
     const identity = $("email").value.trim();
-    let data, error;
-    if (identity.includes("@")) {
-      ({ data, error } = await client.auth.signInWithPassword({ email: identity, password: $("password").value }));
-    } else {
-      const result = await client.functions.invoke("school-username-login", { body: { username: identity, password: $("password").value } });
-      error = result.error;
-      if (!error && result.data?.session) {
-        const sessionResult = await client.auth.setSession(result.data.session);
-        error = sessionResult.error;
-        data = { user: sessionResult.data?.user || result.data.session.user };
-      } else if (!error) error = new Error(result.data?.error || "تعذر تسجيل الدخول.");
-    }
+    const result = await client.functions.invoke("school-username-login", {
+      body: { identity, password: $("password").value }
+    });
     button.disabled = false;
-    if (error) return setStatus(error.message || "تعذر تسجيل الدخول. تحقق من البيانات.", true);
-    await enterDashboard(data.user);
+    if (result.error || !result.data?.session) {
+      const message = result.data?.error || (result.error?.context?.status === 429
+        ? "تم إيقاف المحاولة مؤقتًا لكثرة المحاولات. حاول بعد 15 دقيقة."
+        : "تعذر تسجيل الدخول. تحقق من البيانات أو حاول لاحقًا.");
+      return setStatus(message, true);
+    }
+    const sessionResult = await client.auth.setSession(result.data.session);
+    if (sessionResult.error) return setStatus("تعذر إنشاء جلسة آمنة. حاول مرة أخرى.", true);
+    await enterDashboard(sessionResult.data?.user || result.data.session.user);
   });
 
   const newsStatus = $("newsStatus");
@@ -1910,12 +1908,38 @@
     await loadStaffAccounts();
   });
   async function loadActivityLog(){
-    const box=$("activityLogList");box.textContent="جارٍ تحميل سجل النشاط…";
-    const {data,error}=await client.from("school_admin_activity").select("id,actor_name,action,section,description,details,created_at").order("created_at",{ascending:false}).limit(150);
-    if(error){box.textContent="تعذر تحميل السجل: "+error.message;return;}
+    const box=$("activityLogList"),summary=$("staffActivitySummary");
+    box.textContent="جارٍ تحميل سجل النشاط…";
+    const {data,error}=await client.from("school_admin_activity")
+      .select("id,actor_name,action,section,description,details,created_at")
+      .order("created_at",{ascending:false}).limit(500);
+    if(error){box.textContent="تعذر تحميل السجل: "+error.message;if(summary)summary.textContent="تعذر إعداد تقرير نشاط المسؤولين.";return;}
+    const rows=data||[];
+    const since=Date.now()-7*24*60*60*1000;
+    const recent=rows.filter(item=>new Date(item.created_at).getTime()>=since);
+    const byActor=new Map();
+    recent.forEach(item=>{
+      const name=item.actor_name||"مسؤول غير محدد";
+      const value=byActor.get(name)||{total:0,add:0,edit:0,remove:0};
+      value.total++;
+      if(item.action==="إضافة")value.add++;
+      else if(item.action==="تعديل")value.edit++;
+      else if(item.action==="حذف")value.remove++;
+      byActor.set(name,value);
+    });
+    if(summary){
+      summary.replaceChildren();
+      if(!byActor.size)summary.append(el("p","admin-monitor-note","لا توجد عمليات مسجلة خلال آخر 7 أيام."));
+      [...byActor.entries()].sort((a,b)=>b[1].total-a[1].total).forEach(([name,v])=>{
+        const card=el("article","admin-monitor-card");
+        card.append(el("b","",name),el("strong","","إجمالي العمليات: "+v.total),
+          el("small","","إضافة: "+v.add+" • تعديل: "+v.edit+" • حذف: "+v.remove));
+        summary.append(card);
+      });
+    }
     box.replaceChildren();
-    if(!data.length){box.textContent="لا توجد عمليات مسجلة بعد.";return;}
-    data.forEach(item=>{
+    if(!rows.length){box.textContent="لا توجد عمليات مسجلة بعد.";return;}
+    rows.forEach(item=>{
       const row=el("article","news-item");
       const date=new Date(item.created_at).toLocaleString("ar-EG");
       row.append(el("b","",item.actor_name+" • "+item.action),el("p","",item.description));
@@ -1929,7 +1953,37 @@
       box.append(row);
     });
   }
-  $("refreshActivityLog")?.addEventListener("click",loadActivityLog);
+  async function loadLoginAttempts(){
+    const summary=$("loginAttemptsSummary"),box=$("loginAttemptsList");
+    if(!summary||!box)return;
+    summary.textContent="جارٍ تحميل مؤشرات تسجيل الدخول…";
+    box.textContent="جارٍ تحميل السجل…";
+    const {data,error}=await client.from("school_admin_login_attempts")
+      .select("identifier_type,succeeded,failure_code,attempted_at")
+      .order("attempted_at",{ascending:false}).limit(100);
+    if(error){summary.textContent="تعذر تحميل مؤشرات الدخول: "+error.message;box.replaceChildren();return;}
+    const rows=data||[],since=Date.now()-24*60*60*1000;
+    const lastDay=rows.filter(row=>new Date(row.attempted_at).getTime()>=since);
+    const failed=lastDay.filter(row=>!row.succeeded).length;
+    const succeeded=lastDay.filter(row=>row.succeeded).length;
+    summary.replaceChildren(
+      el("span","admin-monitor-pill","محاولات آخر 24 ساعة: "+lastDay.length),
+      el("span","admin-monitor-pill is-success","دخول ناجح: "+succeeded),
+      el("span","admin-monitor-pill is-warning","محاولات فاشلة: "+failed)
+    );
+    box.replaceChildren();
+    if(!rows.length){box.textContent="لا توجد محاولات مسجلة حتى الآن.";return;}
+    rows.slice(0,40).forEach(item=>{
+      const row=el("article","news-item");
+      const status=item.succeeded?"دخول ناجح":"محاولة مرفوضة";
+      row.append(el("b","",status+" • "+(item.identifier_type==="email"?"بريد إلكتروني":"اسم مستخدم")),
+        el("small","",new Date(item.attempted_at).toLocaleString("ar-EG")));
+      if(!item.succeeded)row.append(el("small","",item.failure_code==="not_admin"?"الحساب غير مصرح له":"بيانات دخول غير صحيحة"));
+      box.append(row);
+    });
+  }
+  async function refreshMonitoringRoom(){await Promise.all([loadActivityLog(),loadLoginAttempts()]);}
+  $("refreshActivityLog")?.addEventListener("click",refreshMonitoringRoom);
 
   $("logoutBtn").addEventListener("click", async () => {
     if (client) await client.auth.signOut();
