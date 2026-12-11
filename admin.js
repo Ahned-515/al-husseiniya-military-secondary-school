@@ -422,46 +422,96 @@
 
   $("galleryForm")?.addEventListener("submit", async event => {
     event.preventDefault();
-    if (!client || !currentUser) return;
-    const files = Array.from($("galleryFiles").files || []);
-    if (!files.length) return setGalleryStatus("اختر صورة أو فيديو واحدًا على الأقل.", true);
-    if (files.some(file => { const image = ["image/jpeg","image/png","image/webp","image/gif"].includes(file.type); const video = ["video/mp4","video/webm"].includes(file.type); return (!image && !video) || file.size > (video ? 100 : 10) * 1024 * 1024; })) {
-      return setGalleryStatus("الصور حتى 10 ميجابايت والفيديوهات MP4/WEBM حتى 100 ميجابايت.", true);
+    if (!client || !currentUser) {
+      setGalleryStatus("انتهت جلسة الدخول. سجّل الدخول مرة أخرى ثم حاول.", true);
+      return;
     }
-    const button = event.currentTarget.querySelector('button[type="submit"]');
-    button.disabled = true;
-    let saved = 0;
+
+    const form = event.currentTarget;
+    const files = Array.from($("galleryFiles")?.files || []);
+    if (!files.length) {
+      setGalleryStatus("اختر صورة أو فيديو واحدًا على الأقل.", true);
+      return;
+    }
+
+    const invalidFile = files.find(file => {
+      const image = ["image/jpeg", "image/png", "image/webp", "image/gif"].includes(file.type);
+      const video = ["video/mp4", "video/webm"].includes(file.type);
+      return (!image && !video) || file.size > (video ? 100 : 10) * 1024 * 1024;
+    });
+    if (invalidFile) {
+      setGalleryStatus("الملف " + invalidFile.name + " غير مدعوم أو يتجاوز الحد المسموح. الصور حتى 10 ميجابايت والفيديوهات حتى 100 ميجابايت.", true);
+      return;
+    }
+
+    const button = form.querySelector('button[type="submit"]');
     const title = $("galleryTitle").value.trim();
     const caption = $("galleryCaption").value.trim();
     const published = $("galleryPublished").checked;
-    for (const file of files) {
-      setGalleryStatus("جارٍ رفع الملف " + (saved + 1) + " من " + files.length + "…");
-      const isVideo = file.type.startsWith("video/");
-      const extension = file.type === "image/jpeg" ? "jpg" : file.type.split("/")[1];
-      const path = "uploads/" + crypto.randomUUID() + "." + extension;
-      const { error: uploadError } = await client.storage.from(galleryBucket).upload(path, file, { contentType: file.type, upsert: false });
-      if (uploadError) {
-        setGalleryStatus("تعذر رفع إحدى الصور: " + uploadError.message, true);
-        break;
-      }
-      const { error: rowError } = await client.from("school_gallery").insert({
-        title, caption, storage_path: path, media_type: isVideo ? "video" : "image", is_published: published, created_by: currentUser.id
-      });
-      if (rowError) {
-        await client.storage.from(galleryBucket).remove([path]);
-        setGalleryStatus("رُفعت الصورة لكن تعذر حفظ بياناتها: " + rowError.message, true);
-        break;
-      }
-      saved++;
+    let saved = 0;
+    let failed = false;
+    if (button) {
+      button.disabled = true;
+      button.textContent = "جارٍ رفع الملفات…";
     }
-    button.disabled = false;
-    if (saved) {
-      $("galleryForm").reset();
-      setGalleryStatus("تم حفظ " + saved + " ملف وسائط بنجاح.");
+
+    try {
+      for (const file of files) {
+        setGalleryStatus("جارٍ رفع الملف " + (saved + 1) + " من " + files.length + "…");
+        const isVideo = file.type.startsWith("video/");
+        const extension = file.type === "image/jpeg" ? "jpg" : file.type.split("/")[1];
+        const uniqueId = globalThis.crypto?.randomUUID
+          ? globalThis.crypto.randomUUID()
+          : Date.now().toString(36) + "-" + Math.random().toString(36).slice(2);
+        const path = "uploads/" + uniqueId + "." + extension;
+
+        const { error: uploadError } = await client.storage.from(galleryBucket).upload(path, file, {
+          contentType: file.type,
+          upsert: false
+        });
+        if (uploadError) {
+          failed = true;
+          setGalleryStatus("تعذر رفع الملف: " + uploadError.message, true);
+          break;
+        }
+
+        const { error: rowError } = await client.from("school_gallery").insert({
+          title,
+          caption,
+          storage_path: path,
+          media_type: isVideo ? "video" : "image",
+          is_published: published,
+          created_by: currentUser.id
+        });
+        if (rowError) {
+          await client.storage.from(galleryBucket).remove([path]);
+          failed = true;
+          setGalleryStatus("تم رفع الملف مؤقتًا لكن تعذر حفظ بياناته: " + rowError.message, true);
+          break;
+        }
+        saved++;
+      }
+    } catch (error) {
+      failed = true;
+      console.error("Gallery upload failed:", error);
+      setGalleryStatus("حدث خطأ غير متوقع أثناء الرفع: " + (error?.message || "يرجى المحاولة مرة أخرى."), true);
+    } finally {
+      if (button) {
+        button.disabled = false;
+        button.textContent = "رفع الصور وحفظها";
+      }
+    }
+
+    if (saved > 0) {
+      form.reset();
       await loadGallery();
+      if (failed) {
+        setGalleryStatus("تم حفظ " + saved + " ملف بنجاح، لكن تعذر إكمال بقية الملفات. راجع رسالة الخطأ السابقة.", true);
+      } else {
+        setGalleryStatus("تم حفظ " + saved + " ملف وسائط بنجاح.");
+      }
     }
   });
-
 
 
   const modulePanel = $("modulePanel");
