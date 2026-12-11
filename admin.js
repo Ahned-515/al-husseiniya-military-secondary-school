@@ -233,7 +233,7 @@
         });
       }
       const failed=results.filter(item=>item.error);
-      if(failed.length)target.append(el("p","overview-note","بعض المؤشرات لم تُحمّل بسبب إعدادات قاعدة البيانات أو الصلاحيات؛ راجع القسم المعني."));
+      if(failed.length)target.append(el("p","overview-note","⚠️ تعذر تحميل بعض مؤشرات لوحة المتابعة: "+failed.map(item=>item.title).join("، ")+" — راجع صلاحيات قاعدة البيانات والاتصال ثم أعد فتح اللوحة."));
     }
     const updated=$("overviewUpdated");
     if(updated)updated.textContent="آخر تحديث: "+new Date().toLocaleTimeString("ar-EG",{hour:"2-digit",minute:"2-digit"});
@@ -1911,7 +1911,7 @@
     const box=$("activityLogList"),summary=$("staffActivitySummary");
     box.textContent="جارٍ تحميل سجل النشاط…";
     const {data,error}=await client.from("school_admin_activity")
-      .select("id,actor_name,action,section,description,details,created_at")
+      .select("id,actor_name,action,section,target_table,description,details,created_at")
       .order("created_at",{ascending:false}).limit(500);
     if(error){box.textContent="تعذر تحميل السجل: "+error.message;if(summary)summary.textContent="تعذر إعداد تقرير نشاط المسؤولين.";return;}
     const rows=data||[];
@@ -1935,6 +1935,22 @@
         card.append(el("b","",name),el("strong","","إجمالي العمليات: "+v.total),
           el("small","","إضافة: "+v.add+" • تعديل: "+v.edit+" • حذف: "+v.remove));
         summary.append(card);
+      });
+    }
+    const sensitiveBox=$("sensitiveActivityList");
+    if(sensitiveBox){
+      sensitiveBox.replaceChildren();
+      const sensitiveTables=new Set(["school_attendance","school_result_batches","school_complaints","school_service_requests"]);
+      const sensitiveRows=rows.filter(item=>sensitiveTables.has(item.target_table));
+      if(!sensitiveRows.length)sensitiveBox.append(el("p","admin-monitor-note","لا توجد تغييرات حساسة مسجلة ضمن آخر 500 عملية."));
+      sensitiveRows.slice(0,100).forEach(item=>{
+        const row=el("article","news-item");
+        const labels={school_attendance:"الحضور والغياب",school_result_batches:"كشوف النتائج",school_complaints:"الشكاوى والمقترحات",school_service_requests:"طلبات الخدمات"};
+        const changed=item.details?.changed_columns||[];
+        row.append(el("b","",item.actor_name+" • "+item.action+" — "+(labels[item.target_table]||"قسم حساس")));
+        if(changed.length)row.append(el("small","", "الحقول المتأثرة: "+changed.join("، ")));
+        row.append(el("small","",new Date(item.created_at).toLocaleString("ar-EG")));
+        sensitiveBox.append(row);
       });
     }
     box.replaceChildren();
