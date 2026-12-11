@@ -253,3 +253,7 @@ body.dark .overview-shortcut{background:#172a3c;color:var(--ink)}
  .result-file-upload-form{grid-template-columns:1fr}
  .section-visibility-row,.result-file-admin-row{padding:12px;gap:8px}
 }
+
+.sidebar-search{width:100%;margin:10px 0 4px;padding:10px 12px;border:1px solid #ffffff26;border-radius:10px;background:#ffffff0d;color:#fff;font:600 11px Cairo;outline:none}
+.sidebar-search::placeholder{color:#a9bac8}.sidebar-search:focus{border-color:var(--gold);background:#ffffff14}
+.sidebar .side-label{font-size:10px;letter-spacing:.2px;padding-inline:7px}
