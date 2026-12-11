@@ -1596,3 +1596,27 @@ body.dark #publicTeachers .teacher-card b{color:#f0cb78}
 @media(prefers-reduced-motion:reduce){
   #publicTeachers .teacher-photo{animation:none}
 }
+
+/* Teacher directory search and subject filters */
+.teacher-directory-tools{
+  max-width:920px;margin:0 auto 22px;padding:18px;
+  display:grid;grid-template-columns:minmax(0,1.4fr) minmax(180px,.8fr);
+  gap:12px;background:var(--card);border:1px solid var(--line);
+  border-radius:16px;box-shadow:var(--shadow)
+}
+.teacher-directory-tools label{display:grid;gap:7px;color:var(--navy);font-size:12px;font-weight:800}
+.teacher-directory-tools input,.teacher-directory-tools select{
+  width:100%;min-width:0;min-height:46px;padding:10px 13px;
+  color:var(--text);background:var(--soft);border:1px solid var(--line);
+  border-radius:11px;font:inherit;outline:none
+}
+.teacher-directory-tools input:focus,.teacher-directory-tools select:focus{
+  border-color:var(--gold);box-shadow:0 0 0 3px #d4ad6026
+}
+.teacher-results-count{grid-column:1/-1;margin:0;color:var(--muted);font-size:12px}
+#publicTeachers .teacher-card[hidden]{display:none!important}
+.teacher-filter-empty{grid-column:1/-1;padding:22px;text-align:center;color:var(--muted);background:var(--card);border:1px dashed var(--gold);border-radius:14px}
+@media(max-width:560px){
+ .teacher-directory-tools{grid-template-columns:1fr;padding:13px;gap:10px}
+ .teacher-results-count{grid-column:auto}
+}
