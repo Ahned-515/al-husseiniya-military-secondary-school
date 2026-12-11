@@ -572,7 +572,7 @@ if ('IntersectionObserver' in window && !window.matchMedia('(prefers-reduced-mot
   });
   window.addEventListener("appinstalled",()=>{button.hidden=true;});
   if("serviceWorker" in navigator){
-    window.addEventListener("load",()=>navigator.serviceWorker.register("./sw.js?v=20261211-forum-v1").catch(error=>console.warn("Offline support unavailable:",error)));
+    window.addEventListener("load",()=>navigator.serviceWorker.register("./sw.js?v=20261211-forum-v2").catch(error=>console.warn("Offline support unavailable:",error)));
   }
 })();
 
@@ -584,10 +584,11 @@ if ('IntersectionObserver' in window && !window.matchMedia('(prefers-reduced-mot
     "#about":"About","#services":"Services","#teachers":"School Leadership","#calendar":"Calendar",
     "#notifications":"Notifications","#militaryArchive":"Military Archive","#student-corner":"Student Corner","#faq":"FAQ","#activities":"Activities","#gallery":"Gallery",
     "#news":"News","#timetable":"Timetable","#library":"Library","#results":"Results",
-    "portal.html":"Student Portal","#contact":"Contact"
+    "portal.html":"Student Portal","forum.html":"Student Forum","#contact":"Contact"
   };
   const textMap={
     "مدرسة الحسينية الثانوية العسكرية":"Husseiniya Military Secondary School",
+    "المنتدى الطلابي":"Student Forum",
     "انضباط • وطن • علم":"Discipline • Nation • Knowledge",
     "معًا نصنع جيلًا":"Together We Build a Generation",
     "يؤمن بالعلم والانضباط":"Driven by Knowledge and Discipline",
