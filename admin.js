@@ -671,6 +671,50 @@
     await renderBatches();
   }
 
+  async function loadForumModule(){
+    const {data:settings,error}=await client.from("school_forum_settings").select("*").eq("id",1).single();
+    if(error){moduleList.replaceChildren(el("div","empty-state","تعذر تحميل إعدادات المنتدى: "+error.message));return;}
+    const box=el("div","forum-admin-settings");
+    box.append(el("p","branding-help","تحكم في فتح المنتدى وشروط الدخول وصلاحيات المشاركة والرد والتفاعل والإشعارات."));
+    const form=document.createElement("form");form.className="news-form";
+    const field=(label,control)=>{const wrap=el("label","forum-admin-field");wrap.append(el("span","",label),control);form.append(wrap);};
+    const title=document.createElement("input");title.value=settings.forum_name;title.maxLength=160;field("اسم المنتدى",title);
+    const rules=document.createElement("textarea");rules.rows=5;rules.maxLength=5000;rules.value=settings.rules;field("شروط المنتدى",rules);
+    const toggles={is_open:"فتح المنتدى",members_only:"قصر الدخول على الأعضاء المسجلين",posting_enabled:"السماح بنشر الرسائل",replies_enabled:"السماح بالردود",reactions_enabled:"السماح بالتفاعلات",notifications_enabled:"إرسال إشعارات الرسائل"};
+    const inputs={};
+    Object.entries(toggles).forEach(([key,label])=>{const wrap=el("label","check-row");const input=document.createElement("input");input.type="checkbox";input.checked=!!settings[key];inputs[key]=input;wrap.append(input,el("span","",label));form.append(wrap);});
+    const save=el("button","primary-btn","حفظ إعدادات المنتدى");save.type="submit";form.append(save);
+    const status=el("div","status","تظهر التغييرات مباشرة في صفحة المنتدى.");
+    form.append(status);
+    form.addEventListener("submit",async e=>{e.preventDefault();save.disabled=true;const payload={forum_name:title.value.trim(),rules:rules.value.trim(),updated_by:currentUser.id};Object.entries(inputs).forEach(([k,v])=>payload[k]=v.checked);const {error:saveError}=await client.from("school_forum_settings").update(payload).eq("id",1);save.disabled=false;status.textContent=saveError?"تعذر حفظ الإعدادات: "+saveError.message:"تم حفظ إعدادات المنتدى.";});
+    box.append(form);moduleList.replaceChildren(box);
+    const {data:members, error:memberError}=await client.from("school_forum_members").select("user_id,is_banned,can_post,can_reply,can_react,joined_at").order("joined_at",{ascending:false}).limit(200);
+    const heading=el("h3","form-subtitle","إدارة أعضاء المنتدى وصلاحياتهم");
+    moduleList.append(heading);
+    if(memberError){moduleList.append(el("p","empty-state","تعذر تحميل الأعضاء: "+memberError.message));return;}
+    const ids=(members||[]).map(x=>x.user_id);
+    const {data:profiles}=ids.length?await client.from("user_profiles").select("id,display_name,grade,class_name").in("id",ids):{data:[]};
+    const people=new Map((profiles||[]).map(p=>[p.id,p]));
+    $("moduleCount").textContent=(members||[]).length+" عضو";
+    if(!members?.length){moduleList.append(el("p","empty-state","لم ينضم أي طالب إلى المنتدى حتى الآن."));return;}
+    members.forEach(member=>{
+      const person=people.get(member.user_id)||{};
+      const card=el("article","module-card forum-member-admin-card");
+      card.append(el("h3","",person.display_name||"عضو المنتدى"));
+      card.append(el("small","module-meta",(person.grade||"")+(person.class_name?" • "+person.class_name:"")));
+      const controls=el("div","forum-member-permissions");
+      const labels={is_banned:"إيقاف العضو",can_post:"نشر الرسائل",can_reply:"الردود",can_react:"التفاعلات"};
+      const checks={};
+      Object.entries(labels).forEach(([key,label])=>{const wrap=el("label","check-row");const input=document.createElement("input");input.type="checkbox";input.checked=!!member[key];checks[key]=input;wrap.append(input,el("span","",label));controls.append(wrap);});
+      const saveMember=el("button","primary-btn compact","حفظ الصلاحيات");saveMember.type="button";
+      saveMember.addEventListener("click",async()=>{saveMember.disabled=true;const payload={};Object.entries(checks).forEach(([k,v])=>payload[k]=v.checked);const {error:updateError}=await client.from("school_forum_members").update(payload).eq("user_id",member.user_id);saveMember.disabled=false;if(updateError)alert("تعذر تحديث الصلاحيات: "+updateError.message);else saveMember.textContent="تم الحفظ ✓";});
+      card.append(controls,saveMember);moduleList.append(card);
+    });
+    const deleteHeading=el("h3","form-subtitle","إدارة المشاركات");
+    const {data:posts}=await client.from("school_forum_messages").select("id,author_name,body,created_at,parent_id").order("created_at",{ascending:false}).limit(50);
+    moduleList.append(deleteHeading);
+    (posts||[]).forEach(post=>{const row=el("article","result-file-admin-row");const info=el("div","result-file-admin-info");info.append(el("b","",post.author_name),el("small","",post.parent_id?"رد على مشاركة":"مشاركة رئيسية"),el("p","",post.body.slice(0,220)));const del=el("button","delete-btn","حذف للجميع");del.type="button";del.onclick=async()=>{if(!confirm("حذف الرسالة وردودها نهائيًا من المنتدى؟"))return;const {error}=await client.from("school_forum_messages").delete().eq("id",post.id);if(error)alert("تعذر الحذف: "+error.message);else await loadForumModule();};row.append(info,del);moduleList.append(row);});
+  }
   async function loadModule(view) {
     if (!client || !currentUser) return;
     modulePanel.hidden = false;
@@ -679,7 +723,7 @@
     $("comingGrid").hidden = true;
     $("newsPanel").hidden = true;
     $("galleryPanel").hidden = true;
-    $("moduleHeading").textContent = moduleDefs[view]?.title || ({users:"حسابات المستخدمين",messages:"الشكاوى والمقترحات",developer:"قسم المطور",settings:"إعدادات المدرسة",sections:"التحكم في ظهور الأقسام",resultFiles:"استيراد كشف الدرجات"}[view] || "إدارة القسم");
+    $("moduleHeading").textContent = moduleDefs[view]?.title || ({users:"حسابات المستخدمين",messages:"الشكاوى والمقترحات",developer:"قسم المطور",settings:"إعدادات المدرسة",sections:"التحكم في ظهور الأقسام",resultFiles:"استيراد كشف الدرجات",forum:"إدارة المنتدى الطلابي"}[view] || "إدارة القسم");
     $("moduleEyebrow").textContent = "إدارة البوابة المدرسية";
     moduleList.replaceChildren(el("div","empty-state","جارٍ تحميل البيانات…"));
     moduleForm.replaceChildren();
@@ -689,6 +733,7 @@
     moduleStatus.textContent = "";
     const unionShortcut = $("unionMediaAdminShortcut");
     if (unionShortcut) unionShortcut.hidden = view !== "union";
+    if (view === "forum") return loadForumModule();
     if (view === "sections") return loadSectionsModule();
     if (view === "resultFiles") return loadResultFilesModule();
     if (view === "users") return loadUsersModule();
@@ -1126,7 +1171,7 @@
       document.querySelectorAll(".side-link").forEach(item => item.classList.remove("active"));
       button.classList.add("active");
       const view = button.dataset.view;
-      const labels = {overview:"لوحة الإدارة",notifications:"مركز الإشعارات",archive:"أرشيف الأنشطة العسكرية",attendance:"الحضور والغياب",honors:"لوحة شرف المتفوقين",homework:"الواجبات المدرسية",questions:"بنك الأسئلة",serviceRequests:"طلبات الخدمات",news:"الأخبار والإعلانات",gallery:"معرض الصور",content:"محتوى الموقع",timetable:"الجداول الدراسية",events:"الامتحانات والفعاليات",library:"المكتبة التعليمية",results:"نتائج الطلاب",resultFiles:"ملف النتائج للتحميل",sections:"التحكم في ظهور الأقسام",teachers:"القيادات المدرسية",union:"اتحاد الطلاب",users:"المستخدمون",messages:"الشكاوى والمقترحات",developer:"قسم المطور",settings:"الإعدادات"};
+      const labels = {overview:"لوحة الإدارة",notifications:"مركز الإشعارات",archive:"أرشيف الأنشطة العسكرية",attendance:"الحضور والغياب",honors:"لوحة شرف المتفوقين",homework:"الواجبات المدرسية",questions:"بنك الأسئلة",serviceRequests:"طلبات الخدمات",news:"الأخبار والإعلانات",gallery:"معرض الصور",content:"محتوى الموقع",timetable:"الجداول الدراسية",events:"الامتحانات والفعاليات",library:"المكتبة التعليمية",results:"نتائج الطلاب",resultFiles:"استيراد كشف الدرجات",forum:"إدارة المنتدى الطلابي",sections:"التحكم في ظهور الأقسام",teachers:"القيادات المدرسية",union:"اتحاد الطلاب",users:"المستخدمون",messages:"الشكاوى والمقترحات",developer:"قسم المطور",settings:"الإعدادات"};
       $("pageTitle").textContent = labels[view] || "لوحة الإدارة";
       modulePanel.hidden = true;
       $("welcomeCard").hidden = view !== "overview";
