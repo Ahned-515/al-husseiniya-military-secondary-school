@@ -108,7 +108,15 @@
   }
   async function loadAttendance(){
     const target=$("portalAttendance");if(!target)return;target.replaceChildren();
-    const {data,error}=await client.from("school_attendance").select("attendance_date,status,notes").order("attendance_date",{ascending:false}).limit(60);
+    let studentIds=[];
+    if(currentProfile.role==="student")studentIds=[currentUser.id];
+    if(currentProfile.role==="guardian"){
+      const {data:links,error:linksError}=await client.from("guardian_student_links").select("student_id").eq("guardian_id",currentUser.id).eq("status","approved");
+      if(linksError){target.textContent="تعذر تحميل بيانات الربط.";return;}
+      studentIds=(links||[]).map(link=>link.student_id);
+    }
+    if(!studentIds.length){target.textContent=currentProfile.role==="guardian"?"لا توجد حسابات طلاب مرتبطة ومعتمدة لعرض الحضور.":"لا يوجد سجل حضور لحسابك حتى الآن.";return;}
+    const {data,error}=await client.from("school_attendance").select("attendance_date,status,notes").in("student_id",studentIds).order("attendance_date",{ascending:false}).limit(60);
     if(error){target.textContent="تعذر تحميل سجل الحضور.";return;}
     if(!data?.length){target.textContent="لا يوجد سجل حضور لحسابك حتى الآن.";return;}
     data.forEach(item=>{const row=document.createElement("article");row.className="portal-message-card";const b=document.createElement("b");b.textContent=item.attendance_date;const p=document.createElement("p");p.textContent=({present:"حاضر",absent:"غائب",late:"متأخر",excused:"غياب بعذر"}[item.status]||item.status)+(item.notes?" • "+item.notes:"");row.append(b,p);target.append(row);});
@@ -175,7 +183,7 @@
   });
   async function loadGuardianLinks(){
     const target=$("guardianLinksList");target.replaceChildren();
-    const {data,error}=await client.from("guardian_student_links").select("id,status,relationship,created_at").eq("guardian_id",currentUser.id).order("created_at",{ascending:false});
+    const {data,error}=await client.from("guardian_student_links").select("id,student_id,status,relationship,created_at").eq("guardian_id",currentUser.id).order("created_at",{ascending:false});
     if(error){target.textContent="تعذر تحميل طلبات الربط.";return;}
     if(!data?.length){target.textContent="لم ترسل طلبات ربط بعد.";return;}
     const studentIds=data.map(item=>item.student_id);
