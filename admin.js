@@ -1971,6 +1971,37 @@
       box.append(row);
     });
   }
+  let loginAttemptRows=[];
+  function renderLoginAttempts(){
+    const box=$("loginAttemptsList");
+    if(!box)return;
+    const filter=$("loginAttemptFilter")?.value||"all";
+    const query=($("loginAttemptSearch")?.value||"").trim().toLowerCase();
+    const rows=loginAttemptRows.filter(item=>{
+      if(filter==="failed"&&item.succeeded)return false;
+      if(filter==="success"&&!item.succeeded)return false;
+      const ref=String(item.identifier_hash||"").slice(-8).toLowerCase();
+      return !query||ref.includes(query);
+    });
+    box.replaceChildren();
+    if(!rows.length){box.textContent="لا توجد محاولات تطابق عوامل التصفية.";return;}
+    const counts=new Map();
+    loginAttemptRows.filter(item=>!item.succeeded).forEach(item=>{
+      const key=item.identifier_hash||"unknown";
+      counts.set(key,(counts.get(key)||0)+1);
+    });
+    rows.forEach(item=>{
+      const row=el("article","news-item");
+      const ref=String(item.identifier_hash||"").slice(-8).toUpperCase()||"غير متاح";
+      const count=counts.get(item.identifier_hash)||0;
+      const status=item.succeeded?"دخول ناجح":"محاولة مرفوضة";
+      row.append(el("b",item.succeeded?"admin-login-success":"admin-login-failed",status+" • "+(item.identifier_type==="email"?"بريد إلكتروني":"اسم مستخدم")));
+      row.append(el("small","admin-login-ref","معرّف مستعار: ••••"+ref+(count>1?" • "+count+" إخفاقات مسجلة":"")));
+      if(!item.succeeded)row.append(el("small","",item.failure_code==="not_admin"?"الحساب غير مصرح له":"بيانات دخول غير صحيحة"));
+      row.append(el("small","",new Date(item.attempted_at).toLocaleString("ar-EG")));
+      box.append(row);
+    });
+  }
   async function loadLoginAttempts(){
     const summary=$("loginAttemptsSummary"),box=$("loginAttemptsList");
     if(!summary||!box)return;
@@ -1978,30 +2009,23 @@
     box.textContent="جارٍ تحميل السجل…";
     const since=new Date(Date.now()-24*60*60*1000).toISOString();
     const [listResult,totalResult,successResult,failedResult]=await Promise.all([
-      client.from("school_admin_login_attempts").select("identifier_type,succeeded,failure_code,attempted_at").order("attempted_at",{ascending:false}).limit(40),
+      client.from("school_admin_login_attempts").select("identifier_hash,identifier_type,succeeded,failure_code,attempted_at").order("attempted_at",{ascending:false}).limit(100),
       client.from("school_admin_login_attempts").select("id",{count:"exact",head:true}).gte("attempted_at",since),
       client.from("school_admin_login_attempts").select("id",{count:"exact",head:true}).eq("succeeded",true).gte("attempted_at",since),
       client.from("school_admin_login_attempts").select("id",{count:"exact",head:true}).eq("succeeded",false).gte("attempted_at",since)
     ]);
     const error=listResult.error||totalResult.error||successResult.error||failedResult.error;
     if(error){summary.textContent="تعذر تحميل مؤشرات الدخول: "+error.message;box.replaceChildren();return;}
-    const rows=listResult.data||[];
+    loginAttemptRows=listResult.data||[];
     summary.replaceChildren(
       el("span","admin-monitor-pill","محاولات آخر 24 ساعة: "+(totalResult.count||0)),
       el("span","admin-monitor-pill is-success","دخول ناجح: "+(successResult.count||0)),
       el("span","admin-monitor-pill is-warning","محاولات فاشلة: "+(failedResult.count||0))
     );
-    box.replaceChildren();
-    if(!rows.length){box.textContent="لا توجد محاولات مسجلة حتى الآن.";return;}
-    rows.forEach(item=>{
-      const row=el("article","news-item");
-      const status=item.succeeded?"دخول ناجح":"محاولة مرفوضة";
-      row.append(el("b","",status+" • "+(item.identifier_type==="email"?"بريد إلكتروني":"اسم مستخدم")),
-        el("small","",new Date(item.attempted_at).toLocaleString("ar-EG")));
-      if(!item.succeeded)row.append(el("small","",item.failure_code==="not_admin"?"الحساب غير مصرح له":"بيانات دخول غير صحيحة"));
-      box.append(row);
-    });
+    renderLoginAttempts();
   }
+  $("loginAttemptFilter")?.addEventListener("change",renderLoginAttempts);
+  $("loginAttemptSearch")?.addEventListener("input",renderLoginAttempts);
   async function refreshMonitoringRoom(){await Promise.all([loadActivityLog(),loadLoginAttempts()]);}
   $("refreshActivityLog")?.addEventListener("click",refreshMonitoringRoom);
 
