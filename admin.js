@@ -721,7 +721,7 @@
     const fileWrap=el("div","module-field"),fileLabel=el("label","","ملف درجات الطلاب");
     const file=document.createElement("input");file.type="file";file.required=true;file.accept=".xlsx,.xls,.csv";
     fileWrap.append(fileLabel,file);
-    const publishWrap=el("label","check-row"),publish=document.createElement("input");publish.type="checkbox";publish.checked=true;publishWrap.append(publish,el("span","","إتاحة الاستعلام عن النتائج فور الاستيراد"));
+    const publishWrap=el("label","check-row"),publish=document.createElement("input");publish.type="checkbox";publish.checked=false;publishWrap.append(publish,el("span","","إتاحة الاستعلام عن النتائج فور الاستيراد (اتركه غير محدد لحفظ الكشف كمسودة)"));
     const submit=el("button","primary-btn","استيراد درجات الطلاب");submit.type="submit";
     const status=el("div","status","الصيغ المدعومة: Excel أو CSV. الحد الأقصى 20 ميجابايت. لا ترفع PDF أو صورة.");
     form.append(titleWrap,yearWrap,fileWrap,publishWrap,submit,status);
@@ -785,7 +785,7 @@
         await client.from("school_result_batches").delete().eq("id",batch.id);
         submit.disabled=false;status.textContent="لم يكتمل الاستيراد وتم التراجع عن الدفعة. راجع الملف: "+saveError.message;return;
       }
-      const wasPublished=publish.checked;form.reset();year.value="2026/2027";publish.checked=true;submit.disabled=false;
+      const wasPublished=publish.checked;form.reset();year.value="2026/2027";publish.checked=false;submit.disabled=false;
       status.textContent="تم استيراد درجات "+saved+" طالب بنجاح. "+(wasPublished?"وتم إتاحة الاستعلام عنها.":"والكشف محفوظ كمسودة غير منشورة.");
       await renderBatches();
     });
