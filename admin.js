@@ -876,6 +876,7 @@
       ["المعلمون المسجلون","user_profiles",q=>q.eq("role","teacher"),"👩‍🏫"],
       ["إجمالي الأخبار","school_news",null,"📰"],
       ["الأخبار المنشورة","school_news",q=>q.eq("is_published",true),"📢"],
+      ["مسودات الأخبار","school_news",q=>q.eq("is_published",false),"📝"],
       ["ملفات معرض الصور","school_gallery",null,"🖼️"],
       ["الفعاليات المنشورة","school_events",q=>q.eq("is_published",true),"📅"],
       ["أعضاء المنتدى","school_forum_members",q=>q.eq("is_banned",false),"💬"],
@@ -948,13 +949,66 @@
         weeklyAttendancePanel.append(chart,el("p","admin-stats-note","نسبة الانتظام = (الحاضرون + المتأخرون) ÷ (الحاضرون + المتأخرون + الغائبون). حالات الغياب بعذر مستبعدة من المقام. الأيام بلا سجلات تظهر 0%."));
       }
     }
+    let newsPerformancePanel=null;
+    {
+      const [year,month,day]=schoolToday.split("-").map(Number);
+      const todayUtc=new Date(Date.UTC(year,month-1,day));
+      const newsStart=new Date(todayUtc);
+      newsStart.setUTCDate(newsStart.getUTCDate()-6);
+      const queryFrom=new Date(newsStart.getTime()-24*60*60*1000);
+      const {data:newsRows,error:newsError}=await client.from("school_news")
+        .select("created_at,is_published")
+        .gte("created_at",queryFrom.toISOString())
+        .order("created_at",{ascending:true})
+        .limit(1000);
+      newsPerformancePanel=el("section","admin-news-performance");
+      newsPerformancePanel.append(el("h3","","أداء الأخبار والإعلانات — آخر 7 أيام"));
+      if(newsError){
+        newsPerformancePanel.append(el("p","admin-stats-note","تعذر تحميل تحليل الأخبار: "+newsError.message));
+      }else{
+        const dateKey=value=>new Intl.DateTimeFormat("en-CA",{timeZone:"Africa/Cairo",year:"numeric",month:"2-digit",day:"2-digit"}).format(new Date(value));
+        const days=[];
+        for(let offset=0;offset<7;offset++){
+          const date=new Date(newsStart);
+          date.setUTCDate(date.getUTCDate()+offset);
+          const key=date.toISOString().slice(0,10);
+          const rows=(newsRows||[]).filter(row=>dateKey(row.created_at)===key);
+          days.push({key,total:rows.length,published:rows.filter(row=>row.is_published).length,drafts:rows.filter(row=>!row.is_published).length});
+        }
+        const maxTotal=Math.max(1,...days.map(day=>day.total));
+        const chart=el("div","admin-news-chart");
+        days.forEach(dayData=>{
+          const column=el("div","admin-news-day");
+          const total=el("strong","",String(dayData.total));
+          const track=el("div","admin-news-track");
+          const published=el("span","admin-news-published");
+          const drafts=el("span","admin-news-drafts");
+          published.style.height=(dayData.published/maxTotal*100)+"%";
+          drafts.style.height=(dayData.drafts/maxTotal*100)+"%";
+          track.append(published,drafts);
+          column.append(total,track,el("small","",dayData.key.slice(5).replace("-","/")));
+          column.title="الإجمالي: "+dayData.total+" • منشور حاليًا: "+dayData.published+" • مسودة حاليًا: "+dayData.drafts;
+          chart.append(column);
+        });
+        const totalWeek=days.reduce((sum,item)=>sum+item.total,0);
+        const publishedWeek=days.reduce((sum,item)=>sum+item.published,0);
+        const draftsWeek=days.reduce((sum,item)=>sum+item.drafts,0);
+        const summary=el("div","admin-news-summary");
+        summary.append(
+          el("span","","أُضيف خلال الفترة: "+totalWeek),
+          el("span","","منشور حاليًا: "+publishedWeek),
+          el("span","","مسودة حاليًا: "+draftsWeek)
+        );
+        newsPerformancePanel.append(summary,chart,el("p","admin-stats-note","يعرض الرسم عدد الأخبار التي أُضيفت في كل يوم خلال آخر 7 أيام، ويقسمها حسب حالتها الحالية (منشور أو مسودة)، وليس تاريخ النشر الفعلي. "+((newsRows||[]).length===1000?"تم بلوغ حد قراءة 1000 سجل؛ قد تكون الأعداد أقل من الإجمالي الفعلي.":"")));
+      }
+    }
     const failed=results.filter(x=>x.error);
     count.textContent=failed.length?("تعذر قراءة "+failed.length+" مؤشرات"):"مؤشرات مباشرة من قاعدة البيانات";
     const grid=el("div","admin-stats-room-grid");
     results.forEach(item=>{const card=el("article","admin-stat-card");card.append(el("span","admin-stat-icon",item.icon),el("b","",item.error?"—":Number(item.count).toLocaleString("ar-EG")),el("small","",item.label));if(item.error)card.title="تعذر تحميل هذا المؤشر بسبب صلاحيات الجدول أو الاتصال";grid.append(card);});
     const refresh=el("button","secondary-btn","↻ تحديث الإحصائيات");refresh.type="button";refresh.onclick=loadStatsModule;
     const note=el("p","admin-stats-note","الأرقام تُحسب مباشرة من قاعدة البيانات وقت فتح الغرفة. مؤشرات الحضور تخص تاريخ اليوم حسب توقيت القاهرة، وتشمل الحضور والغياب والتأخير والحضور بعذر. المستخدم النشط هو حساب طالب أو ولي أمر أو معلم معتمد سجّل الدخول خلال آخر 30 يومًا؛ ولا يشمل زيارات الموقع أو الزوار غير المسجلين.");
-    list.replaceChildren(refresh,grid,...(weeklyAttendancePanel?[weeklyAttendancePanel]:[]),note);
+    list.replaceChildren(refresh,grid,...(newsPerformancePanel?[newsPerformancePanel]:[]),...(weeklyAttendancePanel?[weeklyAttendancePanel]:[]),note);
   }
   async function loadLeadershipManager() {
     const keys = [
