@@ -1098,6 +1098,7 @@
           const key=new Intl.DateTimeFormat("en-CA",{timeZone:"Africa/Cairo",year:"numeric",month:"2-digit",day:"2-digit"}).format(new Date(row.visited_at));
           return key>=visitsStart.toISOString().slice(0,10) && key<=schoolToday;
         });
+        const dateKey=value=>new Intl.DateTimeFormat("en-CA",{timeZone:"Africa/Cairo",year:"numeric",month:"2-digit",day:"2-digit"}).format(new Date(value));
         const grouped=new Map();
         rows.forEach(row=>{
           if(!grouped.has(row.page_key))grouped.set(row.page_key,{key:row.page_key,visits:0,visitors:new Set()});
@@ -1109,16 +1110,44 @@
           key:item.key,title:pageNames[item.key]||item.key,visits:item.visits,unique:item.visitors.size
         })).sort((a,b)=>b.visits-a.visits||b.unique-a.unique);
         const uniqueVisitors=new Set(rows.map(row=>row.visitor_id));
+        const todayVisits=rows.filter(row=>dateKey(row.visited_at)===schoolToday).length;
+        const daily=[];
+        for(let offset=0;offset<7;offset++){
+          const date=new Date(visitsStart);
+          date.setUTCDate(date.getUTCDate()+offset);
+          const key=date.toISOString().slice(0,10);
+          daily.push({key,total:rows.filter(row=>dateKey(row.visited_at)===key).length});
+        }
         const summary=el("div","admin-news-summary");
         summary.append(
-          el("span","","إجمالي الزيارات: "+rows.length.toLocaleString("ar-EG")),
+          el("span","","زيارات اليوم: "+todayVisits.toLocaleString("ar-EG")),
+          el("span","","إجمالي آخر 7 أيام: "+rows.length.toLocaleString("ar-EG")),
           el("span","","زوار مميزون تقريبيًا: "+uniqueVisitors.size.toLocaleString("ar-EG")),
           el("span","","أقسام نشطة: "+ranked.length.toLocaleString("ar-EG"))
         );
         pageVisitsPanel.append(summary);
+        const trendTitle=el("h4","","مقارنة الزيارات اليومية — آخر 7 أيام");
+        trendTitle.style.cssText="margin:18px 0 10px;color:#142b49;font-size:14px";
+        pageVisitsPanel.append(trendTitle);
+        const trendChart=el("div","admin-news-chart");
+        const maxDaily=Math.max(1,...daily.map(item=>item.total));
+        daily.forEach(dayData=>{
+          const column=el("div","admin-news-day");
+          const track=el("div","admin-news-track");
+          const bar=el("span","admin-news-published");
+          bar.style.height=(dayData.total/maxDaily*100)+"%";
+          track.append(bar);
+          column.append(el("strong","",""+dayData.total.toLocaleString("ar-EG")),track,el("small","",dayData.key.slice(5).replace("-","/")));
+          column.title=dayData.key+" • "+dayData.total+" زيارة";
+          trendChart.append(column);
+        });
+        pageVisitsPanel.append(trendChart);
         if(!ranked.length){
-          pageVisitsPanel.append(el("p","admin-stats-note","لا توجد زيارات مسجلة بعد. سيبدأ جمع البيانات بعد نشر التحديث وزيارة الصفحات العامة."));
+          pageVisitsPanel.append(el("p","admin-stats-note","لا توجد زيارات مسجلة بعد. سيبدأ جمع البيانات مع تصفح الصفحات العامة بعد النشر."));
         }else{
+          const topTitle=el("h4","","الأقسام الأكثر زيارة");
+          topTitle.style.cssText="margin:18px 0 10px;color:#142b49;font-size:14px";
+          pageVisitsPanel.append(topTitle);
           const chart=el("div","admin-page-visits-list");
           const maxVisits=Math.max(1,...ranked.map(item=>item.visits));
           ranked.slice(0,10).forEach(item=>{
@@ -1134,6 +1163,18 @@
             chart.append(row);
           });
           pageVisitsPanel.append(chart);
+          const least=Object.entries(pageNames).map(([key,title])=>({key,title,visits:grouped.get(key)?.visits||0}))
+            .sort((a,b)=>a.visits-b.visits||a.title.localeCompare(b.title,"ar"))
+            .slice(0,5);
+          const leastTitle=el("h4","","الأقسام الأقل زيارة — آخر 7 أيام");
+          leastTitle.style.cssText="margin:18px 0 10px;color:#142b49;font-size:14px";
+          const leastList=el("div","admin-page-visits-list");
+          least.forEach(item=>{
+            const row=el("div","admin-page-visit-row");
+            row.append(el("div","admin-page-visit-info",item.title),el("small","",""+item.visits.toLocaleString("ar-EG")+" زيارة"));
+            leastList.append(row);
+          });
+          pageVisitsPanel.append(leastTitle,leastList);
         }
         pageVisitsPanel.append(el("p","admin-stats-note","يبدأ التسجيل من تاريخ نشر التحديث، ولا يعرض بيانات سابقة. لا يتم حفظ أسماء أو عناوين IP؛ يُستخدم معرّف عشوائي على الجهاز لاحتساب الزوار بصورة تقريبية. يُحتسب تكرار زيارة الصفحة مرة أخرى بعد مرور 30 دقيقة. "+(rows.length===5000?"تم بلوغ حد قراءة 5000 سجل؛ قد تكون الأعداد أقل من الإجمالي الفعلي.":"")));
       }
