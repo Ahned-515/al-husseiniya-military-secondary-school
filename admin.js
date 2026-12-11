@@ -303,10 +303,11 @@
     const button = form.querySelector('button[type="submit"]');
     button.disabled = true;
     button.textContent = "جارٍ الحفظ…";
+    const isPublished = $("newsPublished").checked;
     const { error } = await client.from("school_news").insert({
       title: $("newsTitle").value.trim(),
       body: $("newsBody").value.trim(),
-      is_published: $("newsPublished").checked,
+      is_published: isPublished,
       created_by: currentUser.id
     });
     button.disabled = false;
@@ -314,7 +315,7 @@
     if (error) return setNewsStatus("تعذر حفظ الإعلان: " + error.message, true);
     form.reset();
     form.hidden = true;
-    setNewsStatus("تم حفظ الإعلان ونشره بنجاح.", false);
+    setNewsStatus(isPublished ? "تم حفظ الإعلان ونشره بنجاح." : "تم حفظ الإعلان كمسودة، ولم يظهر للزوار.", false);
     await loadNews();
   });
 
