@@ -4,6 +4,7 @@
   let client = null;
   let currentUser = null;
   let currentProfile = null;
+  let complaintNotificationTimer = null;
   if (configured) client = window.supabase.createClient(window.SCHOOL_SUPABASE_URL,window.SCHOOL_SUPABASE_ANON_KEY,{auth:{persistSession:true,autoRefreshToken:true,detectSessionInUrl:true}});
   const setStatus = (id,message,error=false) => {
     const node=$(id); if(!node)return;
@@ -73,7 +74,9 @@
     }
     $("guardianLinkPanel").hidden=profile.role!=="guardian";
     $("teacherNotice").hidden=profile.role!=="teacher";
-    await Promise.all([loadResults(),loadComplaints(),loadAttendance(),loadServiceRequests()]);
+    await Promise.all([loadResults(),loadComplaints(),loadAttendance(),loadServiceRequests(),loadComplaintNotifications()]);
+    if(complaintNotificationTimer)clearInterval(complaintNotificationTimer);
+    complaintNotificationTimer=setInterval(loadComplaintNotifications,60000);
     if(profile.role==="guardian")loadGuardianLinks();
     const nextPage=new URLSearchParams(location.search).get("next");
     if(nextPage==="forum.html")location.href="forum.html";
@@ -136,6 +139,35 @@
     button.disabled=false;if(error){setStatus("serviceRequestStatus","تعذر إرسال الطلب: "+error.message,true);return;}
     serviceForm.reset();setStatus("serviceRequestStatus","تم إرسال طلبك إلى الإدارة.");await loadServiceRequests();
   });
+  async function loadComplaintNotifications(){
+    const target=$("portalComplaintNotifications");if(!target||!currentUser)return;
+    const {data,error}=await client.from("school_complaint_notifications")
+      .select("id,title,body,read_at,created_at")
+      .eq("recipient_user_id",currentUser.id)
+      .order("created_at",{ascending:false}).limit(20);
+    if(error){target.textContent="تعذر تحميل التنبيهات حاليًا.";return;}
+    target.replaceChildren();
+    if(!data?.length){target.textContent="لا توجد تنبيهات جديدة. ستظهر هنا أي تحديثات على شكاواك ومقترحاتك.";return;}
+    data.forEach(item=>{
+      const card=document.createElement("article");card.className="portal-message-card";
+      if(!item.read_at)card.dataset.unread="true";
+      const heading=document.createElement("b");heading.textContent=item.title;
+      const body=document.createElement("p");body.textContent=item.body;
+      const meta=document.createElement("small");meta.textContent=new Date(item.created_at).toLocaleString("ar-EG")+(item.read_at?" • تمت القراءة":" • جديد");
+      card.append(heading,body,meta);
+      if(!item.read_at){
+        const mark=document.createElement("button");mark.type="button";mark.className="secondary-btn";mark.textContent="تحديد كمقروء";
+        mark.addEventListener("click",async()=>{
+          mark.disabled=true;
+          const {error:updateError}=await client.from("school_complaint_notifications").update({read_at:new Date().toISOString()}).eq("id",item.id).eq("recipient_user_id",currentUser.id);
+          if(updateError){mark.disabled=false;return setStatus("complaintStatus","تعذر تحديث حالة التنبيه.",true);}
+          await loadComplaintNotifications();
+        });
+        card.append(mark);
+      }
+      target.append(card);
+    });
+  }
   async function loadComplaints(){
     const target=$("portalComplaints");target.replaceChildren();
     const {data,error}=await client.from("school_complaints").select("category,subject,message,status,admin_reply,created_at,replied_at").eq("submitted_by",currentUser.id).order("created_at",{ascending:false}).limit(30);
@@ -199,6 +231,7 @@
   }
   $("portalLogout").addEventListener("click",async()=>{
     await client.auth.signOut();currentUser=null;currentProfile=null;
+    if(complaintNotificationTimer){clearInterval(complaintNotificationTimer);complaintNotificationTimer=null;}
     $("dashboardArea").hidden=true;$("authArea").hidden=false;toggleAuthTab("login");
     setStatus("authStatus","تم تسجيل الخروج بأمان.");
   });
