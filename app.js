@@ -436,47 +436,69 @@ if ('IntersectionObserver' in window && !window.matchMedia('(prefers-reduced-mot
   const teachersTarget=document.getElementById("publicTeachers");
   if(teachersTarget){
     const {data,error}=await db.from("school_teachers").select("display_name,subject,bio,image_url").eq("is_published",true).order("sort_order").limit(100);
-    if(error||!data?.length)showEmpty(teachersTarget,error?"تعذر تحميل دليل المعلمين.":"سيظهر دليل المعلمين بعد نشر البيانات المعتمدة.");
+    if(error||!data?.length)showEmpty(teachersTarget,error?"تعذر تحميل دليل هيئة التدريس.":"سيظهر دليل هيئة التدريس بعد نشر البيانات المعتمدة.");
     else{
       const search=document.getElementById("teacherSearch");
-      const subjectFilter=document.getElementById("teacherSubjectFilter");
+      const categoryButtons=[...document.querySelectorAll("[data-teacher-category]")];
       const count=document.getElementById("teacherResultsCount");
-      const subjects=[...new Set(data.map(item=>(item.subject||"").trim()).filter(Boolean))].sort((a,b)=>a.localeCompare(b,"ar"));
-      if(subjectFilter){
-        subjectFilter.replaceChildren(node("option","","كل التخصصات"));
-        subjectFilter.options[0].value="";
-        subjects.forEach(subject=>{const option=node("option","",subject);option.value=subject;subjectFilter.append(option);});
-      }
+      const categoryRules={
+        arabic:["عربي","اللغة العربية","لغة عربية"],
+        math:["رياضيات","الرياضيات","حساب"],
+        physics:["فيزياء","الفيزياء"],
+        chemistry:["كيمياء","الكيمياء"],
+        biology:["أحياء","احياء","علوم الحياة","بيولوجي"],
+        english:["إنجليزي","انجليزي","الإنجليزية","الانجليزية","english"],
+        french:["فرنساوي","فرنسي","الفرنسية","فرنسا"],
+        history:["تاريخ","التاريخ","دراسات تاريخية"],
+        programming:["برمجة","البرمجة","حاسب","كمبيوتر","computer","programming"],
+        "student-affairs":["شؤون الطلاب","شئون الطلاب","شؤون الطلبة","شئون الطلبة"],
+        specialists:["أخصائي","اخصائي","أخصائية","اخصائية","أخصائيون","الأخصائيون"]
+      };
+      const categoryNames={
+        arabic:"اللغة العربية",math:"الرياضيات",physics:"الفيزياء",chemistry:"الكيمياء",biology:"الأحياء",
+        english:"اللغة الإنجليزية",french:"اللغة الفرنسية",history:"التاريخ",programming:"البرمجة",
+        "student-affairs":"شؤون الطلاب",specialists:"الأخصائيون"
+      };
+      const classify=item=>{
+        const subject=(item.subject||"").trim().toLocaleLowerCase("ar");
+        for(const [key,terms] of Object.entries(categoryRules)){
+          if(terms.some(term=>subject.includes(term.toLocaleLowerCase("ar"))))return key;
+        }
+        return "other";
+      };
+      let activeCategory="all";
       const cards=data.map(item=>{
         const card=node("article","teacher-card");
         card.dataset.teacherName=(item.display_name||"").toLocaleLowerCase("ar");
-        card.dataset.teacherSubject=(item.subject||"").trim();
-        if(item.image_url){const photo=node("img","teacher-photo zoomable-school-photo");photo.src=item.image_url;photo.dataset.fullImage=item.image_url;photo.alt=item.display_name;photo.loading="lazy";card.append(photo);}else card.append(node("span","","👨‍🏫"));
-        const info=node("div","");info.append(node("b","",item.display_name),node("small","",item.subject||"غير محدد"));
+        card.dataset.teacherCategory=classify(item);
+        if(item.image_url){const photo=node("img","teacher-photo zoomable-school-photo");photo.src=item.image_url;photo.dataset.fullImage=item.image_url;photo.alt=item.display_name;photo.loading="lazy";card.append(photo);}
+        else card.append(node("span","","👨‍🏫"));
+        const info=node("div","");info.append(node("b","",item.display_name),node("small","",categoryNames[card.dataset.teacherCategory]||item.subject||"غير محدد"));
         if(item.bio)info.append(node("small","",item.bio));card.append(info);return card;
       });
       teachersTarget.replaceChildren(...cards);
       const applyTeacherFilters=()=>{
         const term=(search?.value||"").trim().toLocaleLowerCase("ar");
-        const subject=subjectFilter?.value||"";
         let visible=0;
         cards.forEach(card=>{
-          const show=card.dataset.teacherName.includes(term)&&(!subject||card.dataset.teacherSubject===subject);
-          card.hidden=!show;
-          if(show)visible++;
+          const show=card.dataset.teacherName.includes(term)&&(activeCategory==="all"||card.dataset.teacherCategory===activeCategory);
+          card.hidden=!show;if(show)visible++;
         });
-        if(count)count.textContent="عرض "+visible+" من "+cards.length+" معلم";
+        if(count)count.textContent="عرض "+visible+" من "+cards.length+" عضو";
         let empty=teachersTarget.querySelector(".teacher-filter-empty");
         if(!visible){
-          if(!empty){empty=node("div","teacher-filter-empty","لا توجد نتائج مطابقة لبحثك. جرّب اسمًا أو تخصصًا آخر.");teachersTarget.append(empty);}
+          if(!empty){empty=node("div","teacher-filter-empty","لا توجد أسماء في هذا القسم حاليًا أو لا توجد نتائج مطابقة للبحث.");teachersTarget.append(empty);}
         }else if(empty)empty.remove();
       };
+      categoryButtons.forEach(button=>button.addEventListener("click",()=>{
+        activeCategory=button.dataset.teacherCategory;
+        categoryButtons.forEach(item=>{const active=item===button;item.classList.toggle("active",active);item.setAttribute("aria-pressed",String(active));});
+        applyTeacherFilters();
+      }));
       search?.addEventListener("input",applyTeacherFilters);
-      subjectFilter?.addEventListener("change",applyTeacherFilters);
       applyTeacherFilters();
     }
   }
-
   const managedTarget=document.getElementById("publicManagedContent");
   if(managedTarget){
     const {data,error}=await db.from("school_content").select("slug,title,body,sort_order").eq("is_published",true).order("sort_order").limit(50);
