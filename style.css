@@ -1509,3 +1509,90 @@ body.leadership-viewer-open{overflow:hidden}
 @media(prefers-reduced-motion:reduce){
  .leadership-card .leadership-photo,.leadership-photo{animation:none}
 }
+
+
+/* Teacher directory: portrait cards styled consistently with the student union */
+#publicTeachers.teacher-grid{
+  grid-template-columns:repeat(auto-fit,minmax(210px,1fr));
+  align-items:stretch;
+  gap:20px;
+}
+#publicTeachers .teacher-card{
+  min-width:0;
+  min-height:255px;
+  padding:22px 16px;
+  display:flex;
+  flex-direction:column;
+  align-items:center;
+  justify-content:flex-start;
+  gap:13px;
+  text-align:center;
+  border:1px solid var(--line);
+  border-radius:18px;
+  background:var(--card);
+  box-shadow:var(--shadow);
+}
+#publicTeachers .teacher-photo{
+  display:block;
+  width:132px;
+  height:132px;
+  flex:0 0 132px;
+  object-fit:cover;
+  border:4px solid #d4ad60;
+  border-radius:50%;
+  box-shadow:0 9px 25px #102b4626;
+  animation:unionPortraitTurn 9s ease-in-out infinite;
+  transform-style:preserve-3d;
+  backface-visibility:visible;
+  will-change:transform;
+  cursor:zoom-in;
+}
+#publicTeachers .teacher-card>span{
+  width:132px;
+  height:132px;
+  flex:0 0 132px;
+  display:grid;
+  place-items:center;
+  border:4px solid #d4ad60;
+  border-radius:50%;
+  background:var(--soft);
+  font-size:48px;
+}
+#publicTeachers .teacher-card>div{
+  width:100%;
+  display:grid;
+  justify-items:center;
+  gap:5px;
+}
+#publicTeachers .teacher-card b{
+  color:var(--navy);
+  font-size:15px;
+  font-weight:900;
+  line-height:1.8;
+}
+#publicTeachers .teacher-card small{
+  display:block;
+  max-width:100%;
+  color:var(--muted);
+  font-size:12px;
+  line-height:1.9;
+  overflow-wrap:anywhere;
+}
+#publicTeachers .teacher-card small:first-of-type{
+  color:#a77b2b;
+  font-weight:800;
+}
+body.dark #publicTeachers .teacher-card b{color:#f0cb78}
+@media(max-width:650px){
+  #publicTeachers.teacher-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:11px}
+  #publicTeachers .teacher-card{min-height:220px;padding:16px 9px;gap:10px}
+  #publicTeachers .teacher-photo,#publicTeachers .teacher-card>span{
+    width:104px;height:104px;flex-basis:104px
+  }
+  #publicTeachers .teacher-card>span{font-size:38px}
+  #publicTeachers .teacher-card b{font-size:12px}
+  #publicTeachers .teacher-card small{font-size:10px}
+}
+@media(prefers-reduced-motion:reduce){
+  #publicTeachers .teacher-photo{animation:none}
+}
