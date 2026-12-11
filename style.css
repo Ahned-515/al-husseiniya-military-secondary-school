@@ -1360,3 +1360,11 @@ body.drawer-open{overflow:hidden!important;touch-action:none}
  .topbar .menu-btn{order:5;padding:6px 9px;font-size:18px}
 }
 @media(max-width:370px){.topbar .brand{max-width:34vw}.topbar .auth-login-btn,.topbar .auth-signup-btn{font-size:7px;padding:4px}.topbar{gap:3px}}
+
+/* Circular portraits for the school leadership directory */
+.leadership-card .leadership-photo-wrap{width:220px;height:220px;max-width:calc(100% - 24px);border-radius:50%;margin:22px auto 0;border:5px solid #d9b65f;box-shadow:0 10px 28px #102b4620;background:linear-gradient(145deg,#e9eff3,#f7efd9)}
+.leadership-card .leadership-photo{width:100%;height:100%;border-radius:50%;object-fit:cover;object-position:center 20%}
+.leadership-card .leadership-photo-placeholder{border-radius:50%;font-size:12px;text-align:center;padding:18px;background:linear-gradient(145deg,#edf2f5,#f7efd9)}
+.leadership-card{transition:transform .22s,border-color .22s,box-shadow .22s}
+.leadership-card:hover{transform:translateY(-4px);border-color:#d9b65f;box-shadow:0 18px 38px #102b4620}
+@media(max-width:560px){.leadership-card .leadership-photo-wrap{width:190px;height:190px}}
