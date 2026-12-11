@@ -377,3 +377,6 @@ body.dark .overview-shortcut{background:#172a3c;color:var(--ink)}
 .admin-monitor-section #sensitiveActivityList .news-item{border-right:3px solid #b18a3d;background:#fffdf8}
 .admin-monitor-section #sensitiveActivityList .news-item b{color:#6e4f17}
 .admin-monitor-section #sensitiveActivityList .news-item small{display:block;margin-top:5px;line-height:1.8}
+
+.overview-head-actions{display:flex;align-items:center;justify-content:flex-end;gap:10px;flex-wrap:wrap}
+@media(max-width:600px){.overview-head-actions{width:100%;justify-content:space-between}.overview-head-actions .secondary-btn{padding:8px 10px;font-size:10px}}
