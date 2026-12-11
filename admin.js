@@ -57,7 +57,7 @@
     if (passwordSetupInProgress) return;
     const role = user?.app_metadata?.role;
     isMainAdmin = role === "admin";
-    isSchoolStaff = role === "school_staff" && staffPermissionsFor(user).length > 0;
+    isSchoolStaff = role === "school_staff" && user?.app_metadata?.school_staff_active === true && staffPermissionsFor(user).length > 0;
     if (!isMainAdmin && !isSchoolStaff) {
       await client.auth.signOut();
       setStatus("هذا الحساب غير مصرح له بدخول لوحة الإدارة.", true);
