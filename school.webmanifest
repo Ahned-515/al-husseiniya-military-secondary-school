@@ -11,6 +11,7 @@
   "background_color": "#f4f6f8",
   "theme_color": "#102b46",
   "icons": [
-    {"src":"./school-icon.svg","sizes":"any","type":"image/svg+xml","purpose":"any maskable"}
+    {"src":"https://qkmegnzwaqcunpmuvbxq.supabase.co/storage/v1/object/public/school-branding/logo_url/1796802179604-g65hv0.png","sizes":"any","type":"image/png","purpose":"any maskable"},
+    {"src":"./school-icon.svg","sizes":"any","type":"image/svg+xml","purpose":"any"}
   ]
 }
