@@ -83,30 +83,29 @@
   }
   function resultCard(item){
     const card=document.createElement("article");card.className="portal-result-card";
-    const title=document.createElement("b");title.textContent=item.academic_year||"نتيجة دراسية";
-    const grade=document.createElement("small");grade.textContent=item.grade||"";
-    const score=document.createElement("strong");score.textContent="المجموع: "+(item.total??"—")+" / "+(item.max_total??"—");
-    card.append(title,grade,score);
-    if(item.details&&typeof item.details==="object"){
+    const title=document.createElement("b");title.textContent=item.exam_title||"نتيجة دراسية";
+    const meta=document.createElement("small");
+    meta.textContent=(item.academic_year||"")+(currentProfile.role==="guardian"?" • "+(item.student_name||"الطالب")+" • رقم الجلوس "+(item.seat_number||"—"):" • رقم الجلوس "+(item.seat_number||"—"));
+    const heading=document.createElement("strong");heading.textContent="تفاصيل الدرجات";
+    card.append(title,meta,heading);
+    if(item.grades&&typeof item.grades==="object"){
       const list=document.createElement("dl");
-      Object.entries(item.details).forEach(([key,value])=>{const dt=document.createElement("dt");dt.textContent=key;const dd=document.createElement("dd");dd.textContent=String(value);list.append(dt,dd)});
+      Object.entries(item.grades).forEach(([key,value])=>{
+        const dt=document.createElement("dt");dt.textContent=key;
+        const dd=document.createElement("dd");dd.textContent=String(value);
+        list.append(dt,dd);
+      });
       card.append(list);
+    }else{
+      const note=document.createElement("p");note.textContent="لا توجد تفاصيل درجات مسجلة في هذا الكشف.";card.append(note);
     }
     return card;
   }
   async function loadResults(){
     const target=$("portalResults");target.replaceChildren();
-    let studentIds=[];
-    if(currentProfile.role==="student")studentIds=[currentUser.id];
-    if(currentProfile.role==="guardian"){
-      const {data:links,error}=await client.from("guardian_student_links").select("student_id").eq("guardian_id",currentUser.id).eq("status","approved");
-      if(error){target.textContent="تعذر تحميل بيانات الربط.";return;}
-      studentIds=(links||[]).map(x=>x.student_id);
-    }
-    if(!studentIds.length){target.textContent=currentProfile.role==="guardian"?"لا توجد حسابات طلاب مرتبطة ومعتمدة حتى الآن.":"لا توجد نتائج منشورة لحسابك حاليًا.";return;}
-    const {data,error}=await client.from("school_results").select("academic_year,grade,seat_number,total,max_total,details,student_id").in("student_id",studentIds).eq("is_published",true).order("created_at",{ascending:false});
-    if(error){target.textContent="تعذر تحميل النتائج حاليًا.";return;}
-    if(!data?.length){target.textContent="لا توجد نتائج منشورة حتى الآن.";return;}
+    const {data,error}=await client.rpc("get_my_school_results");
+    if(error){target.textContent="تعذر تحميل النتائج المنشورة لحسابك حاليًا.";return;}
+    if(!data?.length){target.textContent="لا توجد نتائج منشورة مرتبطة بحسابك حتى الآن.";return;}
     data.forEach(item=>target.append(resultCard(item)));
   }
   async function loadAttendance(){
