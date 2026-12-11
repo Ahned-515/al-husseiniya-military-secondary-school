@@ -222,8 +222,15 @@ if ('IntersectionObserver' in window && !window.matchMedia('(prefers-reduced-mot
         media.src=mediaUrl;media.controls=true;media.preload="metadata";media.playsInline=true;
         media.setAttribute("aria-label",item.title||"فيديو من أنشطة المدرسة");
       }else{
+        const fullImageUrl=item.image_url||mediaUrl;
         media=document.createElement("img");media.className="gallery-photo zoomable-school-photo";
-        media.dataset.fullImage=mediaUrl;media.src=mediaUrl;media.alt=item.title||"صورة من المدرسة";media.loading="lazy";
+        media.dataset.fullImage=fullImageUrl;media.src=mediaUrl;media.alt=item.title||"صورة من المدرسة";media.loading="lazy";
+        media.addEventListener("error",()=>{
+          if(media.src!==fullImageUrl && !media.dataset.originalFallback){
+            media.dataset.originalFallback="true";
+            media.src=fullImageUrl;
+          }
+        },{once:true});
       }
       const caption=document.createElement("div");caption.className="gallery-caption";
       const title=document.createElement("b");title.textContent=item.title||"وسائط المدرسة";
