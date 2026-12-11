@@ -625,7 +625,7 @@
     $("comingGrid").hidden = true;
     $("newsPanel").hidden = true;
     $("galleryPanel").hidden = true;
-    $("moduleHeading").textContent = moduleDefs[view]?.title || ({users:"حسابات المستخدمين",messages:"الشكاوى والمقترحات",developer:"قسم المطور",settings:"إعدادات المدرسة"}[view] || "إدارة القسم");
+    $("moduleHeading").textContent = moduleDefs[view]?.title || ({users:"حسابات المستخدمين",messages:"الشكاوى والمقترحات",developer:"قسم المطور",settings:"إعدادات المدرسة",sections:"التحكم في ظهور الأقسام",resultFiles:"ملف النتائج للتحميل"}[view] || "إدارة القسم");
     $("moduleEyebrow").textContent = "إدارة البوابة المدرسية";
     moduleList.replaceChildren(el("div","empty-state","جارٍ تحميل البيانات…"));
     moduleForm.replaceChildren();
