@@ -711,9 +711,9 @@
       card.append(controls,saveMember);moduleList.append(card);
     });
     const deleteHeading=el("h3","form-subtitle","إدارة المشاركات");
-    const {data:posts}=await client.from("school_forum_messages").select("id,author_name,body,created_at,parent_id").order("created_at",{ascending:false}).limit(50);
+    const {data:posts}=await client.from("school_forum_messages").select("id,author_name,body,created_at,parent_id,category").order("created_at",{ascending:false}).limit(50);
     moduleList.append(deleteHeading);
-    (posts||[]).forEach(post=>{const row=el("article","result-file-admin-row");const info=el("div","result-file-admin-info");info.append(el("b","",post.author_name),el("small","",post.parent_id?"رد على مشاركة":"مشاركة رئيسية"),el("p","",post.body.slice(0,220)));const del=el("button","delete-btn","حذف للجميع");del.type="button";del.onclick=async()=>{if(!confirm("حذف الرسالة وردودها نهائيًا من المنتدى؟"))return;const {error}=await client.from("school_forum_messages").delete().eq("id",post.id);if(error)alert("تعذر الحذف: "+error.message);else await loadForumModule();};row.append(info,del);moduleList.append(row);});
+    (posts||[]).forEach(post=>{const row=el("article","result-file-admin-row");const info=el("div","result-file-admin-info");info.append(el("b","",post.author_name),el("small","",post.parent_id?"رد على مشاركة":"مشاركة رئيسية • "+({general:"المناقشات العامة",academic:"المواد الدراسية",questions:"الأسئلة والاستفسارات",suggestions:"الاقتراحات",activities:"الأنشطة المدرسية"}[post.category]||"المناقشات العامة"))),el("p","",post.body.slice(0,220)));const del=el("button","delete-btn","حذف للجميع");del.type="button";del.onclick=async()=>{if(!confirm("حذف الرسالة وردودها نهائيًا من المنتدى؟"))return;const {error}=await client.from("school_forum_messages").delete().eq("id",post.id);if(error)alert("تعذر الحذف: "+error.message);else await loadForumModule();};row.append(info,del);moduleList.append(row);});
   }
   async function loadModule(view) {
     if (!client || !currentUser) return;
