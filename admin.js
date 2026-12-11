@@ -1075,7 +1075,9 @@
       const visitsToday=new Date(Date.UTC(year,month-1,day));
       const visitsStart=new Date(visitsToday);
       visitsStart.setUTCDate(visitsStart.getUTCDate()-6);
-      const queryFrom=new Date(visitsStart.getTime()-24*60*60*1000);
+      const rolling24Start=new Date(Date.now()-24*60*60*1000);
+      const comparisonStart=new Date(rolling24Start.getTime()-7*24*60*60*1000);
+      const queryFrom=new Date(comparisonStart);
       const {data:visitRows,error:visitError}=await client.from("school_page_visits")
         .select("page_key,visitor_id,visited_at")
         .gte("visited_at",queryFrom.toISOString())
@@ -1126,6 +1128,35 @@
           el("span","","أقسام نشطة: "+ranked.length.toLocaleString("ar-EG"))
         );
         pageVisitsPanel.append(summary);
+        const alertRows=(visitRows||[]).filter(row=>Number.isFinite(new Date(row.visited_at).getTime()));
+        const currentWindowVisits=alertRows.filter(row=>{
+          const time=new Date(row.visited_at).getTime();
+          return time>=rolling24Start.getTime() && time<=Date.now();
+        }).length;
+        const baselineVisits=alertRows.filter(row=>{
+          const time=new Date(row.visited_at).getTime();
+          return time>=comparisonStart.getTime() && time<rolling24Start.getTime();
+        }).length;
+        const baselineDailyAverage=baselineVisits/7;
+        const trafficAlert=el("div","admin-page-visit-alert");
+        if(currentWindowVisits>=10 && baselineDailyAverage>0 && currentWindowVisits>=baselineDailyAverage*2){
+          const increase=Math.round((currentWindowVisits/baselineDailyAverage-1)*100);
+          trafficAlert.classList.add("is-warning");
+          trafficAlert.append(
+            el("strong","","⚠️ ارتفاع ملحوظ في الزيارات"),
+            el("p","", "شهد الموقع "+currentWindowVisits.toLocaleString("ar-EG")+" زيارة خلال آخر 24 ساعة، مقابل متوسط "+baselineDailyAverage.toFixed(1).replace(/\\.0$/,"")+" زيارة يوميًا في الأيام السبعة السابقة؛ أي زيادة تقارب "+increase.toLocaleString("ar-EG")+"٪.")
+          );
+        }else if(currentWindowVisits<10){
+          trafficAlert.classList.add("is-neutral");
+          trafficAlert.append(el("strong","","متابعة حركة الزيارات"),el("p","","لا يوجد ارتفاع يستدعي التنبيه حاليًا؛ يشترط تسجيل 10 زيارات على الأقل خلال آخر 24 ساعة."));
+        }else if(baselineDailyAverage===0){
+          trafficAlert.classList.add("is-neutral");
+          trafficAlert.append(el("strong","","بيانات المقارنة غير كافية"),el("p","","توجد زيارات خلال آخر 24 ساعة، لكن لا توجد زيارات مسجلة في فترة المقارنة السابقة؛ لذلك لن نحسب نسبة زيادة قد تكون مضللة."));
+        }else{
+          trafficAlert.classList.add("is-neutral");
+          trafficAlert.append(el("strong","","حركة الزيارات مستقرة"),el("p","","سُجلت "+currentWindowVisits.toLocaleString("ar-EG")+" زيارة خلال آخر 24 ساعة، ولم تصل إلى ضعف متوسط الأيام السبعة السابقة."));
+        }
+        pageVisitsPanel.append(trafficAlert);
         const trendTitle=el("h4","","مقارنة الزيارات اليومية — آخر 7 أيام");
         trendTitle.style.cssText="margin:18px 0 10px;color:#142b49;font-size:14px";
         pageVisitsPanel.append(trendTitle);
