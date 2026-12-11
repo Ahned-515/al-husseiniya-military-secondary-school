@@ -1105,6 +1105,12 @@
   }
   async function loadGenericModule(view) {
     const def = moduleDefs[view];
+    let attendanceStudents = new Map();
+    if (view === "attendance") {
+      const {data:profiles,error:profilesError} = await client.from("user_profiles").select("id,display_name,seat_number").eq("role","student").eq("status","approved");
+      if (profilesError) { moduleList.replaceChildren(el("div","empty-state","تعذر تحميل أسماء الطلاب لعرض سجل الحضور.")); return; }
+      attendanceStudents = new Map((profiles || []).map(profile => [profile.id,profile]));
+    }
     const sortColumn = def.table === "school_content" ? "updated_at" : (["school_teachers"].includes(def.table) ? "sort_order" : "created_at");
     const {data,error} = await client.from(def.table).select(def.columns).order(sortColumn,{ascending:def.table==="school_teachers"}).limit(100);
     if (error) { moduleList.replaceChildren(el("div","empty-state","تعذر تحميل البيانات: "+error.message)); return; }
@@ -1113,7 +1119,14 @@
     if (!data.length) moduleList.append(el("div","empty-state","لا توجد بيانات مسجلة في هذا القسم حتى الآن."));
     data.forEach(item => {
       const card = el("article",view === "union" ? "module-card union-admin-card" : "module-card");
-      if (view === "union") {
+      if (view === "attendance") {
+        const student = attendanceStudents.get(item.student_id);
+        const statusLabels = {present:"حاضر",absent:"غائب",late:"متأخر",excused:"غياب بعذر"};
+        card.append(el("h3","",student?.display_name || "طالب غير متاح"));
+        card.append(el("p","", "رقم الجلوس: " + (student?.seat_number || "—")));
+        card.append(el("small","module-meta","التاريخ: " + item.attendance_date + " • الحالة: " + (statusLabels[item.status] || item.status)));
+        if (item.notes) card.append(el("p","", "ملاحظات: " + item.notes));
+      } else if (view === "union") {
         if (item.image_url) {
           const photo = el("img","union-admin-photo");
           photo.src = item.image_url;
