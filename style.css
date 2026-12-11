@@ -1486,3 +1486,26 @@ body.drawer-open{overflow:hidden!important;touch-action:none}
  border-radius:50%;background:#102b46;color:#fff;font-size:32px;line-height:1;cursor:pointer;
 }
 body.leadership-viewer-open{overflow:hidden}
+
+
+/* Match the student-union portrait flip: rotate the photo itself, not its frame */
+.leadership-photo-wrap::before{animation:none!important;transform:none!important}
+.leadership-card .leadership-photo-wrap,
+.leadership-photo-wrap{
+  border:3px solid #d9b65f;
+  border-radius:16px;
+  overflow:hidden;
+  background:linear-gradient(145deg,#edf2f5,#f7efd9);
+  box-shadow:0 10px 28px #102b4620;
+}
+.leadership-card .leadership-photo,
+.leadership-photo{
+  border-radius:12px;
+  transform-style:preserve-3d;
+  backface-visibility:visible;
+  animation:unionPortraitTurn 9s ease-in-out infinite;
+  will-change:transform;
+}
+@media(prefers-reduced-motion:reduce){
+ .leadership-card .leadership-photo,.leadership-photo{animation:none}
+}
