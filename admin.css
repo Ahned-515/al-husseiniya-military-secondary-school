@@ -284,3 +284,15 @@ body.dark .overview-shortcut{background:#172a3c;color:var(--ink)}
 @media(max-width:850px){.leadership-manager-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
 @media(max-width:560px){.leadership-manager-panel{padding:13px}.leadership-manager-grid{grid-template-columns:1fr}.leadership-manager-card{grid-template-columns:100px minmax(0,1fr);align-items:center}.leadership-manager-role{grid-column:1/-1}.leadership-manager-preview,.leadership-manager-placeholder{grid-row:2/5;width:88px;height:88px}.leadership-manager-label{grid-column:2}.leadership-manager-state{grid-column:2}.leadership-manager-actions{grid-column:1/-1}.leadership-manager-actions button{width:100%}}
 
+
+
+.admin-weekly-attendance{margin-top:22px;padding:18px;background:linear-gradient(145deg,#fffdf8,#f5f0e5);border:1px solid #e8dfcb;border-radius:18px;box-shadow:0 8px 22px #10213a0a}
+.admin-weekly-attendance h3{margin:0 0 18px;color:#142b49;font-size:17px;font-weight:900}
+.admin-weekly-chart{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:10px;align-items:end;min-height:190px}
+.admin-weekly-day{display:flex;flex-direction:column;align-items:center;gap:7px;min-width:0;text-align:center}
+.admin-weekly-day strong{font-size:12px;color:#142b49}
+.admin-weekly-track{height:112px;width:min(100%,42px);border-radius:10px 10px 5px 5px;background:#e8e2d5;display:flex;align-items:flex-end;overflow:hidden}
+.admin-weekly-attended{display:block;width:100%;min-height:0;background:linear-gradient(180deg,#c7a34d,#92702b);border-radius:8px 8px 3px 3px}
+.admin-weekly-day>small{font-size:10px;color:#79663f;font-weight:800;white-space:nowrap}
+.admin-weekly-day .admin-weekly-detail{font-size:9px;color:#6d634e;white-space:normal;line-height:1.5}
+@media(max-width:600px){.admin-weekly-attendance{padding:12px}.admin-weekly-chart{gap:4px}.admin-weekly-track{height:90px;width:min(100%,30px)}.admin-weekly-day>small{font-size:9px}.admin-weekly-day .admin-weekly-detail{font-size:8px}}
