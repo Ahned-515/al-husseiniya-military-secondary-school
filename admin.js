@@ -1129,32 +1129,38 @@
         );
         pageVisitsPanel.append(summary);
         const alertRows=(visitRows||[]).filter(row=>Number.isFinite(new Date(row.visited_at).getTime()));
-        const currentWindowVisits=alertRows.filter(row=>{
+        const currentByPage=new Map();
+        const baselineByPage=new Map();
+        alertRows.forEach(row=>{
           const time=new Date(row.visited_at).getTime();
-          return time>=rolling24Start.getTime() && time<=Date.now();
-        }).length;
-        const baselineVisits=alertRows.filter(row=>{
-          const time=new Date(row.visited_at).getTime();
-          return time>=comparisonStart.getTime() && time<rolling24Start.getTime();
-        }).length;
-        const baselineDailyAverage=baselineVisits/7;
+          if(time>=rolling24Start.getTime() && time<=Date.now()){
+            currentByPage.set(row.page_key,(currentByPage.get(row.page_key)||0)+1);
+          }else if(time>=comparisonStart.getTime() && time<rolling24Start.getTime()){
+            baselineByPage.set(row.page_key,(baselineByPage.get(row.page_key)||0)+1);
+          }
+        });
+        const sectionAlerts=Object.entries(pageNames).map(([key,title])=>{
+          const current=currentByPage.get(key)||0;
+          const previous=baselineByPage.get(key)||0;
+          const dailyAverage=previous/7;
+          return {key,title,current,previous,dailyAverage};
+        }).filter(item=>item.current>=10 && item.dailyAverage>0 && item.current>=dailyAverage*2)
+          .sort((a,b)=>(b.current/b.dailyAverage)-(a.current/a.dailyAverage));
         const trafficAlert=el("div","admin-page-visit-alert");
-        if(currentWindowVisits>=10 && baselineDailyAverage>0 && currentWindowVisits>=baselineDailyAverage*2){
-          const increase=Math.round((currentWindowVisits/baselineDailyAverage-1)*100);
+        if(sectionAlerts.length){
           trafficAlert.classList.add("is-warning");
-          trafficAlert.append(
-            el("strong","","⚠️ ارتفاع ملحوظ في الزيارات"),
-            el("p","", "شهد الموقع "+currentWindowVisits.toLocaleString("ar-EG")+" زيارة خلال آخر 24 ساعة، مقابل متوسط "+baselineDailyAverage.toFixed(1).replace(/\.0$/,"")+" زيارة يوميًا في الأيام السبعة السابقة؛ أي زيادة تقارب "+increase.toLocaleString("ar-EG")+"٪.")
-          );
-        }else if(currentWindowVisits<10){
-          trafficAlert.classList.add("is-neutral");
-          trafficAlert.append(el("strong","","متابعة حركة الزيارات"),el("p","","لا يوجد ارتفاع يستدعي التنبيه حاليًا؛ يشترط تسجيل 10 زيارات على الأقل خلال آخر 24 ساعة."));
-        }else if(baselineDailyAverage===0){
-          trafficAlert.classList.add("is-neutral");
-          trafficAlert.append(el("strong","","بيانات المقارنة غير كافية"),el("p","","توجد زيارات خلال آخر 24 ساعة، لكن لا توجد زيارات مسجلة في فترة المقارنة السابقة؛ لذلك لن نحسب نسبة زيادة قد تكون مضللة."));
+          trafficAlert.append(el("strong","","⚠️ تنبيه: ارتفاع ملحوظ في زيارات أقسام محددة"));
+          sectionAlerts.slice(0,5).forEach(item=>{
+            const increase=Math.round((item.current/item.dailyAverage-1)*100);
+            trafficAlert.append(el("p","",item.title+": "+item.current.toLocaleString("ar-EG")+" زيارة خلال آخر 24 ساعة، مقابل متوسط "+item.dailyAverage.toFixed(1).replace(/\\.0$/,"")+" زيارة يوميًا خلال الأيام السبعة السابقة (زيادة تقارب "+increase.toLocaleString("ar-EG")+"٪)."));
+          });
+          if(sectionAlerts.length>5)trafficAlert.append(el("p","","هناك "+(sectionAlerts.length-5)+" أقسام أخرى تحقق شرط التنبيه."));
         }else{
           trafficAlert.classList.add("is-neutral");
-          trafficAlert.append(el("strong","","حركة الزيارات مستقرة"),el("p","","سُجلت "+currentWindowVisits.toLocaleString("ar-EG")+" زيارة خلال آخر 24 ساعة، ولم تصل إلى ضعف متوسط الأيام السبعة السابقة."));
+          trafficAlert.append(
+            el("strong","","متابعة الزيارات حسب القسم"),
+            el("p","","لا يوجد حاليًا قسم تجاوز شرط التنبيه: 10 زيارات على الأقل خلال آخر 24 ساعة، وبمعدل لا يقل عن ضعفي متوسطه اليومي في الأيام السبعة السابقة. لا تُحسب نسبة زيادة إذا كان خط الأساس صفرًا.")
+          );
         }
         pageVisitsPanel.append(trafficAlert);
         const trendTitle=el("h4","","مقارنة الزيارات اليومية — آخر 7 أيام");
