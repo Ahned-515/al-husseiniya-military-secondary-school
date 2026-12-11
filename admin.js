@@ -4,6 +4,11 @@
   const sidebarToggle = $("sidebarToggle");
   const sidebarBackdrop = $("sidebarBackdrop");
   const sidebar = $("adminSidebar");
+  const sidebarSearch = $("sidebarSearch");
+  sidebarSearch?.addEventListener("input",()=>{
+    const query=sidebarSearch.value.trim().toLocaleLowerCase("ar");
+    sidebar?.querySelectorAll(".side-link").forEach(item=>{item.hidden=query!==""&&!item.textContent.toLocaleLowerCase("ar").includes(query);});
+  });
   const closeSidebar = () => {
     document.body.classList.remove("admin-menu-open");
     sidebarToggle?.setAttribute("aria-expanded","false");
@@ -572,11 +577,14 @@
     form.addEventListener("submit",async event=>{
       event.preventDefault();const selected=file.files?.[0];if(!selected)return;
       const allowed=["application/pdf","application/vnd.openxmlformats-officedocument.spreadsheetml.sheet","application/vnd.ms-excel","text/csv"];
-      if(selected.size>50*1024*1024||!allowed.includes(selected.type)){status.textContent="اختر PDF أو Excel أو CSV بحجم لا يتجاوز 50 ميجابايت.";return;}
+      const extension=selected.name.toLowerCase().split(".").pop();
+      const allowedExtensions=["pdf","xlsx","xls","csv"];
+      if(selected.size>50*1024*1024||(!allowed.includes(selected.type)&&!allowedExtensions.includes(extension))){status.textContent="اختر PDF أو Excel أو CSV بحجم لا يتجاوز 50 ميجابايت.";return;}
       submit.disabled=true;status.textContent="جارٍ رفع الملف…";
       const safeName=selected.name.replace(/[^\p{L}\p{N}._-]/gu,"_");
       const path="results/"+crypto.randomUUID()+"-"+safeName;
-      const uploaded=await client.storage.from("school-results").upload(path,selected,{contentType:selected.type,cacheControl:"3600",upsert:false});
+      const mime=selected.type||({pdf:"application/pdf",xlsx:"application/vnd.openxmlformats-officedocument.spreadsheetml.sheet",xls:"application/vnd.ms-excel",csv:"text/csv"}[extension]||"application/octet-stream");
+      const uploaded=await client.storage.from("school-results").upload(path,selected,{contentType:mime,cacheControl:"3600",upsert:false});
       if(uploaded.error){submit.disabled=false;status.textContent="فشل رفع الملف: "+uploaded.error.message;return;}
       const publicUrl=client.storage.from("school-results").getPublicUrl(path).data.publicUrl;
       const {error:insertError}=await client.from("school_result_files").insert({title:title.value.trim(),academic_year:year.value.trim(),file_name:selected.name,storage_path:path,public_url:publicUrl,is_published:publish.checked,created_by:currentUser.id});
