@@ -715,6 +715,34 @@
     moduleList.append(deleteHeading);
     (posts||[]).forEach(post=>{const row=el("article","result-file-admin-row");const info=el("div","result-file-admin-info");const categoryLabel={general:"المناقشات العامة",academic:"المواد الدراسية",questions:"الأسئلة والاستفسارات",suggestions:"الاقتراحات",activities:"الأنشطة المدرسية"}[post.category]||"المناقشات العامة";info.append(el("b","",post.author_name),el("small","",post.parent_id?"رد على مشاركة":categoryLabel),el("p","",post.body.slice(0,220)));const del=el("button","delete-btn","حذف للجميع");del.type="button";del.onclick=async()=>{if(!confirm("حذف الرسالة وردودها نهائيًا من المنتدى؟"))return;const {error}=await client.from("school_forum_messages").delete().eq("id",post.id);if(error)alert("تعذر الحذف: "+error.message);else await loadForumModule();};row.append(info,del);moduleList.append(row);});
   }
+  async function loadStatsModule(){
+    const list=$("moduleList"), count=$("moduleCount");
+    list.replaceChildren(el("div","empty-state","جارٍ جمع إحصائيات المدرسة…"));
+    const metric=async(table,configure)=>{let q=client.from(table).select("id",{count:"exact",head:true});if(configure)q=configure(q);const {count,error}=await q;return {count:count??0,error};};
+    const specs=[
+      ["الطلاب المعتمدون","user_profiles",q=>q.eq("role","student").eq("status","approved"),"👨‍🎓"],
+      ["طلبات الحسابات المعلقة","user_profiles",q=>q.eq("status","pending"),"🕓"],
+      ["المعلمون المسجلون","user_profiles",q=>q.eq("role","teacher"),"👩‍🏫"],
+      ["إجمالي الأخبار","school_news",null,"📰"],
+      ["الأخبار المنشورة","school_news",q=>q.eq("is_published",true),"📢"],
+      ["ملفات معرض الصور","school_gallery",null,"🖼️"],
+      ["الفعاليات المنشورة","school_events",q=>q.eq("is_published",true),"📅"],
+      ["أعضاء المنتدى","school_forum_members",q=>q.eq("is_banned",false),"💬"],
+      ["رسائل المنتدى","school_forum_messages",null,"✉️"],
+      ["إشعارات المنتدى","school_forum_notifications",null,"🔔"],
+      ["سجلات الحضور","school_attendance",null,"🗓️"],
+      ["الشكاوى والمقترحات","school_complaints",null,"📨"],
+      ["النتائج المسجلة","school_student_results",null,"🏅"]
+    ];
+    const results=await Promise.all(specs.map(async([label,table,filter,icon])=>({label,icon,...await metric(table,filter)})));
+    const failed=results.filter(x=>x.error);
+    count.textContent=failed.length?("تعذر قراءة "+failed.length+" مؤشرات"):"مؤشرات مباشرة من قاعدة البيانات";
+    const grid=el("div","admin-stats-room-grid");
+    results.forEach(item=>{const card=el("article","admin-stat-card");card.append(el("span","admin-stat-icon",item.icon),el("b","",item.error?"—":Number(item.count).toLocaleString("ar-EG")),el("small","",item.label));if(item.error)card.title="تعذر تحميل هذا المؤشر بسبب صلاحيات الجدول أو الاتصال";grid.append(card);});
+    const refresh=el("button","secondary-btn","↻ تحديث الإحصائيات");refresh.type="button";refresh.onclick=loadStatsModule;
+    const note=el("p","admin-stats-note","الأرقام تُحسب مباشرة من سجلات قاعدة البيانات وقت فتح الغرفة. لا تشمل زيارات الموقع أو عدد الزوار الفريدين؛ لأن تتبع الزيارات لم يُفعّل بعد.");
+    list.replaceChildren(refresh,grid,note);
+  }
   async function loadModule(view) {
     if (!client || !currentUser) return;
     modulePanel.hidden = false;
@@ -723,7 +751,7 @@
     $("comingGrid").hidden = true;
     $("newsPanel").hidden = true;
     $("galleryPanel").hidden = true;
-    $("moduleHeading").textContent = moduleDefs[view]?.title || ({users:"حسابات المستخدمين",messages:"الشكاوى والمقترحات",developer:"قسم المطور",settings:"إعدادات المدرسة",sections:"التحكم في ظهور الأقسام",resultFiles:"استيراد كشف الدرجات",forum:"إدارة المنتدى الطلابي"}[view] || "إدارة القسم");
+    $("moduleHeading").textContent = moduleDefs[view]?.title || ({users:"حسابات المستخدمين",messages:"الشكاوى والمقترحات",developer:"قسم المطور",settings:"إعدادات المدرسة",sections:"التحكم في ظهور الأقسام",resultFiles:"استيراد كشف الدرجات",forum:"إدارة المنتدى الطلابي",stats:"غرفة الإحصائيات"}[view] || "إدارة القسم");
     $("moduleEyebrow").textContent = "إدارة البوابة المدرسية";
     moduleList.replaceChildren(el("div","empty-state","جارٍ تحميل البيانات…"));
     moduleForm.replaceChildren();
@@ -733,6 +761,7 @@
     moduleStatus.textContent = "";
     const unionShortcut = $("unionMediaAdminShortcut");
     if (unionShortcut) unionShortcut.hidden = view !== "union";
+    if (view === "stats") return loadStatsModule();
     if (view === "forum") return loadForumModule();
     if (view === "sections") return loadSectionsModule();
     if (view === "resultFiles") return loadResultFilesModule();
