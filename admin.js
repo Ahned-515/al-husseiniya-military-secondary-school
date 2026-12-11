@@ -1884,19 +1884,45 @@
     const data=result.accounts;
     box.replaceChildren();
     if(!data.length){box.textContent="لا توجد حسابات مساعدة حتى الآن.";return;}
+    const permissionLabels={news:"الأخبار والإعلانات",gallery:"معرض الصور",teachers:"القيادات وهيئة التدريس",union:"اتحاد الطلاب",stats:"الإحصائيات",content:"محتوى الموقع",timetable:"الجداول الدراسية",events:"الامتحانات والفعاليات",library:"المكتبة التعليمية",notifications:"مركز الإشعارات",messages:"الشكاوى والمقترحات"};
     data.forEach(item=>{
-      const row=el("article","news-item");
-      const info=el("div");info.append(el("b","",item.display_name+" • "+item.username),el("small","",item.is_active?"حساب نشط":"حساب موقوف"),el("small","", "الصلاحيات: "+Object.keys(item.permissions||{}).filter(key=>item.permissions[key]).map(key=>({news:"الأخبار",gallery:"المعرض",teachers:"القيادات وهيئة التدريس",union:"اتحاد الطلاب",stats:"الإحصائيات",content:"المحتوى",timetable:"الجداول",events:"الفعاليات",library:"المكتبة",notifications:"الإشعارات",messages:"الشكاوى والمقترحات"}[key]||key)).join("، ")));
-      const action=el("button","secondary-btn",item.is_active?"إيقاف الحساب":"تفعيل الحساب");action.type="button";
-      action.addEventListener("click",async()=>{
-        if(!confirm(item.is_active?"إيقاف هذا الحساب؟":"إعادة تفعيل هذا الحساب؟"))return;
-        action.disabled=true;
-        const {data:result,error:invokeError}=await client.functions.invoke("manage-school-staff",{body:{action:item.is_active?"disable":"enable",username:item.username,display_name:item.display_name}});
-        action.disabled=false;
-        if(invokeError)return alert(result?.error||invokeError.message);
+      const row=el("article","news-item staff-account-card");
+      const info=el("div");
+      info.append(el("b","",item.display_name+" • "+item.username),el("small","",item.is_active?"حساب نشط":"حساب موقوف"));
+      const permissionsBox=document.createElement("fieldset");
+      permissionsBox.className="staff-permission-grid";
+      const legend=document.createElement("legend");legend.textContent="الصلاحيات الفردية";permissionsBox.append(legend);
+      Object.entries(permissionLabels).forEach(([key,label])=>{
+        const wrapper=document.createElement("label");
+        const input=document.createElement("input");input.type="checkbox";input.value=key;input.checked=!!item.permissions?.[key];
+        const caption=document.createElement("span");caption.textContent=label;
+        wrapper.append(input,caption);permissionsBox.append(wrapper);
+      });
+      const actions=el("div","staff-account-actions");
+      const save=el("button","secondary-btn","حفظ الصلاحيات");save.type="button";
+      save.addEventListener("click",async()=>{
+        const selected=[...permissionsBox.querySelectorAll('input[type="checkbox"]:checked')].map(input=>input.value);
+        if(!selected.length){alert("يجب اختيار صلاحية واحدة على الأقل. لإيقاف الحساب استخدم زر إيقاف الحساب.");return;}
+        if(!confirm("حفظ الصلاحيات المحددة لهذا المسؤول؟"))return;
+        save.disabled=true;
+        const {data:answer,error:saveError}=await client.functions.invoke("manage-school-staff",{body:{action:"permissions",username:item.username,permissions:selected}});
+        save.disabled=false;
+        if(saveError){alert(answer?.error||saveError.message);return;}
+        alert(answer?.message||"تم حفظ الصلاحيات.");
         await loadStaffAccounts();
       });
-      row.append(info,action);box.append(row);
+      const action=el("button","secondary-btn",item.is_active?"إيقاف الحساب":"تفعيل الحساب");action.type="button";
+      action.addEventListener("click",async()=>{
+        if(!confirm(item.is_active?"إيقاف هذا الحساب فورًا؟":"إعادة تفعيل هذا الحساب؟"))return;
+        action.disabled=true;
+        const {data:answer,error:invokeError}=await client.functions.invoke("manage-school-staff",{body:{action:item.is_active?"disable":"enable",username:item.username,display_name:item.display_name}});
+        action.disabled=false;
+        if(invokeError){alert(answer?.error||invokeError.message);return;}
+        alert(answer?.message||"تم تحديث حالة الحساب.");
+        await loadStaffAccounts();
+      });
+      actions.append(save,action);
+      row.append(info,permissionsBox,actions);box.append(row);
     });
   }
   $("staffCreateForm")?.addEventListener("submit",async event=>{
