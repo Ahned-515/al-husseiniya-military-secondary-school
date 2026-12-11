@@ -68,6 +68,8 @@
     $("userLabel").textContent = user.user_metadata?.display_name || (isMainAdmin ? "المسؤول الرئيسي" : "مسؤول مساعد");
     document.querySelectorAll("[data-main-admin-only]").forEach(node => node.hidden = !isMainAdmin);
     if (isSchoolStaff) {
+      document.querySelectorAll(".overview-shortcuts").forEach(node=>node.hidden=true);
+      $("comingGrid").hidden=true;
       const allowed = new Set(["overview","news","gallery"]);
       document.querySelectorAll(".side-link[data-view]").forEach(node => {
         if (!allowed.has(node.dataset.view)) node.hidden = true;
@@ -79,6 +81,8 @@
       $("welcomeCard").querySelector("p").textContent = "يمكنك إدارة الأخبار والإعلانات ومعرض الصور والمواد المصرح بها لحسابك.";
       await Promise.all([loadNews(), loadGallery(), loadStaffOverview()]);
     } else {
+      document.querySelectorAll(".overview-shortcuts").forEach(node=>node.hidden=false);
+      $("comingGrid").hidden=false;
       document.querySelectorAll(".side-link[data-view]").forEach(node => node.hidden = false);
       document.querySelectorAll('a.side-link[href="union-admin.html"]').forEach(node => node.hidden = false);
       await Promise.all([loadNews(), loadGallery(), loadAdminOverview()]);
