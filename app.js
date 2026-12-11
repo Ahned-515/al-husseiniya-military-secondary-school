@@ -627,7 +627,7 @@ if ('IntersectionObserver' in window && !window.matchMedia('(prefers-reduced-mot
   });
   window.addEventListener("appinstalled",()=>{button.hidden=true;});
   if("serviceWorker" in navigator){
-    window.addEventListener("load",()=>navigator.serviceWorker.register("./sw.js?v=20261211-forum-v2").catch(error=>console.warn("Offline support unavailable:",error)));
+    window.addEventListener("load",()=>navigator.serviceWorker.register("./sw.js?v=20261211-cache-fix-v3", { updateViaCache: "none" }).catch(error=>console.warn("Offline support unavailable:",error)));
   }
 })();
 
