@@ -51,8 +51,10 @@
 
   let isMainAdmin = false;
   let isSchoolStaff = false;
+  let passwordSetupInProgress = false;
   const staffPermissions = () => Array.isArray(currentUser?.app_metadata?.school_permissions) ? currentUser.app_metadata.school_permissions : [];
   async function enterDashboard(user) {
+    if (passwordSetupInProgress) return;
     const role = user?.app_metadata?.role;
     isMainAdmin = role === "admin";
     isSchoolStaff = role === "school_staff" && staffPermissionsFor(user).length > 0;
@@ -60,6 +62,28 @@
       await client.auth.signOut();
       setStatus("هذا الحساب غير مصرح له بدخول لوحة الإدارة.", true);
       return;
+    }
+    if (user.user_metadata?.must_change_password) {
+      passwordSetupInProgress = true;
+      const nextPassword = prompt("هذه أول مرة يدخل فيها الحساب. اختر كلمة مرور جديدة لا تقل عن 10 أحرف:");
+      const confirmPassword = nextPassword === null ? null : prompt("أعد كتابة كلمة المرور الجديدة للتأكيد:");
+      if (!nextPassword || nextPassword.length < 10 || nextPassword !== confirmPassword) {
+        passwordSetupInProgress = false;
+        await client.auth.signOut();
+        setStatus("لم يتم تغيير كلمة المرور. أعد تسجيل الدخول وجرّب مرة أخرى.", true);
+        return;
+      }
+      const { data: changed, error: changeError } = await client.auth.updateUser({
+        password: nextPassword,
+        data: { ...user.user_metadata, must_change_password: false }
+      });
+      passwordSetupInProgress = false;
+      if (changeError) {
+        await client.auth.signOut();
+        setStatus("تعذر تحديث كلمة المرور: " + changeError.message, true);
+        return;
+      }
+      user = changed.user || user;
     }
     currentUser = user;
     $("loginView").hidden = true;
