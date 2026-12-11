@@ -614,7 +614,7 @@
     ]},
     notifications: { title:"مركز الإشعارات", table:"school_notifications", columns:"id,title,body,notification_type,is_published,created_at", fields:[{name:"title",label:"عنوان الإشعار",required:true},{name:"body",label:"التفاصيل",type:"textarea"},{name:"notification_type",label:"نوع الإشعار",type:"select",options:[["general","عام"],["exam","امتحان"],["urgent","عاجل"],["activity","نشاط"]],value:"general"},{name:"is_published",label:"إرسال ونشر الإشعار",type:"checkbox",value:true}]},
     archive: { title:"أرشيف الأنشطة العسكرية", table:"school_military_archive", columns:"id,title,description,activity_date,image_url,is_published,created_at", fields:[{name:"title",label:"عنوان النشاط",required:true},{name:"description",label:"وصف النشاط",type:"textarea"},{name:"activity_date",label:"تاريخ النشاط",type:"date"},{name:"image_file",label:"صورة النشاط",type:"file"},{name:"is_published",label:"نشر في الأرشيف",type:"checkbox",value:true}]},
-    attendance: { title:"الحضور والغياب", table:"school_attendance", columns:"id,student_id,attendance_date,status,notes,created_at", fields:[{name:"student_id",label:"الطالب المعتمد",type:"select",options:[],required:true},{name:"attendance_date",label:"تاريخ اليوم",type:"date",required:true,value:new Date().toISOString().slice(0,10)},{name:"status",label:"حالة الحضور",type:"select",options:[["present","حاضر"],["absent","غائب"],["late","متأخر"],["excused","غياب بعذر"]],value:"present"},{name:"notes",label:"ملاحظات"}]},
+    attendance: { title:"الحضور والغياب", table:"school_attendance", columns:"id,student_id,attendance_date,status,notes,created_at", fields:[{name:"student_id",label:"الطالب المعتمد",type:"select",options:[],required:true},{name:"attendance_date",label:"تاريخ اليوم",type:"date",required:true,value:new Intl.DateTimeFormat("en-CA",{timeZone:"Africa/Cairo",year:"numeric",month:"2-digit",day:"2-digit"}).format(new Date())},{name:"status",label:"حالة الحضور",type:"select",options:[["present","حاضر"],["absent","غائب"],["late","متأخر"],["excused","غياب بعذر"]],value:"present"},{name:"notes",label:"ملاحظات"}]},
     results: { title:"نتائج الطلاب", table:"school_results", columns:"id,student_id,student_name,academic_year,grade,seat_number,total,max_total,details,is_published,created_at", fields:[
       {name:"student_id",label:"ربط بحساب طالب (اختياري)",type:"select",options:[],required:false},
       {name:"student_name",label:"اسم الطالب كما في كشف المدرسة",required:true},
@@ -1528,7 +1528,7 @@
       if (profilesError) { moduleList.replaceChildren(el("div","empty-state","تعذر تحميل أسماء الطلاب لعرض سجل الحضور.")); return; }
       attendanceStudents = new Map((profiles || []).map(profile => [profile.id,profile]));
     }
-    const sortColumn = def.table === "school_content" ? "updated_at" : (["school_teachers"].includes(def.table) ? "sort_order" : "created_at");
+    const sortColumn = view === "attendance" ? "attendance_date" : (def.table === "school_content" ? "updated_at" : (["school_teachers"].includes(def.table) ? "sort_order" : "created_at"));
     const {data,error} = await client.from(def.table).select(def.columns).order(sortColumn,{ascending:def.table==="school_teachers"}).limit(100);
     if (error) { moduleList.replaceChildren(el("div","empty-state","تعذر تحميل البيانات: "+error.message)); return; }
     $("moduleCount").textContent = data.length + " سجل";
