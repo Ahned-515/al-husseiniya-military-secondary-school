@@ -1498,14 +1498,21 @@
   });
   async function loadActivityLog(){
     const box=$("activityLogList");box.textContent="جارٍ تحميل سجل النشاط…";
-    const {data,error}=await client.from("school_admin_activity").select("id,actor_name,action,section,description,created_at").order("created_at",{ascending:false}).limit(150);
+    const {data,error}=await client.from("school_admin_activity").select("id,actor_name,action,section,description,details,created_at").order("created_at",{ascending:false}).limit(150);
     if(error){box.textContent="تعذر تحميل السجل: "+error.message;return;}
     box.replaceChildren();
     if(!data.length){box.textContent="لا توجد عمليات مسجلة بعد.";return;}
     data.forEach(item=>{
       const row=el("article","news-item");
       const date=new Date(item.created_at).toLocaleString("ar-EG");
-      row.append(el("b","",item.actor_name+" • "+item.action),el("p","",item.description),el("small","",item.section+" — "+date));
+      row.append(el("b","",item.actor_name+" • "+item.action),el("p","",item.description));
+      const changed=item.details?.changed_columns;
+      if(Array.isArray(changed)&&changed.length){
+        const labels={title:"العنوان",body:"التفاصيل",is_published:"حالة النشر",description:"الوصف",image_url:"الصورة",subject:"المادة",display_name:"الاسم",starts_at:"موعد البداية",ends_at:"موعد النهاية",resource_url:"رابط المورد"};
+        const readable=changed.map(key=>labels[key]||key).join("، ");
+        row.append(el("small","", "الحقول المتأثرة: "+readable));
+      }
+      row.append(el("small","",item.section+" — "+date));
       box.append(row);
     });
   }
