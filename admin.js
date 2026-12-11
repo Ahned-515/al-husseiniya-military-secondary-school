@@ -94,7 +94,9 @@
     if (isSchoolStaff) {
       document.querySelectorAll(".overview-shortcuts").forEach(node=>node.hidden=true);
       $("comingGrid").hidden=true;
-      const allowed = new Set(["overview","news","gallery"]);
+      const staffViewPermissions = {news:"news",gallery:"gallery",content:"content",timetable:"timetable",events:"events",library:"library",notifications:"notifications"};
+      const allowed = new Set(["overview", ...Object.entries(staffViewPermissions).filter(([view,key])=>staffPermissions().includes(key)).map(([view])=>view)]);
+      if(staffPermissions().includes("stats")) allowed.add("stats");
       document.querySelectorAll(".side-link[data-view]").forEach(node => {
         if (!allowed.has(node.dataset.view)) node.hidden = true;
       });
@@ -905,6 +907,12 @@
 
   async function loadModule(view) {
     if (!client || !currentUser) return;
+    const staffModulePermissions = {content:"content",timetable:"timetable",events:"events",library:"library",notifications:"notifications"};
+    if (isSchoolStaff && staffModulePermissions[view] && !staffPermissions().includes(staffModulePermissions[view])) {
+      moduleMessage("هذا القسم غير متاح لصلاحيات حسابك.",true);
+      return;
+    }
+    if (isSchoolStaff && !["content","timetable","events","library","notifications"].includes(view) && !["stats","news","gallery"].includes(view)) return;
     modulePanel.hidden = false;
     $("welcomeCard").hidden = true;
     $("statsGrid").hidden = true;
@@ -1353,7 +1361,7 @@
     if(!data.length){box.textContent="لا توجد حسابات مساعدة حتى الآن.";return;}
     data.forEach(item=>{
       const row=el("article","news-item");
-      const info=el("div");info.append(el("b","",item.display_name+" • "+item.username),el("small","",item.is_active?"حساب نشط":"حساب موقوف"),el("small","", "الصلاحيات: الأخبار، المعرض، اتحاد الطلاب، الإحصائيات"));
+      const info=el("div");info.append(el("b","",item.display_name+" • "+item.username),el("small","",item.is_active?"حساب نشط":"حساب موقوف"),el("small","", "الصلاحيات: الأخبار، المعرض، اتحاد الطلاب، الإحصائيات، محتوى الموقع، الجداول، الامتحانات والفعاليات، المكتبة، الإشعارات"));
       const action=el("button","secondary-btn",item.is_active?"إيقاف الحساب":"تفعيل الحساب");action.type="button";
       action.addEventListener("click",async()=>{
         if(!confirm(item.is_active?"إيقاف هذا الحساب؟":"إعادة تفعيل هذا الحساب؟"))return;
