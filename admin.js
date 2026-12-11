@@ -277,13 +277,32 @@
     await enterDashboard(data.user);
   });
 
-  $("showNewsForm").addEventListener("click", () => { $("newsForm").hidden = !$("newsForm").hidden; });
-  $("cancelNews").addEventListener("click", () => { $("newsForm").reset(); $("newsForm").hidden = true; });
+  const newsStatus = $("newsStatus");
+  function setNewsStatus(message, error = false) {
+    if (!newsStatus) return;
+    newsStatus.textContent = message;
+    newsStatus.hidden = false;
+    newsStatus.setAttribute("role", "status");
+    newsStatus.setAttribute("aria-live", "polite");
+    newsStatus.style.background = error ? "#fff0f0" : "#f6f2e8";
+    newsStatus.style.color = error ? "#a33" : "#806329";
+  }
+  $("showNewsForm").addEventListener("click", () => {
+    $("newsForm").hidden = !$("newsForm").hidden;
+    if (!$("newsForm").hidden && newsStatus) newsStatus.hidden = true;
+  });
+  $("cancelNews").addEventListener("click", () => {
+    $("newsForm").reset();
+    $("newsForm").hidden = true;
+    if (newsStatus) newsStatus.hidden = true;
+  });
   $("newsForm").addEventListener("submit", async event => {
     event.preventDefault();
-    if (!client || !currentUser) return;
-    const button = event.currentTarget.querySelector('button[type="submit"]');
+    if (!client || !currentUser) return setNewsStatus("انتهت جلسة الدخول. سجّل الدخول مرة أخرى.", true);
+    const form = event.currentTarget;
+    const button = form.querySelector('button[type="submit"]');
     button.disabled = true;
+    button.textContent = "جارٍ الحفظ…";
     const { error } = await client.from("school_news").insert({
       title: $("newsTitle").value.trim(),
       body: $("newsBody").value.trim(),
@@ -291,9 +310,11 @@
       created_by: currentUser.id
     });
     button.disabled = false;
-    if (error) return alert("تعذر حفظ الإعلان: " + error.message);
-    event.currentTarget.reset();
-    event.currentTarget.hidden = true;
+    button.textContent = "حفظ الإعلان";
+    if (error) return setNewsStatus("تعذر حفظ الإعلان: " + error.message, true);
+    form.reset();
+    form.hidden = true;
+    setNewsStatus("تم حفظ الإعلان ونشره بنجاح.", false);
     await loadNews();
   });
 
