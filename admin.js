@@ -1002,6 +1002,73 @@
         newsPerformancePanel.append(summary,chart,el("p","admin-stats-note","يعرض الرسم عدد الأخبار التي أُضيفت في كل يوم خلال آخر 7 أيام، ويقسمها حسب حالتها الحالية (منشور أو مسودة)، وليس تاريخ النشر الفعلي. "+((newsRows||[]).length===1000?"تم بلوغ حد قراءة 1000 سجل؛ قد تكون الأعداد أقل من الإجمالي الفعلي.":"")));
       }
     }
+    let adminActivityPanel=null;
+    if(isMainAdmin){
+      const [year,month,day]=schoolToday.split("-").map(Number);
+      const activityToday=new Date(Date.UTC(year,month-1,day));
+      const activityStart=new Date(activityToday);
+      activityStart.setUTCDate(activityStart.getUTCDate()-6);
+      const queryFrom=new Date(activityStart.getTime()-24*60*60*1000);
+      const {data:activityRows,error:activityError}=await client.from("school_admin_activity")
+        .select("created_at,action")
+        .gte("created_at",queryFrom.toISOString())
+        .order("created_at",{ascending:true})
+        .limit(1000);
+      adminActivityPanel=el("section","admin-news-performance");
+      adminActivityPanel.append(el("h3","","نشاط الإدارة — آخر 7 أيام"));
+      if(activityError){
+        adminActivityPanel.append(el("p","admin-stats-note","تعذر تحميل سجل نشاط الإدارة: "+activityError.message));
+      }else{
+        const dateKey=value=>new Intl.DateTimeFormat("en-CA",{timeZone:"Africa/Cairo",year:"numeric",month:"2-digit",day:"2-digit"}).format(new Date(value));
+        const days=[];
+        for(let offset=0;offset<7;offset++){
+          const date=new Date(activityStart);
+          date.setUTCDate(date.getUTCDate()+offset);
+          const key=date.toISOString().slice(0,10);
+          const rows=(activityRows||[]).filter(row=>dateKey(row.created_at)===key);
+          days.push({
+            key,
+            add:rows.filter(row=>row.action==="إضافة").length,
+            edit:rows.filter(row=>row.action==="تعديل").length,
+            remove:rows.filter(row=>row.action==="حذف").length,
+            other:rows.filter(row=>!["إضافة","تعديل","حذف"].includes(row.action)).length
+          });
+        }
+        const totals=days.reduce((sum,item)=>({add:sum.add+item.add,edit:sum.edit+item.edit,remove:sum.remove+item.remove,other:sum.other+item.other}),{add:0,edit:0,remove:0,other:0});
+        const maxTotal=Math.max(1,...days.map(item=>item.add+item.edit+item.remove+item.other));
+        const summary=el("div","admin-news-summary");
+        summary.append(
+          el("span","","إضافة: "+totals.add),
+          el("span","","تعديل: "+totals.edit),
+          el("span","","حذف: "+totals.remove),
+          el("span","","عمليات أخرى: "+totals.other),
+          el("span","","الإجمالي: "+(totals.add+totals.edit+totals.remove+totals.other))
+        );
+        const chart=el("div","admin-news-chart");
+        days.forEach(dayData=>{
+          const total=dayData.add+dayData.edit+dayData.remove+dayData.other;
+          const column=el("div","admin-news-day");
+          const track=el("div","admin-news-track");
+          const segments=[
+            ["admin-news-published",dayData.add,"linear-gradient(180deg,#c7a34d,#92702b)"],
+            ["admin-news-drafts",dayData.edit,"#547da8"],
+            ["admin-news-drafts",dayData.remove,"#b66c61"],
+            ["admin-news-drafts",dayData.other,"#9aa5b1"]
+          ];
+          segments.forEach(([className,value,background])=>{
+            const segment=el("span",className);
+            segment.style.height=(value/maxTotal*100)+"%";
+            segment.style.background=background;
+            if(value)segment.title=String(value);
+            track.append(segment);
+          });
+          column.append(el("strong","",String(total)),track,el("small","",dayData.key.slice(5).replace("-","/")));
+          column.title="إضافة: "+dayData.add+" • تعديل: "+dayData.edit+" • حذف: "+dayData.remove+" • أخرى: "+dayData.other;
+          chart.append(column);
+        });
+        adminActivityPanel.append(summary,chart,el("p","admin-stats-note","يعرض العمليات المسجلة فعليًا في سجل نشاط الإدارة، وفق توقيت القاهرة. «عمليات أخرى» تشمل إجراءات مثل إنشاء حساب أو إيقافه. لا يشمل هذا المؤشر زيارات الموقع أو نشاط الزوار. "+((activityRows||[]).length===1000?"تم بلوغ حد قراءة 1000 سجل؛ قد تكون الأعداد أقل من الإجمالي الفعلي.":"")));
+      }
+    }
     const failed=results.filter(x=>x.error);
     count.textContent=failed.length?("تعذر قراءة "+failed.length+" مؤشرات"):"مؤشرات مباشرة من قاعدة البيانات";
     const grid=el("div","admin-stats-room-grid");
