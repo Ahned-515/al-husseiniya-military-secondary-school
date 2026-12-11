@@ -1069,13 +1069,82 @@
         adminActivityPanel.append(summary,chart,el("p","admin-stats-note","يعرض العمليات المسجلة فعليًا في سجل نشاط الإدارة، وفق توقيت القاهرة. «عمليات أخرى» تشمل إجراءات مثل إنشاء حساب أو إيقافه. لا يشمل هذا المؤشر زيارات الموقع أو نشاط الزوار. "+((activityRows||[]).length===1000?"تم بلوغ حد قراءة 1000 سجل؛ قد تكون الأعداد أقل من الإجمالي الفعلي.":"")));
       }
     }
+    let pageVisitsPanel=null;
+    if(isMainAdmin){
+      const [year,month,day]=schoolToday.split("-").map(Number);
+      const visitsToday=new Date(Date.UTC(year,month-1,day));
+      const visitsStart=new Date(visitsToday);
+      visitsStart.setUTCDate(visitsStart.getUTCDate()-6);
+      const queryFrom=new Date(visitsStart.getTime()-24*60*60*1000);
+      const {data:visitRows,error:visitError}=await client.from("school_page_visits")
+        .select("page_key,visitor_id,visited_at")
+        .gte("visited_at",queryFrom.toISOString())
+        .order("visited_at",{ascending:false})
+        .limit(5000);
+      const pageNames={
+        index:"الرئيسية",about:"عن المدرسة",activities:"الأنشطة المدرسية",
+        calendar:"التقويم المدرسي",complaints:"الشكاوى والمقترحات",contact:"تواصل معنا",
+        faq:"الأسئلة الشائعة",forum:"منتدى الطلاب",gallery:"معرض الصور",
+        honors:"المتفوقون والمكرمون",library:"المكتبة المدرسية",news:"الأخبار والإعلانات",
+        portal:"بوابة الطالب",results:"نتائج الامتحانات",services:"الخدمات المدرسية",
+        "student-corner":"ركن الطالب",teachers:"هيئة التدريس والقيادات",timetable:"الجداول الدراسية"
+      };
+      pageVisitsPanel=el("section","admin-page-visits");
+      pageVisitsPanel.append(el("h3","","الأقسام الأكثر زيارة — آخر 7 أيام"));
+      if(visitError){
+        pageVisitsPanel.append(el("p","admin-stats-note","تعذر تحميل إحصائيات الزيارات: "+visitError.message));
+      }else{
+        const rows=(visitRows||[]).filter(row=>{
+          const key=new Intl.DateTimeFormat("en-CA",{timeZone:"Africa/Cairo",year:"numeric",month:"2-digit",day:"2-digit"}).format(new Date(row.visited_at));
+          return key>=visitsStart.toISOString().slice(0,10) && key<=schoolToday;
+        });
+        const grouped=new Map();
+        rows.forEach(row=>{
+          if(!grouped.has(row.page_key))grouped.set(row.page_key,{key:row.page_key,visits:0,visitors:new Set()});
+          const item=grouped.get(row.page_key);
+          item.visits++;
+          item.visitors.add(row.visitor_id);
+        });
+        const ranked=[...grouped.values()].map(item=>({
+          key:item.key,title:pageNames[item.key]||item.key,visits:item.visits,unique:item.visitors.size
+        })).sort((a,b)=>b.visits-a.visits||b.unique-a.unique);
+        const uniqueVisitors=new Set(rows.map(row=>row.visitor_id));
+        const summary=el("div","admin-news-summary");
+        summary.append(
+          el("span","","إجمالي الزيارات: "+rows.length.toLocaleString("ar-EG")),
+          el("span","","زوار مميزون تقريبيًا: "+uniqueVisitors.size.toLocaleString("ar-EG")),
+          el("span","","أقسام نشطة: "+ranked.length.toLocaleString("ar-EG"))
+        );
+        pageVisitsPanel.append(summary);
+        if(!ranked.length){
+          pageVisitsPanel.append(el("p","admin-stats-note","لا توجد زيارات مسجلة بعد. سيبدأ جمع البيانات بعد نشر التحديث وزيارة الصفحات العامة."));
+        }else{
+          const chart=el("div","admin-page-visits-list");
+          const maxVisits=Math.max(1,...ranked.map(item=>item.visits));
+          ranked.slice(0,10).forEach(item=>{
+            const row=el("div","admin-page-visit-row");
+            const info=el("div","admin-page-visit-info");
+            info.append(el("b","",item.title),el("small","",item.visits.toLocaleString("ar-EG")+" زيارة • "+item.unique.toLocaleString("ar-EG")+" زائر"));
+            const track=el("div","admin-page-visit-track");
+            const bar=el("span","admin-page-visit-bar");
+            bar.style.width=(item.visits/maxVisits*100)+"%";
+            track.append(bar);
+            row.append(info,track);
+            row.title=item.title+": "+item.visits+" زيارة";
+            chart.append(row);
+          });
+          pageVisitsPanel.append(chart);
+        }
+        pageVisitsPanel.append(el("p","admin-stats-note","يبدأ التسجيل من تاريخ نشر التحديث، ولا يعرض بيانات سابقة. لا يتم حفظ أسماء أو عناوين IP؛ يُستخدم معرّف عشوائي على الجهاز لاحتساب الزوار بصورة تقريبية. يُحتسب تكرار زيارة الصفحة مرة أخرى بعد مرور 30 دقيقة. "+(rows.length===5000?"تم بلوغ حد قراءة 5000 سجل؛ قد تكون الأعداد أقل من الإجمالي الفعلي.":"")));
+      }
+    }
     const failed=results.filter(x=>x.error);
     count.textContent=failed.length?("تعذر قراءة "+failed.length+" مؤشرات"):"مؤشرات مباشرة من قاعدة البيانات";
     const grid=el("div","admin-stats-room-grid");
     results.forEach(item=>{const card=el("article","admin-stat-card");card.append(el("span","admin-stat-icon",item.icon),el("b","",item.error?"—":Number(item.count).toLocaleString("ar-EG")),el("small","",item.label));if(item.error)card.title="تعذر تحميل هذا المؤشر بسبب صلاحيات الجدول أو الاتصال";grid.append(card);});
     const refresh=el("button","secondary-btn","↻ تحديث الإحصائيات");refresh.type="button";refresh.onclick=loadStatsModule;
     const note=el("p","admin-stats-note","الأرقام تُحسب مباشرة من قاعدة البيانات وقت فتح الغرفة. مؤشرات الحضور تخص تاريخ اليوم حسب توقيت القاهرة، وتشمل الحضور والغياب والتأخير والحضور بعذر. المستخدم النشط هو حساب طالب أو ولي أمر أو معلم معتمد سجّل الدخول خلال آخر 30 يومًا؛ ولا يشمل زيارات الموقع أو الزوار غير المسجلين.");
-    list.replaceChildren(refresh,grid,...(newsPerformancePanel?[newsPerformancePanel]:[]),...(weeklyAttendancePanel?[weeklyAttendancePanel]:[]),note);
+    list.replaceChildren(refresh,grid,...(newsPerformancePanel?[newsPerformancePanel]:[]),...(weeklyAttendancePanel?[weeklyAttendancePanel]:[]),...(adminActivityPanel?[adminActivityPanel]:[]),...(pageVisitsPanel?[pageVisitsPanel]:[]),note);
   }
   async function loadLeadershipManager() {
     const keys = [
