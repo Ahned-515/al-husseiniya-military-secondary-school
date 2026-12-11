@@ -1347,3 +1347,16 @@ body.drawer-open{overflow:hidden!important;touch-action:none}
 .auth-signup-btn{border:1px solid var(--gold);color:#102b46;background:linear-gradient(120deg,#f0d28d,#d8b15e)}
 .auth-login-btn:hover,.auth-signup-btn:hover{transform:translateY(-2px);box-shadow:0 6px 16px #102b4620}
 @media(max-width:900px){.topbar .auth-actions{gap:4px}.topbar .auth-login-btn,.topbar .auth-signup-btn{padding:6px 7px;font-size:9px}}
+
+@media(max-width:650px){
+ .topbar{gap:4px;padding-inline:8px}
+ .topbar .brand{order:1;max-width:38vw;gap:6px;font-size:9px;line-height:1.5}
+ .topbar .brand-mark{width:32px;height:32px;flex:0 0 32px;font-size:18px}
+ .topbar #installBtn{display:none}
+ .topbar #languageBtn{order:2;width:31px;height:31px;min-width:31px;padding:0;font-size:9px}
+ .topbar .auth-actions{order:3;gap:3px;margin:0}
+ .topbar .auth-login-btn,.topbar .auth-signup-btn{padding:5px 5px;font-size:8px;border-radius:7px}
+ .topbar .theme-btn{order:4;margin:0;width:33px;height:33px;flex:0 0 33px}
+ .topbar .menu-btn{order:5;padding:6px 9px;font-size:18px}
+}
+@media(max-width:370px){.topbar .brand{max-width:34vw}.topbar .auth-login-btn,.topbar .auth-signup-btn{font-size:7px;padding:4px}.topbar{gap:3px}}
