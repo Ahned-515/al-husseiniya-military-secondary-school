@@ -26,3 +26,11 @@ self.addEventListener("fetch",event=>{
     return cached||network;
   }));
 });
+self.addEventListener("notificationclick",event=>{
+ event.notification.close();
+ const target=new URL((event.notification.data&&event.notification.data.url)||"forum.html",self.location.origin).href;
+ event.waitUntil(self.clients.matchAll({type:"window",includeUncontrolled:true}).then(clients=>{
+  for(const client of clients){if("focus"in client){client.navigate(target);return client.focus();}}
+  return self.clients.openWindow(target);
+ }));
+});
