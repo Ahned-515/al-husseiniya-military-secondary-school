@@ -1469,3 +1469,20 @@ body.drawer-open{overflow:hidden!important;touch-action:none}
 @media(prefers-reduced-motion:reduce){
  .leadership-photo-wrap::before{animation:none}
 }
+
+
+.leadership-card img.leadership-photo{cursor:zoom-in}
+.leadership-photo-viewer{
+ position:fixed;inset:0;z-index:10000;display:flex;align-items:center;justify-content:center;
+ padding:24px;background:rgba(5,16,29,.92);backdrop-filter:blur(7px);
+}
+.leadership-photo-viewer img{
+ display:block;max-width:min(92vw,850px);max-height:86vh;width:auto;height:auto;
+ object-fit:contain;border:5px solid #d9b65f;border-radius:18px;
+ box-shadow:0 24px 80px #0008;background:#fff;
+}
+.leadership-photo-viewer-close{
+ position:absolute;top:18px;right:18px;width:46px;height:46px;border:1px solid #e6cb83;
+ border-radius:50%;background:#102b46;color:#fff;font-size:32px;line-height:1;cursor:pointer;
+}
+body.leadership-viewer-open{overflow:hidden}
