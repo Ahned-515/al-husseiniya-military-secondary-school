@@ -676,3 +676,46 @@ if ('IntersectionObserver' in window && !window.matchMedia('(prefers-reduced-mot
   update();
   window.setInterval(update,1000);
 })();
+
+
+/* Tap a leadership portrait to view it in a full-screen lightbox */
+(function(){
+  if(window.__leadershipPhotoViewerReady) return;
+  window.__leadershipPhotoViewerReady=true;
+  let viewer;
+  function closeViewer(){
+    if(!viewer) return;
+    viewer.remove();
+    viewer=null;
+    document.body.classList.remove('leadership-viewer-open');
+  }
+  function openViewer(photo){
+    if(!photo || !photo.src) return;
+    closeViewer();
+    viewer=document.createElement('div');
+    viewer.className='leadership-photo-viewer';
+    viewer.setAttribute('role','dialog');
+    viewer.setAttribute('aria-modal','true');
+    viewer.setAttribute('aria-label','عرض صورة القيادة');
+    const enlarged=document.createElement('img');
+    enlarged.src=photo.currentSrc || photo.src;
+    enlarged.alt=photo.alt || 'صورة القيادة';
+    const close=document.createElement('button');
+    close.type='button';
+    close.className='leadership-photo-viewer-close';
+    close.setAttribute('aria-label','إغلاق الصورة');
+    close.textContent='×';
+    viewer.append(close,enlarged);
+    viewer.addEventListener('click',e=>{if(e.target===viewer || e.target===close) closeViewer();});
+    document.body.appendChild(viewer);
+    document.body.classList.add('leadership-viewer-open');
+    close.focus();
+  }
+  document.addEventListener('click',e=>{
+    const photo=e.target.closest && e.target.closest('.leadership-card img.leadership-photo');
+    if(photo && !photo.hidden && photo.src) openViewer(photo);
+  });
+  document.addEventListener('keydown',e=>{
+    if(e.key==='Escape' && viewer) closeViewer();
+  });
+})();
