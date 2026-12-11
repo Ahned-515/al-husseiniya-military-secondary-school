@@ -1225,6 +1225,43 @@
           trendChart.append(column);
         });
         pageVisitsPanel.append(trendChart);
+
+        const hourlyCounts=Array.from({length:24},()=>0);
+        const cairoHourFormatter=new Intl.DateTimeFormat("en-GB",{timeZone:"Africa/Cairo",hour:"2-digit",hourCycle:"h23"});
+        rows.forEach(row=>{
+          const hour=Number(cairoHourFormatter.format(new Date(row.visited_at)));
+          if(Number.isInteger(hour)&&hour>=0&&hour<24)hourlyCounts[hour]++;
+        });
+        const hourlyTitle=el("h4","","أكثر أوقات اليوم نشاطًا — آخر 7 أيام");
+        hourlyTitle.style.cssText="margin:20px 0 8px;color:#142b49;font-size:14px";
+        pageVisitsPanel.append(hourlyTitle);
+        const hourlyTotal=hourlyCounts.reduce((sum,value)=>sum+value,0);
+        if(hourlyTotal){
+          const peakCount=Math.max(...hourlyCounts);
+          const peakHours=hourlyCounts.map((count,hour)=>({count,hour})).filter(item=>item.count===peakCount);
+          const peakLabel=peakHours.map(item=>String(item.hour).padStart(2,"0")+":00").join("، ");
+          pageVisitsPanel.append(el("p","admin-hourly-peak","⏰ أعلى نشاط مسجل: "+peakLabel+" — "+peakCount.toLocaleString("ar-EG")+" زيارة."));
+          const hourlyScroll=el("div","admin-hourly-scroll");
+          const hourlyChart=el("div","admin-hourly-chart");
+          hourlyCounts.forEach((count,hour)=>{
+            const column=el("div","admin-hourly-column");
+            const track=el("div","admin-hourly-track");
+            const bar=el("span","admin-hourly-bar");
+            bar.style.height=(count/Math.max(1,peakCount)*100)+"%";
+            if(count===peakCount&&count>0)bar.classList.add("is-peak");
+            track.append(bar);
+            column.append(el("small","",""+count.toLocaleString("ar-EG")),track,el("b","",String(hour).padStart(2,"0")));
+            column.title=String(hour).padStart(2,"0")+":00 — "+count+" زيارة";
+            hourlyChart.append(column);
+          });
+          hourlyScroll.append(hourlyChart);
+          pageVisitsPanel.append(hourlyScroll,el("p","admin-hourly-note","الأوقات بتوقيت القاهرة، ويُحسب التوزيع من الزيارات المسجلة خلال الأيام السبعة المعروضة فقط."));
+        }else{
+          pageVisitsPanel.append(el("p","admin-stats-note","لا توجد زيارات كافية لعرض توزيع النشاط حسب الساعة خلال آخر 7 أيام."));
+        }
+        if((visitRows||[]).length===5000){
+          pageVisitsPanel.append(el("p","admin-hourly-warning","قد يكون توزيع الساعات غير مكتمل؛ تم بلوغ حد قراءة 5000 سجل."));
+        }
         if(!ranked.length){
           pageVisitsPanel.append(el("p","admin-stats-note","لا توجد زيارات مسجلة بعد. سيبدأ جمع البيانات مع تصفح الصفحات العامة بعد النشر."));
         }else{
