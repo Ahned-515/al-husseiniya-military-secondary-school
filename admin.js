@@ -760,6 +760,7 @@
     panel.append(el("p","branding-help","ارفع صور القيادات من هاتفك، واكتب الأسماء. ستظهر الصور والأسماء تلقائيًا في صفحة القيادات المدرسية."));
     const form=document.createElement("form");
     form.className="leadership-manager-grid";
+    const leadershipStatus=el("div","status","");leadershipStatus.setAttribute("role","status");
     const positions=[
       {name:"director_general_name",image:"director_general_image_url",label:"مدير عام الإدارة",icon:"🏛️"},
       {name:"directorate_female_deputy_name",image:"directorate_female_deputy_image_url",label:"وكيلة الإدارة",icon:"👩‍💼"},
@@ -813,14 +814,15 @@
     const save=el("button","primary-btn","حفظ أسماء وصور القيادات");
     save.type="submit";
     footer.append(save);
-    form.append(footer,moduleStatus);
+    form.append(footer,leadershipStatus);
     form.addEventListener("submit",async event=>{
       event.preventDefault();save.disabled=true;
       positions.forEach(person=>{payload[person.name]=form.querySelector('[data-name-key="'+person.name+'"]').value.trim();});
       const {error:updateError}=await client.from("school_settings").update(payload).eq("id",true);
       save.disabled=false;
-      if(updateError)return moduleMessage("تعذر حفظ بيانات القيادات: "+updateError.message,true);
-      moduleMessage("تم حفظ أسماء وصور القيادات. افتح صفحة القيادات المدرسية لمعاينة التحديث.");
+      if(updateError){leadershipStatus.textContent="تعذر حفظ بيانات القيادات: "+updateError.message;leadershipStatus.style.color="#a33";return;}
+      leadershipStatus.textContent="تم حفظ أسماء وصور القيادات. افتح صفحة القيادات المدرسية لمعاينة التحديث.";
+      leadershipStatus.style.color="#28734f";
     });
     panel.append(form);
     modulePanel.insertBefore(panel,moduleForm);
