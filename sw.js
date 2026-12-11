@@ -1,4 +1,4 @@
-const CACHE_NAME="husseiniya-school-v3";
+const CACHE_NAME="husseiniya-school-v4";
 const CORE=["./","./index.html","./style.css","./app.js","./supabase-config.js","./portal.html","./portal.css","./portal.js","./school-icon.svg","./school.webmanifest"];
 self.addEventListener("install",event=>{
   event.waitUntil(caches.open(CACHE_NAME).then(cache=>cache.addAll(CORE)).then(()=>self.skipWaiting()));
