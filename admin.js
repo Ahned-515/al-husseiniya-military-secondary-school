@@ -944,6 +944,55 @@
     };
     await loadGenericModule(view);
   }
+  async function renderLeadershipPhotoManager() {
+    const {data,error}=await client.from("school_settings").select("*").eq("id",true).single();
+    if(error){moduleList.append(el("div","empty-state","تعذر تحميل صور القيادات: "+error.message));return;}
+    const roles=[
+      {key:"director_general",nameKey:"director_general_name",imageKey:"director_general_image_url",label:"مدير عام الإدارة",icon:"🏛️"},
+      {key:"directorate_female_deputy",nameKey:"directorate_female_deputy_name",imageKey:"directorate_female_deputy_image_url",label:"وكيلة الإدارة",icon:"👩‍💼"},
+      {key:"directorate_male_deputy",nameKey:"directorate_male_deputy_name",imageKey:"directorate_male_deputy_image_url",label:"وكيل الإدارة",icon:"👨‍💼"},
+      {key:"school_principal",nameKey:"principal_name",imageKey:"manager_image_url",label:"مدير المدرسة",icon:"🎖️"},
+      {key:"military_commander",nameKey:"military_commander_name",imageKey:"military_commander_image_url",label:"القائد العسكري",icon:"🫡"},
+      {key:"school_vice_principal",nameKey:"vice_principal_name",imageKey:"vice_principal_image_url",label:"وكيلة المدرسة",icon:"👩‍🏫"}
+    ];
+    const panel=el("section","leadership-photo-manager");
+    panel.append(el("div","leadership-photo-manager-heading","صور وبيانات القيادات المدرسية"));
+    panel.append(el("p","branding-help","هذه الخانات مرتبة حسب الظهور في قسم القيادات بالموقع. ارفع صورة كل مسؤول، وعدّل الاسم عند الحاجة، ثم احفظ التغييرات."));
+    const grid=el("div","leadership-photo-manager-grid"),state={};
+    roles.forEach(role=>{
+      state[role.nameKey]=data[role.nameKey]||"";state[role.imageKey]=data[role.imageKey]||"";
+      const card=el("article","leadership-photo-manager-card");
+      const photo=el("img","leadership-photo-manager-preview");photo.alt="صورة "+role.label;photo.src=state[role.imageKey]||"";photo.hidden=!state[role.imageKey];
+      const placeholder=el("div","leadership-photo-manager-placeholder",role.icon);placeholder.hidden=!!state[role.imageKey];
+      const label=el("label","leadership-photo-manager-label",role.label);
+      const name=document.createElement("input");name.type="text";name.value=state[role.nameKey];name.maxLength=160;name.placeholder="اكتب اسم "+role.label;name.setAttribute("aria-label","اسم "+role.label);
+      name.addEventListener("input",()=>state[role.nameKey]=name.value.trim());
+      const file=document.createElement("input");file.type="file";file.accept="image/jpeg,image/png,image/webp";file.setAttribute("aria-label","رفع صورة "+role.label);
+      const status=el("small","leadership-photo-manager-status",state[role.imageKey]?"الصورة الحالية محفوظة":"مكان الصورة فارغ — ارفع صورة");
+      file.addEventListener("change",async()=>{
+        const selected=file.files?.[0];if(!selected)return;
+        if(!["image/jpeg","image/png","image/webp"].includes(selected.type)||selected.size>5*1024*1024){file.value="";status.textContent="اختر JPG أو PNG أو WEBP حتى 5 ميجابايت.";return;}
+        const ext=selected.type==="image/jpeg"?"jpg":selected.type.split("/")[1],path="leadership/"+role.key+"/"+crypto.randomUUID()+"."+ext;
+        file.disabled=true;status.textContent="جارٍ رفع الصورة…";
+        const uploaded=await client.storage.from("school-branding").upload(path,selected,{contentType:selected.type,cacheControl:"3600",upsert:false});
+        file.disabled=false;if(uploaded.error){status.textContent="فشل الرفع: "+uploaded.error.message;return;}
+        state[role.imageKey]=client.storage.from("school-branding").getPublicUrl(path).data.publicUrl;
+        photo.src=state[role.imageKey];photo.hidden=false;placeholder.hidden=true;status.textContent="تم رفع الصورة — احفظ التغييرات لتظهر بالموقع.";file.value="";
+      });
+      const clear=el("button","leadership-photo-clear","إزالة الصورة");clear.type="button";
+      clear.addEventListener("click",()=>{state[role.imageKey]="";photo.removeAttribute("src");photo.hidden=true;placeholder.hidden=false;status.textContent="ستُزال الصورة عند الحفظ.";});
+      card.append(placeholder,photo,label,name,file,status,clear);grid.append(card);
+    });
+    const actions=el("div","form-actions"),save=el("button","primary-btn","حفظ صور وأسماء القيادات"),result=el("small","leadership-photo-manager-status","");
+    save.type="button";save.addEventListener("click",async()=>{
+      save.disabled=true;result.textContent="جارٍ حفظ بيانات القيادات…";
+      const {error:saveError}=await client.from("school_settings").update(state).eq("id",true);
+      save.disabled=false;if(saveError){result.textContent="تعذر الحفظ: "+saveError.message;result.style.color="#b42318";return;}
+      result.textContent="تم حفظ البيانات. حدّث صفحة الموقع لمشاهدة الصور والأسماء.";result.style.color="#18794e";
+    });
+    actions.append(save,result);panel.append(grid,actions);moduleList.prepend(panel);
+  }
+
   async function loadGenericModule(view) {
     const def = moduleDefs[view];
     const sortColumn = def.table === "school_content" ? "updated_at" : (["school_teachers"].includes(def.table) ? "sort_order" : "created_at");
@@ -951,6 +1000,7 @@
     if (error) { moduleList.replaceChildren(el("div","empty-state","تعذر تحميل البيانات: "+error.message)); return; }
     $("moduleCount").textContent = data.length + " سجل";
     moduleList.replaceChildren();
+    if(view==="teachers") await renderLeadershipPhotoManager();
     if (!data.length) moduleList.append(el("div","empty-state","لا توجد بيانات مسجلة في هذا القسم حتى الآن."));
     data.forEach(item => {
       const card = el("article",view === "union" ? "module-card union-admin-card" : "module-card");
