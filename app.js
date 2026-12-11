@@ -215,13 +215,20 @@ if ('IntersectionObserver' in window && !window.matchMedia('(prefers-reduced-mot
     }
     payload.items.forEach(item=>{
       const card=document.createElement("article");card.className="gallery-tile";
-      const image=document.createElement("img");image.className="gallery-photo zoomable-school-photo";
-      image.dataset.fullImage=item.image_url;
-      image.src=item.image_url;image.alt=item.title;image.loading="lazy";
+      const mediaUrl=item.media_url||item.image_url||"";
+      let media;
+      if(item.media_type==="video"){
+        media=document.createElement("video");media.className="gallery-photo gallery-video";
+        media.src=mediaUrl;media.controls=true;media.preload="metadata";media.playsInline=true;
+        media.setAttribute("aria-label",item.title||"فيديو من أنشطة المدرسة");
+      }else{
+        media=document.createElement("img");media.className="gallery-photo zoomable-school-photo";
+        media.dataset.fullImage=mediaUrl;media.src=mediaUrl;media.alt=item.title||"صورة من المدرسة";media.loading="lazy";
+      }
       const caption=document.createElement("div");caption.className="gallery-caption";
-      const title=document.createElement("b");title.textContent=item.title;
+      const title=document.createElement("b");title.textContent=item.title||"وسائط المدرسة";
       const description=document.createElement("small");description.textContent=item.caption||new Date(item.created_at).toLocaleDateString("ar-EG");
-      caption.append(title,description);card.append(image,caption);grid.append(card);
+      caption.append(title,description);card.append(media,caption);grid.append(card);
     });
   }catch(error){
     const empty=document.createElement("div");empty.className="gallery-loading";empty.textContent="تعذر تحميل صور المدرسة حاليًا.";grid.replaceChildren(empty);
