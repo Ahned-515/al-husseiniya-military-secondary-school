@@ -332,3 +332,15 @@ body.dark .overview-shortcut{background:#172a3c;color:var(--ink)}
 @media(max-width:600px){.admin-page-visit-alert{padding:11px 12px}.admin-page-visit-alert p{font-size:11px}}
 
 .admin-page-visit-alert.is-low{border-color:#c9d5df;border-right-color:#526f8d;background:linear-gradient(110deg,#f2f6fa,#eaf0f5)}
+
+
+.admin-zero-visit-report{margin-top:18px;padding:16px;border:1px solid #e5d7b6;border-right:4px solid #a78337;border-radius:16px;background:linear-gradient(145deg,#fffdf8,#f5f0e5);box-shadow:0 7px 20px rgba(16,43,70,.05)}
+.admin-zero-visit-heading{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;margin-bottom:12px}
+.admin-zero-visit-heading strong{color:#142b49;font-size:14px;font-weight:900}
+.admin-zero-visit-count{padding:6px 10px;border:1px solid #e8dcc0;border-radius:999px;background:#fff;color:#806329;font-size:11px;font-weight:900}
+.admin-zero-visit-list{display:flex;flex-wrap:wrap;gap:8px}
+.admin-zero-visit-item{display:inline-flex;align-items:center;padding:7px 11px;border:1px solid #e4dccb;border-radius:10px;background:#fff;color:#243b56;font-size:12px;font-weight:800}
+.admin-zero-visit-note,.admin-zero-visit-warning{margin:12px 0 0;color:#75684f;font-size:11px;line-height:1.8}
+.admin-zero-visit-report.is-incomplete,.admin-zero-visit-report.is-incomplete .admin-zero-visit-item{border-color:#d8bd79}
+.admin-zero-visit-warning{padding:9px 11px;border-right:3px solid #b18426;border-radius:8px;background:#fff6df;color:#795b1d;font-weight:800}
+@media(max-width:600px){.admin-zero-visit-report{padding:12px}.admin-zero-visit-heading{align-items:flex-start}.admin-zero-visit-heading strong{font-size:12px}.admin-zero-visit-item{font-size:11px;padding:6px 9px}}
