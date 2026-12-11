@@ -1876,9 +1876,12 @@
 
 
   async function loadStaffAccounts() {
-    const box=$("staffAccountsList");box.textContent="جارٍ تحميل الحسابات…";
-    const {data,error}=await client.from("school_admin_accounts").select("user_id,username,display_name,permissions,is_active,created_at").order("created_at",{ascending:false});
-    if(error){box.textContent="تعذر تحميل الحسابات: "+error.message;return;}
+    const box=$("staffAccountsList");
+    if(!isMainAdmin){if(box)box.textContent="إدارة الحسابات متاحة للمسؤول الرئيسي فقط.";return;}
+    box.textContent="جارٍ تحميل الحسابات…";
+    const {data:result,error}=await client.functions.invoke("manage-school-staff",{body:{action:"list"}});
+    if(error||!Array.isArray(result?.accounts)){box.textContent="تعذر تحميل الحسابات: "+(result?.error||error?.message||"استجابة غير صحيحة");return;}
+    const data=result.accounts;
     box.replaceChildren();
     if(!data.length){box.textContent="لا توجد حسابات مساعدة حتى الآن.";return;}
     data.forEach(item=>{
