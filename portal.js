@@ -9,12 +9,14 @@
     const node=$(id); if(!node)return;
     node.textContent=message;node.dataset.error=error?"true":"false";
   };
+  const requestedTab=new URLSearchParams(location.search).get("tab");
   function toggleAuthTab(tab){
     document.querySelectorAll("[data-auth-tab]").forEach(button=>button.classList.toggle("active",button.dataset.authTab===tab));
     $("portalLoginForm").hidden=tab!=="login";
     $("portalSignupForm").hidden=tab!=="signup";
   }
   document.querySelectorAll("[data-auth-tab]").forEach(button=>button.addEventListener("click",()=>toggleAuthTab(button.dataset.authTab)));
+  if(requestedTab==="signup"||requestedTab==="login")toggleAuthTab(requestedTab);
   $("signupRole").addEventListener("change",()=>{
     $("studentSignupFields").hidden=$("signupRole").value!=="student";
   });
@@ -73,6 +75,8 @@
     $("teacherNotice").hidden=profile.role!=="teacher";
     await Promise.all([loadResults(),loadComplaints(),loadAttendance(),loadServiceRequests()]);
     if(profile.role==="guardian")loadGuardianLinks();
+    const nextPage=new URLSearchParams(location.search).get("next");
+    if(nextPage==="forum.html")location.href="forum.html";
   }
   function resultCard(item){
     const card=document.createElement("article");card.className="portal-result-card";
