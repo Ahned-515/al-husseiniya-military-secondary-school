@@ -1,3 +1,4 @@
+// Deployment refresh: public visibility and result-download controls are live.
 const year = document.getElementById('year');
 if (year) year.textContent = new Date().getFullYear();
 
