@@ -1185,6 +1185,30 @@
           );
         }
         pageVisitsPanel.append(lowActivityAlert);
+        const zeroVisitSections=Object.entries(pageNames)
+          .map(([key,title])=>({key,title,visits:grouped.get(key)?.visits||0}))
+          .filter(item=>item.visits===0)
+          .sort((a,b)=>a.title.localeCompare(b.title,"ar"));
+        const zeroVisitReport=el("section","admin-zero-visit-report");
+        const zeroVisitHeading=el("div","admin-zero-visit-heading");
+        zeroVisitHeading.append(
+          el("strong","","📭 أقسام لم تُسجل زيارات خلال آخر 7 أيام"),
+          el("span","admin-zero-visit-count",zeroVisitSections.length.toLocaleString("ar-EG")+" من "+Object.keys(pageNames).length+" قسمًا")
+        );
+        zeroVisitReport.append(zeroVisitHeading);
+        if(zeroVisitSections.length){
+          const zeroVisitList=el("div","admin-zero-visit-list");
+          zeroVisitSections.forEach(item=>zeroVisitList.append(el("span","admin-zero-visit-item",item.title)));
+          zeroVisitReport.append(zeroVisitList);
+        }else{
+          zeroVisitReport.append(el("p","admin-stats-note","تم تسجيل زيارة واحدة على الأقل لكل قسم خلال الفترة المعروضة."));
+        }
+        zeroVisitReport.append(el("p","admin-zero-visit-note","هذا التقرير يوضح الأقسام التي لم تُسجل لها زيارات في السجلات المتاحة خلال آخر 7 أيام فقط، ولا يعني أنها لم تُزر مطلقًا."));
+        if((visitRows||[]).length===5000){
+          zeroVisitReport.classList.add("is-incomplete");
+          zeroVisitReport.append(el("p","admin-zero-visit-warning","تنبيه: تم بلوغ حد قراءة 5000 سجل؛ قد تكون القائمة غير مكتملة، وقد لا تظهر بعض الزيارات في هذا التقرير."));
+        }
+        pageVisitsPanel.append(zeroVisitReport);
         const trendTitle=el("h4","","مقارنة الزيارات اليومية — آخر 7 أيام");
         trendTitle.style.cssText="margin:18px 0 10px;color:#142b49;font-size:14px";
         pageVisitsPanel.append(trendTitle);
