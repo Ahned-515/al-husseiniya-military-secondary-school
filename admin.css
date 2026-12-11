@@ -380,3 +380,10 @@ body.dark .overview-shortcut{background:#172a3c;color:var(--ink)}
 
 .overview-head-actions{display:flex;align-items:center;justify-content:flex-end;gap:10px;flex-wrap:wrap}
 @media(max-width:600px){.overview-head-actions{width:100%;justify-content:space-between}.overview-head-actions .secondary-btn{padding:8px 10px;font-size:10px}}
+
+/* Login audit filters */
+.admin-monitor-filters{display:flex;align-items:center;gap:9px;flex-wrap:wrap;margin:12px 0;padding:12px;border:1px solid var(--line);border-radius:12px;background:var(--paper)}
+.admin-monitor-filters label{font-size:11px;font-weight:800;color:var(--navy)}
+.admin-monitor-filters select,.admin-monitor-filters input{min-width:130px;max-width:100%;padding:8px 10px;border:1px solid var(--line);border-radius:8px;background:var(--card);color:var(--ink);font:11px Cairo}
+.admin-login-success{color:#26764c}.admin-login-failed{color:#a33}.admin-login-ref{direction:ltr;text-align:right;font-family:monospace;letter-spacing:.5px}
+@media(max-width:520px){.admin-monitor-filters{display:grid;grid-template-columns:1fr 1fr}.admin-monitor-filters input,.admin-monitor-filters select{width:100%;min-width:0}}
