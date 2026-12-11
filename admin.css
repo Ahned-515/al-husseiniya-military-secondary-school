@@ -330,3 +330,5 @@ body.dark .overview-shortcut{background:#172a3c;color:var(--ink)}
 .admin-page-visit-alert.is-warning{border-color:#d8bd79;border-right-color:#b18426;background:linear-gradient(110deg,#fff8e6,#f7f0dc)}
 .admin-page-visit-alert.is-neutral{border-right-color:#8291a1;background:#f5f7f9}
 @media(max-width:600px){.admin-page-visit-alert{padding:11px 12px}.admin-page-visit-alert p{font-size:11px}}
+
+.admin-page-visit-alert.is-low{border-color:#c9d5df;border-right-color:#526f8d;background:linear-gradient(110deg,#f2f6fa,#eaf0f5)}
