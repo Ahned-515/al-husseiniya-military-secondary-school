@@ -123,7 +123,7 @@
   }
   async function loadServiceRequests(){
     const target=$("portalServiceRequests");if(!target)return;target.replaceChildren();
-    const {data,error}=await client.from("school_service_requests").select("request_type,subject,details,status,admin_reply,created_at").order("created_at",{ascending:false}).limit(30);
+    const {data,error}=await client.from("school_service_requests").select("request_type,subject,details,status,admin_reply,created_at").eq("user_id",currentUser.id).order("created_at",{ascending:false}).limit(30);
     if(error){target.textContent="تعذر تحميل طلباتك.";return;}
     if(!data?.length){target.textContent="لم ترسل طلبات خدمات بعد.";return;}
     data.forEach(item=>{const card=document.createElement("article");card.className="portal-message-card";const b=document.createElement("b");b.textContent=item.subject;const p=document.createElement("p");p.textContent=item.details;const m=document.createElement("small");m.textContent=({pending:"قيد المراجعة",in_progress:"قيد التنفيذ",completed:"مكتمل",rejected:"مرفوض"}[item.status]||item.status);card.append(b,m,p);if(item.admin_reply){const q=document.createElement("blockquote");q.textContent="رد الإدارة: "+item.admin_reply;card.append(q);}target.append(card);});
