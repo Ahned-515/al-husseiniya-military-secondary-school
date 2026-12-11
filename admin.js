@@ -680,7 +680,7 @@
     const field=(label,control)=>{const wrap=el("label","forum-admin-field");wrap.append(el("span","",label),control);form.append(wrap);};
     const title=document.createElement("input");title.value=settings.forum_name;title.maxLength=160;field("اسم المنتدى",title);
     const rules=document.createElement("textarea");rules.rows=5;rules.maxLength=5000;rules.value=settings.rules;field("شروط المنتدى",rules);
-    const toggles={is_open:"فتح المنتدى",members_only:"قصر الدخول على الأعضاء المسجلين",posting_enabled:"السماح بنشر الرسائل",replies_enabled:"السماح بالردود",reactions_enabled:"السماح بالتفاعلات",notifications_enabled:"إرسال إشعارات الرسائل"};
+    const toggles={is_open:"فتح المنتدى",posting_enabled:"السماح بنشر الرسائل",replies_enabled:"السماح بالردود",reactions_enabled:"السماح بالتفاعلات",notifications_enabled:"إرسال إشعارات الرسائل"};
     const inputs={};
     Object.entries(toggles).forEach(([key,label])=>{const wrap=el("label","check-row");const input=document.createElement("input");input.type="checkbox";input.checked=!!settings[key];inputs[key]=input;wrap.append(input,el("span","",label));form.append(wrap);});
     const save=el("button","primary-btn","حفظ إعدادات المنتدى");save.type="submit";form.append(save);
