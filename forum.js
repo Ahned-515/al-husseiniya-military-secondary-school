@@ -35,14 +35,13 @@ async function init(){
    if(member.is_banned){gateView("تم إيقاف عضويتك","تواصل مع إدارة المدرسة لمراجعة قرار الإيقاف.");return;}
  }
  workspace.hidden=false;gate.hidden=true;
- $("forumComposerWrap").hidden=user.app_metadata?.role!=="admin"&&(!settings.posting_enabled||!member?.can_post);
- if(!settings.posting_enabled)$("forumComposerWrap").hidden=true;
+ $("forumComposerWrap").hidden=user.app_metadata?.role==="admin"||!settings.posting_enabled||!member?.can_post;
  $("forumNotifyPermission").addEventListener("click",async()=>{if(!("Notification"in window))return alert("المتصفح لا يدعم إشعارات النظام.");const result=await Notification.requestPermission();alert(result==="granted"?"تم تفعيل إشعارات المنتدى.":"لم يتم تفعيل الإشعارات.");});
  $("forumRefresh").addEventListener("click",loadMessages);
  $("forumMessageForm").addEventListener("submit",async event=>{event.preventDefault();const body=$("forumMessageInput").value.trim();if(!body)return;const button=event.currentTarget.querySelector("button");button.disabled=true;const {error}=await db.from("school_forum_messages").insert({user_id:user.id,body,parent_id:null});button.disabled=false;if(error){updateStatus("تعذر نشر الرسالة. قد تكون الدردشة مغلقة أو صلاحيتك محدودة.",true);return;}event.currentTarget.reset();updateStatus("تم نشر رسالتك.");});
  await Promise.all([loadMessages(),loadNotifications()]);
  channel=db.channel("school-forum-live").on("postgres_changes",{event:"*",schema:"public",table:"school_forum_messages"},()=>loadMessages()).on("postgres_changes",{event:"*",schema:"public",table:"school_forum_reactions"},()=>loadMessages()).on("postgres_changes",{event:"UPDATE",schema:"public",table:"school_forum_settings",filter:"id=eq.1"},()=>location.reload()).subscribe();
- notificationChannel=db.channel("school-forum-notifications-"+user.id).on("postgres_changes",{event:"INSERT",schema:"public",table:"school_forum_notifications",filter:"recipient_id=eq."+user.id},payload=>{loadNotifications();notify(payload.new);}).subscribe();
+ notificationChannel=db.channel("school-forum-notifications-"+user.id).on("postgres_changes",{event:"INSERT",schema:"public",table:"school_forum_notifications",filter:"recipient_id=eq."+user.id},payload=>{loadNotifications();}).subscribe();
 }
 async function loadMember(){const {data}=await db.from("school_forum_members").select("*").eq("user_id",user.id).maybeSingle();member=data;await init();}
 function notify(item){const title="رسالة جديدة في منتدى المدرسة";const text="تم نشر رسالة جديدة في المنتدى. افتح المنتدى لمشاهدتها.";if("Notification"in window&&Notification.permission==="granted"&&document.hidden)new Notification(title,{body:text,tag:"school-forum-"+item.id});}
