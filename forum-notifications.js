@@ -11,7 +11,11 @@ client.auth.getSession().then(({data})=>{
   Object.assign(toast.style,{position:"fixed",zIndex:"99999",bottom:"22px",left:"18px",maxWidth:"min(360px,90vw)",padding:"13px 18px",borderRadius:"13px",background:"#102b46",color:"#f0cf82",font:"700 12px Cairo, sans-serif",boxShadow:"0 12px 35px #07182745",cursor:"pointer"});
   toast.addEventListener("click",()=>location.href="forum.html");document.body.append(toast);
   setTimeout(()=>toast.remove(),7000);
-  if(document.hidden&&"Notification"in window&&Notification.permission==="granted")new Notification("منتدى طلاب مدرسة الحسينية",{body:"تم نشر رسالة جديدة. اضغط لفتح المنتدى.",tag:"school-forum-"+row.id});
+  if(document.hidden&&"Notification"in window&&Notification.permission==="granted"){
+   const options={body:"تم نشر رسالة جديدة. اضغط لفتح المنتدى.",tag:"school-forum-"+row.id,icon:"school-icon.svg",data:{url:"forum.html"}};
+   if("serviceWorker"in navigator)navigator.serviceWorker.ready.then(reg=>reg.showNotification("منتدى طلاب مدرسة الحسينية",options)).catch(()=>new Notification("منتدى طلاب مدرسة الحسينية",options));
+   else new Notification("منتدى طلاب مدرسة الحسينية",options);
+  }
  }).subscribe();
 });
 window.addEventListener("pagehide",()=>{if(liveChannel)client.removeChannel(liveChannel);});
