@@ -406,13 +406,15 @@
       remove.addEventListener("click", async () => {
         if (!confirm("هل تريد حذف هذه الصورة نهائيًا؟")) return;
         remove.disabled = true;
+        const { error: rowError } = await client.from("school_gallery").delete().eq("id", item.id);
+        if (rowError) {
+          remove.disabled = false;
+          return alert("تعذر حذف الصورة من المعرض: " + rowError.message);
+        }
         const { error: storageError } = await client.storage.from(galleryBucket).remove([item.storage_path]);
         if (storageError) {
-          remove.disabled = false;
-          return alert("تعذر حذف ملف الصورة: " + storageError.message);
+          alert("تم حذف الصورة من المعرض، لكن تعذر حذف الملف من التخزين. أبلغ المسؤول الرئيسي لمراجعته: " + storageError.message);
         }
-        const { error } = await client.from("school_gallery").delete().eq("id", item.id);
-        if (error) return alert("تم حذف الملف لكن تعذر حذف بياناته: " + error.message);
         await loadGallery();
       });
       actions.append(toggle, edit, remove);
