@@ -94,7 +94,7 @@
     if (isSchoolStaff) {
       document.querySelectorAll(".overview-shortcuts").forEach(node=>node.hidden=true);
       $("comingGrid").hidden=true;
-      const staffViewPermissions = {news:"news",gallery:"gallery",content:"content",timetable:"timetable",events:"events",library:"library",notifications:"notifications"};
+      const staffViewPermissions = {news:"news",gallery:"gallery",teachers:"teachers",content:"content",timetable:"timetable",events:"events",library:"library",notifications:"notifications",messages:"messages"};
       const allowed = new Set(["overview", ...Object.entries(staffViewPermissions).filter(([view,key])=>staffPermissions().includes(key)).map(([view])=>view)]);
       if(staffPermissions().includes("stats")) allowed.add("stats");
       document.querySelectorAll(".side-link[data-view]").forEach(node => {
@@ -907,12 +907,12 @@
 
   async function loadModule(view) {
     if (!client || !currentUser) return;
-    const staffModulePermissions = {content:"content",timetable:"timetable",events:"events",library:"library",notifications:"notifications"};
+    const staffModulePermissions = {teachers:"teachers",messages:"messages",content:"content",timetable:"timetable",events:"events",library:"library",notifications:"notifications"};
     if (isSchoolStaff && staffModulePermissions[view] && !staffPermissions().includes(staffModulePermissions[view])) {
       moduleMessage("هذا القسم غير متاح لصلاحيات حسابك.",true);
       return;
     }
-    if (isSchoolStaff && !["content","timetable","events","library","notifications"].includes(view) && !["stats","news","gallery"].includes(view)) return;
+    if (isSchoolStaff && !["content","timetable","events","library","notifications","teachers","messages"].includes(view) && !["stats","news","gallery"].includes(view)) return;
     modulePanel.hidden = false;
     $("welcomeCard").hidden = true;
     $("statsGrid").hidden = true;
@@ -1361,7 +1361,7 @@
     if(!data.length){box.textContent="لا توجد حسابات مساعدة حتى الآن.";return;}
     data.forEach(item=>{
       const row=el("article","news-item");
-      const info=el("div");info.append(el("b","",item.display_name+" • "+item.username),el("small","",item.is_active?"حساب نشط":"حساب موقوف"),el("small","", "الصلاحيات: الأخبار، المعرض، اتحاد الطلاب، الإحصائيات، محتوى الموقع، الجداول، الامتحانات والفعاليات، المكتبة، الإشعارات"));
+      const info=el("div");info.append(el("b","",item.display_name+" • "+item.username),el("small","",item.is_active?"حساب نشط":"حساب موقوف"),el("small","", "الصلاحيات: "+Object.keys(item.permissions||{}).filter(key=>item.permissions[key]).map(key=>({news:"الأخبار",gallery:"المعرض",teachers:"القيادات وهيئة التدريس",union:"اتحاد الطلاب",stats:"الإحصائيات",content:"المحتوى",timetable:"الجداول",events:"الفعاليات",library:"المكتبة",notifications:"الإشعارات",messages:"الشكاوى والمقترحات"}[key]||key)).join("، ")));
       const action=el("button","secondary-btn",item.is_active?"إيقاف الحساب":"تفعيل الحساب");action.type="button";
       action.addEventListener("click",async()=>{
         if(!confirm(item.is_active?"إيقاف هذا الحساب؟":"إعادة تفعيل هذا الحساب؟"))return;
@@ -1378,7 +1378,7 @@
     event.preventDefault();if(!isMainAdmin)return;
     const button=event.submitter;button.disabled=true;
     $("staffCreatedCredentials").hidden=true;
-    const payload={action:"create",username:$("staffUsername").value.trim(),display_name:$("staffDisplayName").value.trim()};
+    const payload={action:"create",username:$("staffUsername").value.trim(),display_name:$("staffDisplayName").value.trim(),permission_profile:$("staffPermissionProfile").value};
     const {data,error}=await client.functions.invoke("manage-school-staff",{body:payload});
     button.disabled=false;
     if(error){$("staffCreateStatus").textContent=data?.error||error.message;$("staffCreateStatus").style.color="#a33";return;}
