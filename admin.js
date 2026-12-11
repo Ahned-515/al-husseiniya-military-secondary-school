@@ -49,8 +49,14 @@
     status.style.color = error ? "#a33" : "#806329";
   };
 
+  let isMainAdmin = false;
+  let isSchoolStaff = false;
+  const staffPermissions = () => Array.isArray(currentUser?.app_metadata?.school_permissions) ? currentUser.app_metadata.school_permissions : [];
   async function enterDashboard(user) {
-    if (!user || user.app_metadata?.role !== "admin") {
+    const role = user?.app_metadata?.role;
+    isMainAdmin = role === "admin";
+    isSchoolStaff = role === "school_staff" && staffPermissionsFor(user).length > 0;
+    if (!isMainAdmin && !isSchoolStaff) {
       await client.auth.signOut();
       setStatus("هذا الحساب غير مصرح له بدخول لوحة الإدارة.", true);
       return;
@@ -59,8 +65,40 @@
     $("loginView").hidden = true;
     $("dashboardView").hidden = false;
     $("logoutBtn").hidden = false;
-    $("userLabel").textContent = user.email || "مسؤول الإدارة";
-    await Promise.all([loadNews(), loadGallery(), loadAdminOverview()]);
+    $("userLabel").textContent = user.user_metadata?.display_name || (isMainAdmin ? "المسؤول الرئيسي" : "مسؤول مساعد");
+    document.querySelectorAll("[data-main-admin-only]").forEach(node => node.hidden = !isMainAdmin);
+    if (isSchoolStaff) {
+      const allowed = new Set(["overview","news","gallery"]);
+      document.querySelectorAll(".side-link[data-view]").forEach(node => {
+        if (!allowed.has(node.dataset.view)) node.hidden = true;
+      });
+      document.querySelectorAll('a.side-link[href="union-admin.html"]').forEach(node => {
+        node.hidden = !staffPermissions().includes("union");
+      });
+      $("welcomeCard").querySelector("h2").textContent = "مرحبًا بك في لوحة العمل";
+      $("welcomeCard").querySelector("p").textContent = "يمكنك إدارة الأخبار والإعلانات ومعرض الصور والمواد المصرح بها لحسابك.";
+      await Promise.all([loadNews(), loadGallery(), loadStaffOverview()]);
+    } else {
+      document.querySelectorAll(".side-link[data-view]").forEach(node => node.hidden = false);
+      document.querySelectorAll('a.side-link[href="union-admin.html"]').forEach(node => node.hidden = false);
+      await Promise.all([loadNews(), loadGallery(), loadAdminOverview()]);
+    }
+  }
+  function staffPermissionsFor(user) {
+    const value = user?.app_metadata?.school_permissions;
+    return Array.isArray(value) ? value : [];
+  }
+  async function loadStaffOverview() {
+    const cards = [
+      ["newsCount","school_news"],["galleryPendingCount","school_gallery"],
+      ["unionDraftsCount","school_union_posts"]
+    ];
+    await Promise.all(cards.map(async ([id,table])=>{
+      const {count,error}=await client.from(table).select("id",{count:"exact",head:true});
+      const target=$(id);if(target)target.textContent=error?"—":String(count||0);
+    }));
+    const p=$("overviewAlerts");
+    if(p){p.replaceChildren(el("div","overview-clear","يمكنك متابعة الأخبار ومعرض الصور من الأقسام المخصصة لحسابك."));}
   }
 
   async function loadNews() {
@@ -191,12 +229,21 @@
     const button = event.currentTarget.querySelector("button[type=submit]");
     button.disabled = true;
     setStatus("جارٍ التحقق من بيانات الدخول…");
-    const { data, error } = await client.auth.signInWithPassword({
-      email: $("email").value.trim(),
-      password: $("password").value
-    });
+    const identity = $("email").value.trim();
+    let data, error;
+    if (identity.includes("@")) {
+      ({ data, error } = await client.auth.signInWithPassword({ email: identity, password: $("password").value }));
+    } else {
+      const result = await client.functions.invoke("school-username-login", { body: { username: identity, password: $("password").value } });
+      error = result.error;
+      if (!error && result.data?.session) {
+        const sessionResult = await client.auth.setSession(result.data.session);
+        error = sessionResult.error;
+        data = { user: sessionResult.data?.user || result.data.session.user };
+      } else if (!error) error = new Error(result.data?.error || "تعذر تسجيل الدخول.");
+    }
     button.disabled = false;
-    if (error) return setStatus("تعذر تسجيل الدخول: تحقق من البيانات أو إعداد الحساب.", true);
+    if (error) return setStatus(error.message || "تعذر تسجيل الدخول. تحقق من البيانات.", true);
     await enterDashboard(data.user);
   });
 
@@ -1269,6 +1316,56 @@
   }
 
 
+
+  async function loadStaffAccounts() {
+    const box=$("staffAccountsList");box.textContent="جارٍ تحميل الحسابات…";
+    const {data,error}=await client.from("school_admin_accounts").select("user_id,username,display_name,permissions,is_active,created_at").order("created_at",{ascending:false});
+    if(error){box.textContent="تعذر تحميل الحسابات: "+error.message;return;}
+    box.replaceChildren();
+    if(!data.length){box.textContent="لا توجد حسابات مساعدة حتى الآن.";return;}
+    data.forEach(item=>{
+      const row=el("article","news-item");
+      const info=el("div");info.append(el("b","",item.display_name+" • "+item.username),el("small","",item.is_active?"حساب نشط":"حساب موقوف"),el("small","", "الصلاحيات: الأخبار، المعرض، اتحاد الطلاب، الإحصائيات"));
+      const action=el("button","secondary-btn",item.is_active?"إيقاف الحساب":"تفعيل الحساب");action.type="button";
+      action.addEventListener("click",async()=>{
+        if(!confirm(item.is_active?"إيقاف هذا الحساب؟":"إعادة تفعيل هذا الحساب؟"))return;
+        action.disabled=true;
+        const {data:result,error:invokeError}=await client.functions.invoke("manage-school-staff",{body:{action:item.is_active?"disable":"enable",username:item.username,display_name:item.display_name}});
+        action.disabled=false;
+        if(invokeError)return alert(result?.error||invokeError.message);
+        await loadStaffAccounts();
+      });
+      row.append(info,action);box.append(row);
+    });
+  }
+  $("staffCreateForm")?.addEventListener("submit",async event=>{
+    event.preventDefault();if(!isMainAdmin)return;
+    const button=event.submitter;button.disabled=true;
+    $("staffCreatedCredentials").hidden=true;
+    const payload={action:"create",username:$("staffUsername").value.trim(),display_name:$("staffDisplayName").value.trim()};
+    const {data,error}=await client.functions.invoke("manage-school-staff",{body:payload});
+    button.disabled=false;
+    if(error){$("staffCreateStatus").textContent=data?.error||error.message;$("staffCreateStatus").style.color="#a33";return;}
+    $("staffCreateStatus").textContent=data.message;
+    const credential=$("staffCreatedCredentials");credential.hidden=false;
+    credential.textContent="اسم المستخدم: "+data.username+" | كلمة المرور المؤقتة: "+data.temporary_password+" — انسخها وسلمها لصاحب الحساب الآن؛ لن تظهر مرة أخرى.";
+    await loadStaffAccounts();
+  });
+  async function loadActivityLog(){
+    const box=$("activityLogList");box.textContent="جارٍ تحميل سجل النشاط…";
+    const {data,error}=await client.from("school_admin_activity").select("id,actor_name,action,section,description,created_at").order("created_at",{ascending:false}).limit(150);
+    if(error){box.textContent="تعذر تحميل السجل: "+error.message;return;}
+    box.replaceChildren();
+    if(!data.length){box.textContent="لا توجد عمليات مسجلة بعد.";return;}
+    data.forEach(item=>{
+      const row=el("article","news-item");
+      const date=new Date(item.created_at).toLocaleString("ar-EG");
+      row.append(el("b","",item.actor_name+" • "+item.action),el("p","",item.description),el("small","",item.section+" — "+date));
+      box.append(row);
+    });
+  }
+  $("refreshActivityLog")?.addEventListener("click",loadActivityLog);
+
   $("logoutBtn").addEventListener("click", async () => {
     if (client) await client.auth.signOut();
     currentUser = null;
@@ -1288,9 +1385,11 @@
       document.querySelectorAll(".side-link").forEach(item => item.classList.remove("active"));
       button.classList.add("active");
       const view = button.dataset.view;
-      const labels = {overview:"لوحة الإدارة",notifications:"مركز الإشعارات",archive:"أرشيف الأنشطة العسكرية",attendance:"الحضور والغياب",honors:"لوحة شرف المتفوقين",homework:"الواجبات المدرسية",questions:"بنك الأسئلة",serviceRequests:"طلبات الخدمات",news:"الأخبار والإعلانات",gallery:"معرض الصور",content:"محتوى الموقع",timetable:"الجداول الدراسية",events:"الامتحانات والفعاليات",library:"المكتبة التعليمية",results:"نتائج الطلاب",resultFiles:"استيراد كشف الدرجات",forum:"إدارة المنتدى الطلابي",sections:"التحكم في ظهور الأقسام",teachers:"القيادات المدرسية",union:"اتحاد الطلاب",users:"المستخدمون",messages:"الشكاوى والمقترحات",developer:"قسم المطور",settings:"الإعدادات"};
+      const labels = {staffAccounts:"إدارة المسؤولين",activityLog:"غرفة المراقبة",overview:"لوحة الإدارة",notifications:"مركز الإشعارات",archive:"أرشيف الأنشطة العسكرية",attendance:"الحضور والغياب",honors:"لوحة شرف المتفوقين",homework:"الواجبات المدرسية",questions:"بنك الأسئلة",serviceRequests:"طلبات الخدمات",news:"الأخبار والإعلانات",gallery:"معرض الصور",content:"محتوى الموقع",timetable:"الجداول الدراسية",events:"الامتحانات والفعاليات",library:"المكتبة التعليمية",results:"نتائج الطلاب",resultFiles:"استيراد كشف الدرجات",forum:"إدارة المنتدى الطلابي",sections:"التحكم في ظهور الأقسام",teachers:"القيادات المدرسية",union:"اتحاد الطلاب",users:"المستخدمون",messages:"الشكاوى والمقترحات",developer:"قسم المطور",settings:"الإعدادات"};
       $("pageTitle").textContent = labels[view] || "لوحة الإدارة";
       modulePanel.hidden = true;
+      $("staffAccountsPanel").hidden = view !== "staffAccounts";
+      $("activityLogPanel").hidden = view !== "activityLog";
       $("welcomeCard").hidden = view !== "overview";
       $("statsGrid").hidden = view !== "overview";
       $("comingGrid").hidden = view !== "overview";
@@ -1300,6 +1399,9 @@
       if (view === "overview") { loadAdminOverview(); $("welcomeCard").scrollIntoView({behavior:"smooth",block:"start"}); }
       else if (view === "news") { $("newsPanel").scrollIntoView({behavior:"smooth",block:"start"}); loadNews(); }
       else if (view === "gallery") { $("galleryPanel").scrollIntoView({behavior:"smooth",block:"start"}); loadGallery(); }
+      else if (view === "staffAccounts" && isMainAdmin) { $("staffAccountsPanel").scrollIntoView({behavior:"smooth",block:"start"}); loadStaffAccounts(); }
+      else if (view === "activityLog" && isMainAdmin) { $("activityLogPanel").scrollIntoView({behavior:"smooth",block:"start"}); loadActivityLog(); }
+      else if (view === "stats" && isSchoolStaff) { loadStaffOverview(); $("welcomeCard").scrollIntoView({behavior:"smooth",block:"start"}); }
       else { loadModule(view); modulePanel.scrollIntoView({behavior:"smooth",block:"start"}); }
     });
   });
