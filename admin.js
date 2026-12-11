@@ -632,8 +632,8 @@
         await client.from("school_result_batches").delete().eq("id",batch.id);
         submit.disabled=false;status.textContent="لم يكتمل الاستيراد وتم التراجع عن الدفعة. راجع الملف: "+saveError.message;return;
       }
-      form.reset();year.value="2026/2027";publish.checked=true;submit.disabled=false;
-      status.textContent="تم استيراد درجات "+saved+" طالب بنجاح. "+(publish.checked?"":"النتائج غير منشورة حتى تفعيلها.");
+      const wasPublished=publish.checked;form.reset();year.value="2026/2027";publish.checked=true;submit.disabled=false;
+      status.textContent="تم استيراد درجات "+saved+" طالب بنجاح. "+(wasPublished?"وتم إتاحة الاستعلام عنها.":"والكشف محفوظ كمسودة غير منشورة.");
       await renderBatches();
     });
     box.append(form);
@@ -677,7 +677,7 @@
     $("comingGrid").hidden = true;
     $("newsPanel").hidden = true;
     $("galleryPanel").hidden = true;
-    $("moduleHeading").textContent = moduleDefs[view]?.title || ({users:"حسابات المستخدمين",messages:"الشكاوى والمقترحات",developer:"قسم المطور",settings:"إعدادات المدرسة",sections:"التحكم في ظهور الأقسام",resultFiles:"ملف النتائج للتحميل"}[view] || "إدارة القسم");
+    $("moduleHeading").textContent = moduleDefs[view]?.title || ({users:"حسابات المستخدمين",messages:"الشكاوى والمقترحات",developer:"قسم المطور",settings:"إعدادات المدرسة",sections:"التحكم في ظهور الأقسام",resultFiles:"استيراد كشف الدرجات"}[view] || "إدارة القسم");
     $("moduleEyebrow").textContent = "إدارة البوابة المدرسية";
     moduleList.replaceChildren(el("div","empty-state","جارٍ تحميل البيانات…"));
     moduleForm.replaceChildren();
