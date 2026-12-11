@@ -414,7 +414,7 @@
       {name:"resource_file",label:"رفع ملف (اختياري)",type:"file"},
       {name:"is_published",label:"إتاحة المورد للطلاب",type:"checkbox",value:true}
     ]},
-    teachers: { title:"القيادات المدرسية", table:"school_teachers", columns:"id,display_name,subject,bio,image_url,sort_order,is_published,created_at", fields:[
+    teachers: { title:"دليل المعلمين", table:"school_teachers", columns:"id,display_name,subject,bio,image_url,sort_order,is_published,created_at", fields:[
       {name:"display_name",label:"اسم المعلم",required:true},
       {name:"subject",label:"التخصص أو المادة",required:true},
       {name:"bio",label:"نبذة مختصرة",type:"textarea"},
@@ -743,6 +743,89 @@
     const note=el("p","admin-stats-note","الأرقام تُحسب مباشرة من سجلات قاعدة البيانات وقت فتح الغرفة. لا تشمل زيارات الموقع أو عدد الزوار الفريدين؛ لأن تتبع الزيارات لم يُفعّل بعد.");
     list.replaceChildren(refresh,grid,note);
   }
+  async function loadLeadershipManager() {
+    const keys = [
+      "director_general_name","director_general_image_url",
+      "directorate_female_deputy_name","directorate_female_deputy_image_url",
+      "directorate_male_deputy_name","directorate_male_deputy_image_url",
+      "principal_name","manager_image_url",
+      "military_commander_name","military_commander_image_url",
+      "vice_principal_name","vice_principal_image_url"
+    ];
+    const {data,error}=await client.from("school_settings").select(keys.join(",")).eq("id",true).single();
+    if(error){moduleMessage("تعذر تحميل بيانات القيادات: "+error.message,true);return;}
+    const panel=el("section","leadership-manager-panel");
+    panel.id="leadershipManagerPanel";
+    panel.append(el("div","leadership-manager-heading","إدارة صور وأسماء القيادات المدرسية"));
+    panel.append(el("p","branding-help","ارفع صور القيادات من هاتفك، واكتب الأسماء. ستظهر الصور والأسماء تلقائيًا في صفحة القيادات المدرسية."));
+    const form=document.createElement("form");
+    form.className="leadership-manager-grid";
+    const positions=[
+      {name:"director_general_name",image:"director_general_image_url",label:"مدير عام الإدارة",icon:"🏛️"},
+      {name:"directorate_female_deputy_name",image:"directorate_female_deputy_image_url",label:"وكيلة الإدارة",icon:"👩‍💼"},
+      {name:"directorate_male_deputy_name",image:"directorate_male_deputy_image_url",label:"وكيل الإدارة",icon:"👨‍💼"},
+      {name:"principal_name",image:"manager_image_url",label:"مدير المدرسة",icon:"🏫"},
+      {name:"military_commander_name",image:"military_commander_image_url",label:"القائد العسكري",icon:"🎖️"},
+      {name:"vice_principal_name",image:"vice_principal_image_url",label:"وكيلة المدرسة",icon:"👩‍💼"}
+    ];
+    const payload={};
+    positions.forEach(person=>{
+      payload[person.name]=data[person.name]||"";
+      payload[person.image]=data[person.image]||"";
+      const card=el("article","leadership-manager-card");
+      card.append(el("span","leadership-manager-role",person.icon+" "+person.label));
+      const preview=el("img","leadership-manager-preview");
+      preview.alt="صورة "+person.label;
+      preview.hidden=!data[person.image];
+      if(data[person.image])preview.src=data[person.image];
+      const placeholder=el("div","leadership-manager-placeholder",person.icon+" أضف الصورة");
+      placeholder.hidden=Boolean(data[person.image]);
+      const nameLabel=el("label","leadership-manager-label","الاسم");
+      const nameInput=document.createElement("input");
+      nameInput.type="text";nameInput.maxLength=160;nameInput.required=true;
+      nameInput.value=data[person.name]||"";nameInput.dataset.nameKey=person.name;
+      nameLabel.append(nameInput);
+      const photoLabel=el("label","leadership-manager-label","الصورة الشخصية");
+      const file=document.createElement("input");
+      file.type="file";file.accept="image/jpeg,image/png,image/webp";
+      photoLabel.append(file);
+      const state=el("small","leadership-manager-state",data[person.image]?"الصورة الحالية محفوظة":"لم تُرفع صورة بعد");
+      file.addEventListener("change",async()=>{
+        const selected=file.files?.[0];if(!selected)return;
+        if(selected.size>5*1024*1024||!["image/jpeg","image/png","image/webp"].includes(selected.type)){
+          file.value="";state.textContent="اختر JPG أو PNG أو WEBP حتى 5 ميجابايت.";return;
+        }
+        const ext=selected.type==="image/jpeg"?"jpg":selected.type.split("/")[1];
+        const path="leaders/"+person.image+"/"+crypto.randomUUID()+"."+ext;
+        file.disabled=true;state.textContent="جارٍ رفع الصورة…";
+        const uploaded=await client.storage.from("school-branding").upload(path,selected,{cacheControl:"3600",contentType:selected.type,upsert:false});
+        file.disabled=false;
+        if(uploaded.error){state.textContent="فشل رفع الصورة: "+uploaded.error.message;return;}
+        const publicUrl=client.storage.from("school-branding").getPublicUrl(path).data.publicUrl;
+        payload[person.image]=publicUrl;preview.src=publicUrl;preview.hidden=false;placeholder.hidden=true;
+        state.textContent="تم رفع الصورة — اضغط حفظ التغييرات.";
+        file.value="";
+      });
+      card.append(preview,placeholder,nameLabel,photoLabel,state);
+      form.append(card);
+    });
+    const footer=el("div","leadership-manager-actions");
+    const save=el("button","primary-btn","حفظ أسماء وصور القيادات");
+    save.type="submit";
+    footer.append(save);
+    form.append(footer,moduleStatus);
+    form.addEventListener("submit",async event=>{
+      event.preventDefault();save.disabled=true;
+      positions.forEach(person=>{payload[person.name]=form.querySelector('[data-name-key="'+person.name+'"]').value.trim();});
+      const {error:updateError}=await client.from("school_settings").update(payload).eq("id",true);
+      save.disabled=false;
+      if(updateError)return moduleMessage("تعذر حفظ بيانات القيادات: "+updateError.message,true);
+      moduleMessage("تم حفظ أسماء وصور القيادات. افتح صفحة القيادات المدرسية لمعاينة التحديث.");
+    });
+    panel.append(form);
+    modulePanel.insertBefore(panel,moduleForm);
+  }
+
   async function loadModule(view) {
     if (!client || !currentUser) return;
     modulePanel.hidden = false;
@@ -759,8 +842,11 @@
     moduleForm.dataset.oldStoragePath = "";
     moduleForm.hidden = true;
     moduleStatus.textContent = "";
+    const oldLeadershipPanel=$("leadershipManagerPanel");
+    if(oldLeadershipPanel)oldLeadershipPanel.remove();
     const unionShortcut = $("unionMediaAdminShortcut");
     if (unionShortcut) unionShortcut.hidden = view !== "union";
+    if(view==="teachers") await loadLeadershipManager();
     if (view === "stats") return loadStatsModule();
     if (view === "forum") return loadForumModule();
     if (view === "sections") return loadSectionsModule();
@@ -778,7 +864,7 @@
       if (profiles.error) return moduleMessage("تعذر تحميل قائمة الطلاب المعتمدين.",true);
       users = profiles.data || [];
     }
-    moduleForm.append(el("h3","form-subtitle","إضافة " + def.title));
+    moduleForm.append(el("h3","form-subtitle",view==="teachers"?"إضافة معلم إلى دليل هيئة التدريس":"إضافة " + def.title));
     def.fields.forEach(field => moduleForm.append(makeModuleField(field,users)));
     const actions = el("div","form-actions");
     const save = el("button","primary-btn","حفظ البيانات");
