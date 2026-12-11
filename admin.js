@@ -886,12 +886,16 @@
       ["النتائج المسجلة","school_student_results",null,"🏅"]
     ];
     const results=await Promise.all(specs.map(async([label,table,filter,icon])=>({label,icon,...await metric(table,filter)})));
+    if(isMainAdmin){
+      const {data:activeCount,error:activeError}=await client.rpc("get_school_active_users_count");
+      results.push({label:"المستخدمون النشطون خلال آخر 30 يومًا",icon:"🟢",count:activeCount??0,error:activeError});
+    }
     const failed=results.filter(x=>x.error);
     count.textContent=failed.length?("تعذر قراءة "+failed.length+" مؤشرات"):"مؤشرات مباشرة من قاعدة البيانات";
     const grid=el("div","admin-stats-room-grid");
     results.forEach(item=>{const card=el("article","admin-stat-card");card.append(el("span","admin-stat-icon",item.icon),el("b","",item.error?"—":Number(item.count).toLocaleString("ar-EG")),el("small","",item.label));if(item.error)card.title="تعذر تحميل هذا المؤشر بسبب صلاحيات الجدول أو الاتصال";grid.append(card);});
     const refresh=el("button","secondary-btn","↻ تحديث الإحصائيات");refresh.type="button";refresh.onclick=loadStatsModule;
-    const note=el("p","admin-stats-note","الأرقام تُحسب مباشرة من سجلات قاعدة البيانات وقت فتح الغرفة. لا تشمل زيارات الموقع أو عدد الزوار الفريدين؛ لأن تتبع الزيارات لم يُفعّل بعد.");
+    const note=el("p","admin-stats-note","الأرقام تُحسب مباشرة من قاعدة البيانات وقت فتح الغرفة. المستخدم النشط هو حساب طالب أو ولي أمر أو معلم معتمد سجّل الدخول خلال آخر 30 يومًا. لا يشمل المؤشر زيارات الموقع أو الزوار غير المسجلين.");
     list.replaceChildren(refresh,grid,note);
   }
   async function loadLeadershipManager() {
