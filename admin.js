@@ -493,7 +493,7 @@
     ]},
     teachers: { title:"دليل المعلمين", table:"school_teachers", columns:"id,display_name,subject,bio,image_url,sort_order,is_published,created_at", fields:[
       {name:"display_name",label:"اسم المعلم",required:true},
-      {name:"subject",label:"التخصص أو المادة",required:true},
+      {name:"subject",label:"القسم أو التخصص",type:"select",required:true,options:[["معلمو اللغة العربية","معلمو اللغة العربية"],["معلمو الرياضيات","معلمو الرياضيات"],["معلمو الفيزياء","معلمو الفيزياء"],["معلمو الكيمياء","معلمو الكيمياء"],["معلمو الأحياء","معلمو الأحياء"],["معلمو اللغة الإنجليزية","معلمو اللغة الإنجليزية"],["معلمو اللغة الفرنسية","معلمو اللغة الفرنسية"],["معلمو التاريخ","معلمو التاريخ"],["معلمو البرمجة","معلمو البرمجة"],["شؤون الطلاب","شؤون الطلاب"],["الأخصائيون","الأخصائيون"]]},
       {name:"bio",label:"نبذة مختصرة",type:"textarea"},
       {name:"image_file",label:"صورة المعلم (من الهاتف)",type:"file"},
       {name:"sort_order",label:"ترتيب العرض",type:"number",value:"0"},
