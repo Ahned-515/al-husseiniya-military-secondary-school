@@ -262,3 +262,5 @@ body.dark .overview-shortcut{background:#172a3c;color:var(--ink)}
 .result-file-upload-form .branding-help{line-height:1.9}
 .result-file-admin-row .module-actions{display:flex;gap:8px;flex-wrap:wrap}
 @media(max-width:600px){.result-file-admin-row{align-items:flex-start;flex-direction:column}.result-file-admin-row .module-actions{width:100%}.result-file-admin-row .module-actions button{flex:1}}
+
+.forum-admin-settings{display:grid;gap:12px}.forum-admin-field{display:grid;gap:7px;margin:12px 0;font-size:12px;font-weight:800;color:var(--navy)}.forum-admin-field input,.forum-admin-field textarea{width:100%;border:1px solid var(--line);border-radius:10px;padding:11px;font:500 12px Cairo;color:var(--ink);background:var(--card)}.forum-member-permissions{display:flex;gap:12px;flex-wrap:wrap;margin:12px 0}.forum-member-permissions .check-row{font-size:11px}
