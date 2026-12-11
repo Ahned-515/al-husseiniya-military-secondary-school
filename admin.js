@@ -902,13 +902,59 @@
       return {label,icon,count:count??0,error};
     }));
     results.push(...todayAttendance);
+    let weeklyAttendancePanel=null;
+    if(isMainAdmin){
+      const [year,month,day]=schoolToday.split("-").map(Number);
+      const endUtc=new Date(Date.UTC(year,month-1,day));
+      const startUtc=new Date(endUtc);
+      startUtc.setUTCDate(startUtc.getUTCDate()-6);
+      const weekStart=startUtc.toISOString().slice(0,10);
+      const {data:weekRows,error:weekError}=await client.from("school_attendance")
+        .select("attendance_date,status")
+        .gte("attendance_date",weekStart)
+        .lte("attendance_date",schoolToday);
+      weeklyAttendancePanel=el("section","admin-weekly-attendance");
+      weeklyAttendancePanel.append(el("h3","","معدل الحضور والغياب — آخر 7 أيام"));
+      if(weekError){
+        weeklyAttendancePanel.append(el("p","admin-stats-note","تعذر تحميل بيانات الأسبوع: "+weekError.message));
+      }else{
+        const days=[];
+        for(let offset=0;offset<7;offset++){
+          const date=new Date(startUtc);
+          date.setUTCDate(date.getUTCDate()+offset);
+          const key=date.toISOString().slice(0,10);
+          const rows=(weekRows||[]).filter(row=>row.attendance_date===key);
+          const present=rows.filter(row=>row.status==="present").length;
+          const late=rows.filter(row=>row.status==="late").length;
+          const absent=rows.filter(row=>row.status==="absent").length;
+          const excused=rows.filter(row=>row.status==="excused").length;
+          const denominator=present+late+absent;
+          days.push({key,present,late,absent,excused,rate:denominator?Math.round((present+late)*100/denominator):0});
+        }
+        const chart=el("div","admin-weekly-chart");
+        days.forEach(dayData=>{
+          const column=el("div","admin-weekly-day");
+          const rate=el("strong","",dayData.rate+"%");
+          const track=el("div","admin-weekly-track");
+          const attended=el("span","admin-weekly-attended");
+          attended.style.height=dayData.rate+"%";
+          track.append(attended);
+          const dateLabel=el("small","",dayData.key.slice(5).replace("-","/"));
+          const detail=el("small","admin-weekly-detail","حضور: "+(dayData.present+dayData.late)+" • غياب: "+dayData.absent);
+          column.append(rate,track,dateLabel,detail);
+          column.title="حاضر: "+dayData.present+"، متأخر: "+dayData.late+"، غائب: "+dayData.absent+"، بعذر: "+dayData.excused;
+          chart.append(column);
+        });
+        weeklyAttendancePanel.append(chart,el("p","admin-stats-note","نسبة الانتظام = (الحاضرون + المتأخرون) ÷ (الحاضرون + المتأخرون + الغائبون). حالات الغياب بعذر مستبعدة من المقام. الأيام بلا سجلات تظهر 0%."));
+      }
+    }
     const failed=results.filter(x=>x.error);
     count.textContent=failed.length?("تعذر قراءة "+failed.length+" مؤشرات"):"مؤشرات مباشرة من قاعدة البيانات";
     const grid=el("div","admin-stats-room-grid");
     results.forEach(item=>{const card=el("article","admin-stat-card");card.append(el("span","admin-stat-icon",item.icon),el("b","",item.error?"—":Number(item.count).toLocaleString("ar-EG")),el("small","",item.label));if(item.error)card.title="تعذر تحميل هذا المؤشر بسبب صلاحيات الجدول أو الاتصال";grid.append(card);});
     const refresh=el("button","secondary-btn","↻ تحديث الإحصائيات");refresh.type="button";refresh.onclick=loadStatsModule;
     const note=el("p","admin-stats-note","الأرقام تُحسب مباشرة من قاعدة البيانات وقت فتح الغرفة. مؤشرات الحضور تخص تاريخ اليوم حسب توقيت القاهرة، وتشمل الحضور والغياب والتأخير والحضور بعذر. المستخدم النشط هو حساب طالب أو ولي أمر أو معلم معتمد سجّل الدخول خلال آخر 30 يومًا؛ ولا يشمل زيارات الموقع أو الزوار غير المسجلين.");
-    list.replaceChildren(refresh,grid,note);
+    list.replaceChildren(refresh,grid,...(weeklyAttendancePanel?[weeklyAttendancePanel]:[]),note);
   }
   async function loadLeadershipManager() {
     const keys = [
