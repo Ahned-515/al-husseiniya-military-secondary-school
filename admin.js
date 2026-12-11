@@ -409,7 +409,7 @@
       {name:"resource_file",label:"رفع ملف (اختياري)",type:"file"},
       {name:"is_published",label:"إتاحة المورد للطلاب",type:"checkbox",value:true}
     ]},
-    teachers: { title:"هيئة التدريس", table:"school_teachers", columns:"id,display_name,subject,bio,image_url,sort_order,is_published,created_at", fields:[
+    teachers: { title:"القيادات المدرسية", table:"school_teachers", columns:"id,display_name,subject,bio,image_url,sort_order,is_published,created_at", fields:[
       {name:"display_name",label:"اسم المعلم",required:true},
       {name:"subject",label:"التخصص أو المادة",required:true},
       {name:"bio",label:"نبذة مختصرة",type:"textarea"},
@@ -522,6 +522,93 @@
     wrap.append(label,control);
     return wrap;
   }
+
+  async function loadSectionsModule() {
+    const {data,error}=await client.from("school_site_sections").select("section_key,title,page_path,is_visible,sort_order").order("sort_order");
+    if(error){moduleList.replaceChildren(el("div","empty-state","تعذر تحميل إعدادات ظهور الأقسام: "+error.message));return;}
+    $("moduleCount").textContent=(data||[]).length+" قسم";
+    moduleList.replaceChildren();
+    moduleForm.hidden=true;
+    moduleList.append(el("p","section-manager-help","فعّل أو أوقف أي قسم. التغيير يُحفظ فورًا ويظهر للزوار بعد تحديث الموقع."));
+    (data||[]).forEach(item=>{
+      const row=el("article","section-visibility-row");
+      const copy=el("div","section-visibility-copy");
+      copy.append(el("b","",item.title),el("small","",item.page_path==="index.html"?"الصفحة الرئيسية":"صفحة مستقلة"));
+      const label=el("label","switch-control");
+      const input=document.createElement("input");input.type="checkbox";input.checked=Boolean(item.is_visible);input.setAttribute("aria-label",(item.is_visible?"إخفاء ":"إظهار ")+item.title);
+      const slider=el("span","switch-slider");
+      label.append(input,slider);
+      const state=el("small",item.is_visible?"section-state visible":"section-state hidden-state",item.is_visible?"ظاهر للزوار":"مخفي");
+      input.addEventListener("change",async()=>{
+        input.disabled=true;state.textContent="جارٍ الحفظ…";
+        const {error:updateError}=await client.from("school_site_sections").update({is_visible:input.checked,updated_at:new Date().toISOString()}).eq("section_key",item.section_key);
+        input.disabled=false;
+        if(updateError){input.checked=!input.checked;state.textContent="تعذر الحفظ";return moduleMessage("لم يتم تحديث القسم: "+updateError.message,true);}
+        item.is_visible=input.checked;state.textContent=input.checked?"ظاهر للزوار":"مخفي";state.className=input.checked?"section-state visible":"section-state hidden-state";
+        moduleMessage("تم تحديث ظهور قسم «"+item.title+"».");
+      });
+      row.append(copy,label,state);moduleList.append(row);
+    });
+  }
+
+  async function loadResultFilesModule() {
+    const box=el("div","result-file-admin-box");
+    box.append(el("h3","form-subtitle","رفع ملف نتائج للطلاب"));
+    box.append(el("p","branding-help","ارفع كشف النتائج بصيغة PDF أو Excel أو CSV. سيظهر رابط تنزيله للطلاب في صفحة النتائج."));
+    const form=document.createElement("form");form.className="result-file-upload-form";
+    const titleWrap=el("div","module-field"),titleLabel=el("label","","عنوان الملف");
+    const title=document.createElement("input");title.required=true;title.maxLength=160;title.placeholder="مثال: نتائج الصف الثاني الثانوي";
+    titleWrap.append(titleLabel,title);
+    const yearWrap=el("div","module-field"),yearLabel=el("label","","العام الدراسي");
+    const year=document.createElement("input");year.required=true;year.value="2026/2027";
+    yearWrap.append(yearLabel,year);
+    const fileWrap=el("div","module-field"),fileLabel=el("label","","ملف النتائج");
+    const file=document.createElement("input");file.type="file";file.required=true;file.accept=".pdf,.xlsx,.xls,.csv,application/pdf,application/vnd.openxmlformats-officedocument.spreadsheetml.sheet,application/vnd.ms-excel,text/csv";
+    fileWrap.append(fileLabel,file);
+    const publishWrap=el("label","check-row"),publish=document.createElement("input");publish.type="checkbox";publish.checked=true;publishWrap.append(publish,el("span","","إتاحة الملف للطلاب فور رفعه"));
+    const submit=el("button","primary-btn","رفع ملف النتائج");submit.type="submit";
+    const status=el("div","status","الحد الأقصى لحجم الملف 50 ميجابايت.");
+    form.append(titleWrap,yearWrap,fileWrap,publishWrap,submit,status);
+    form.addEventListener("submit",async event=>{
+      event.preventDefault();const selected=file.files?.[0];if(!selected)return;
+      const allowed=["application/pdf","application/vnd.openxmlformats-officedocument.spreadsheetml.sheet","application/vnd.ms-excel","text/csv"];
+      if(selected.size>50*1024*1024||!allowed.includes(selected.type)){status.textContent="اختر PDF أو Excel أو CSV بحجم لا يتجاوز 50 ميجابايت.";return;}
+      submit.disabled=true;status.textContent="جارٍ رفع الملف…";
+      const safeName=selected.name.replace(/[^\p{L}\p{N}._-]/gu,"_");
+      const path="results/"+crypto.randomUUID()+"-"+safeName;
+      const uploaded=await client.storage.from("school-results").upload(path,selected,{contentType:selected.type,cacheControl:"3600",upsert:false});
+      if(uploaded.error){submit.disabled=false;status.textContent="فشل رفع الملف: "+uploaded.error.message;return;}
+      const publicUrl=client.storage.from("school-results").getPublicUrl(path).data.publicUrl;
+      const {error:insertError}=await client.from("school_result_files").insert({title:title.value.trim(),academic_year:year.value.trim(),file_name:selected.name,storage_path:path,public_url:publicUrl,is_published:publish.checked,created_by:currentUser.id});
+      if(insertError){await client.storage.from("school-results").remove([path]);submit.disabled=false;status.textContent="تعذر حفظ بيانات الملف: "+insertError.message;return;}
+      form.reset();year.value="2026/2027";publish.checked=true;submit.disabled=false;status.textContent="تم رفع ملف النتائج وحفظه بنجاح.";
+      await renderResultFiles();
+    });
+    box.append(form);
+    moduleList.replaceChildren(box);
+    const listBox=el("div","result-file-admin-list");
+    listBox.append(el("h3","form-subtitle","الملفات المرفوعة"));
+    moduleList.append(listBox);
+    async function renderResultFiles(){
+      const {data,error}=await client.from("school_result_files").select("id,title,academic_year,file_name,storage_path,is_published,created_at").order("created_at",{ascending:false});
+      if(error){listBox.append(el("p","empty-state","تعذر تحميل الملفات: "+error.message));return;}
+      $("moduleCount").textContent=(data||[]).length+" ملف";
+      listBox.replaceChildren(el("h3","form-subtitle","الملفات المرفوعة"));
+      if(!data?.length){listBox.append(el("p","empty-state","لم يتم رفع ملفات نتائج بعد."));return;}
+      data.forEach(item=>{
+        const row=el("article","result-file-admin-row"),info=el("div","result-file-admin-info");
+        info.append(el("b","",item.title),el("small","",item.academic_year+" • "+item.file_name),el("small",item.is_published?"section-state visible":"section-state hidden-state",item.is_published?"متاح للطلاب":"مخفي"));
+        const actions=el("div","module-actions");
+        const toggle=el("button","secondary-btn",item.is_published?"إخفاء":"نشر");toggle.type="button";
+        toggle.addEventListener("click",async()=>{const {error:err}=await client.from("school_result_files").update({is_published:!item.is_published}).eq("id",item.id);if(err)return alert("تعذر تحديث الملف: "+err.message);await renderResultFiles();});
+        const del=el("button","delete-btn","حذف");del.type="button";
+        del.addEventListener("click",async()=>{if(!confirm("حذف ملف النتائج نهائيًا؟"))return;const {error:err}=await client.from("school_result_files").delete().eq("id",item.id);if(err)return alert("تعذر حذف سجل الملف: "+err.message);await client.storage.from("school-results").remove([item.storage_path]);await renderResultFiles();});
+        actions.append(toggle,del);row.append(info,actions);listBox.append(row);
+      });
+    }
+    await renderResultFiles();
+  }
+
   async function loadModule(view) {
     if (!client || !currentUser) return;
     modulePanel.hidden = false;
@@ -540,6 +627,8 @@
     moduleStatus.textContent = "";
     const unionShortcut = $("unionMediaAdminShortcut");
     if (unionShortcut) unionShortcut.hidden = view !== "union";
+    if (view === "sections") return loadSectionsModule();
+    if (view === "resultFiles") return loadResultFilesModule();
     if (view === "users") return loadUsersModule();
     if (view === "messages") return loadMessagesModule();
     if (view === "developer") return loadDeveloperModule();
@@ -975,7 +1064,7 @@
       document.querySelectorAll(".side-link").forEach(item => item.classList.remove("active"));
       button.classList.add("active");
       const view = button.dataset.view;
-      const labels = {overview:"لوحة الإدارة",notifications:"مركز الإشعارات",archive:"أرشيف الأنشطة العسكرية",attendance:"الحضور والغياب",honors:"لوحة شرف المتفوقين",homework:"الواجبات المدرسية",questions:"بنك الأسئلة",serviceRequests:"طلبات الخدمات",news:"الأخبار والإعلانات",gallery:"معرض الصور",content:"محتوى الموقع",timetable:"الجداول الدراسية",events:"الامتحانات والفعاليات",library:"المكتبة التعليمية",results:"النتائج",teachers:"هيئة التدريس",union:"اتحاد الطلاب",users:"المستخدمون",messages:"الشكاوى والمقترحات",developer:"قسم المطور",settings:"الإعدادات"};
+      const labels = {overview:"لوحة الإدارة",notifications:"مركز الإشعارات",archive:"أرشيف الأنشطة العسكرية",attendance:"الحضور والغياب",honors:"لوحة شرف المتفوقين",homework:"الواجبات المدرسية",questions:"بنك الأسئلة",serviceRequests:"طلبات الخدمات",news:"الأخبار والإعلانات",gallery:"معرض الصور",content:"محتوى الموقع",timetable:"الجداول الدراسية",events:"الامتحانات والفعاليات",library:"المكتبة التعليمية",results:"نتائج الطلاب",resultFiles:"ملف النتائج للتحميل",sections:"التحكم في ظهور الأقسام",teachers:"القيادات المدرسية",union:"اتحاد الطلاب",users:"المستخدمون",messages:"الشكاوى والمقترحات",developer:"قسم المطور",settings:"الإعدادات"};
       $("pageTitle").textContent = labels[view] || "لوحة الإدارة";
       modulePanel.hidden = true;
       $("welcomeCard").hidden = view !== "overview";
