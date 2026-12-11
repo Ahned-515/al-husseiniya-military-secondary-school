@@ -27,6 +27,7 @@
 </section>
 <section id="dashboardArea" hidden>
 <div class="dashboard-heading"><div><span class="eyebrow">بوابة الخدمات</span><h1 id="welcomeName">أهلًا بك</h1><p id="profileSummary"></p></div><button id="portalLogout" class="secondary-btn" type="button">تسجيل الخروج</button></div>
+<section class="portal-panel" id="complaintNotificationsPanel"><h2>🔔 تنبيهات الشكاوى والمقترحات</h2><p>ستظهر هنا تحديثات الإدارة والردود على رسائلك.</p><div id="portalComplaintNotifications" class="portal-data"><p>جارٍ تحميل التنبيهات…</p></div></section>
 <div id="pendingNotice" class="notice-card" hidden><b>طلبك قيد المراجعة</b><p>تم إنشاء حسابك بنجاح. ستتاح الخدمات بعد اعتماد الحساب من إدارة المدرسة.</p></div>
 <div id="approvedDashboard" hidden>
 <section id="guardianLinkPanel" class="portal-panel" hidden><h2>ربط حساب ولي الأمر بالطالب</h2><p>أدخل اسم الطالب ورقم جلوسه كما هما مسجلان لدى المدرسة. سيصل الطلب للإدارة للمراجعة.</p><form id="guardianLinkForm" class="portal-form"><label for="linkedStudentName">اسم الطالب بالكامل</label><input id="linkedStudentName" required minlength="4"><label for="linkedStudentSeat">رقم الجلوس</label><input id="linkedStudentSeat" required inputmode="numeric"><label for="relationship">صلة القرابة</label><select id="relationship"><option>الأب</option><option>الأم</option><option>ولي أمر</option></select><button class="primary-btn" type="submit">إرسال طلب الربط</button><div id="guardianLinkStatus" class="portal-status" role="status"></div></form><div id="guardianLinksList"></div></section>
@@ -38,5 +39,5 @@
 </main>
 <footer>مدرسة الحسينية الثانوية العسكرية <span>•</span> بوابة إلكترونية آمنة</footer>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
-<script src="supabase-config.js"></script><script src="forum-notifications.js?v=20261211-forum-v1"></script><script src="portal.js?v=20261211-forum-v1"></script>
+<script src="supabase-config.js"></script><script src="forum-notifications.js?v=20261211-forum-v1"></script><script src="portal.js?v=20261211-complaint-notifications-v1"></script>
 </body></html>
