@@ -783,7 +783,7 @@
       placeholder.hidden=Boolean(data[person.image]);
       const nameLabel=el("label","leadership-manager-label","الاسم");
       const nameInput=document.createElement("input");
-      nameInput.type="text";nameInput.maxLength=160;nameInput.required=true;
+      nameInput.type="text";nameInput.maxLength=160;nameInput.required=false;
       nameInput.value=data[person.name]||"";nameInput.dataset.nameKey=person.name;
       nameLabel.append(nameInput);
       const photoLabel=el("label","leadership-manager-label","الصورة الشخصية");
