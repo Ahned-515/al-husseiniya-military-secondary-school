@@ -1299,12 +1299,22 @@
   async function loadServiceRequestsModule() {
     const {data,error}=await client.from("school_service_requests").select("id,user_id,request_type,subject,details,status,admin_reply,created_at").order("created_at",{ascending:false}).limit(100);
     if(error){moduleList.replaceChildren(el("div","empty-state","تعذر تحميل الطلبات: "+error.message));return;}
+    const requesterIds=[...new Set((data||[]).map(item=>item.user_id).filter(Boolean))];
+    const {data:profiles, error:profilesError}=requesterIds.length
+      ? await client.from("user_profiles").select("id,display_name,seat_number,role").in("id",requesterIds)
+      : {data:[],error:null};
+    const profileMap=new Map((profiles||[]).map(profile=>[profile.id,profile]));
     $("moduleCount").textContent=data.length+" طلب";
     moduleList.replaceChildren();
     if(!data.length)moduleList.append(el("div","empty-state","لا توجد طلبات خدمات حتى الآن."));
+    if(profilesError)moduleList.append(el("small","module-meta","تعذر تحميل أسماء مقدمي الطلبات؛ تظهر الطلبات دون بيانات الاسم."));
     data.forEach(item=>{
       const card=el("article","module-card");
-      card.append(el("h3","",item.subject),el("small","module-meta",item.request_type+" • "+new Date(item.created_at).toLocaleString("ar-EG")),el("p","",item.details||""));
+      const requester=profileMap.get(item.user_id);
+      const requesterLabel=requester
+        ? "مقدم الطلب: "+(requester.display_name||"مستخدم")+(requester.seat_number?" • رقم الجلوس "+requester.seat_number:"")
+        : "مقدم الطلب: بيانات الحساب غير متاحة";
+      card.append(el("h3","",item.subject),el("small","module-meta",requesterLabel),el("small","module-meta",item.request_type+" • "+new Date(item.created_at).toLocaleString("ar-EG")),el("p","",item.details||""));
       const status=document.createElement("select");
       [["pending","قيد المراجعة"],["in_progress","قيد التنفيذ"],["completed","مكتمل"],["rejected","مرفوض"]].forEach(([v,l])=>{const o=document.createElement("option");o.value=v;o.textContent=l;status.append(o)});
       status.value=item.status;
