@@ -593,7 +593,7 @@
         if(!rows.length)throw new Error("لا توجد بيانات طلاب داخل الملف.");
         const keys=Object.keys(rows[0]||{});
         const normalizeHeader=value=>String(value||"").normalize("NFKC").replace(/[\u064B-\u065F\u0670\u0640]/g,"").replace(/[أإآٱ]/g,"ا").replace(/ى/g,"ي").replace(/ة/g,"ه").replace(/[\s_\-./]+/g,"").toLowerCase();
-        const nameKey=keys.find(key=>{const h=normalizeHeader(key);return (h.includes("اسم")&&(h.includes("طالب")||h==="الاسم"))||["studentname","fullname","name"].includes(h);});
+        const nameKey=keys.find(key=>{const h=normalizeHeader(key);return (h.includes("اسم")&&(h.includes("طالب")||h.includes("رباعي")||h==="الاسم"))||["studentname","fullname","name"].includes(h);});
         const seatKey=keys.find(key=>{const h=normalizeHeader(key);return h.includes("جلوس")||["seatnumber","seatno","seat"].includes(h);});
         if(!nameKey||!seatKey)throw new Error("لم أجد عمود اسم الطالب ورقم الجلوس. تأكد من كتابة عناوين الأعمدة في أول صف.");
         const normalizeName=value=>String(value||"").normalize("NFKC").replace(/[\u064B-\u065F\u0670\u0640]/g,"").replace(/[أإآٱ]/g,"ا").replace(/ى/g,"ي").replace(/ة/g,"ه").replace(/\s+/g," ").trim().toLocaleLowerCase("ar");
@@ -608,7 +608,9 @@
           seen.add(seatNumber);
           const grades={};
           Object.entries(row).forEach(([key,value])=>{
-            if(key===nameKey||key===seatKey||value===null||value===undefined||String(value).trim()==="")return;
+            const header=normalizeHeader(key);
+            const privateField=["رقمقومي","الرقمالقومي","قومي","تليفون","هاتف","موبايل","وليالامر","البريدالالكتروني","العنوان"].some(term=>header.includes(term));
+            if(key===nameKey||key===seatKey||privateField||value===null||value===undefined||String(value).trim()==="")return;
             grades[String(key).trim()]=typeof value==="number"?value:String(value).trim();
           });
           return {student_name:studentName,normalized_name:normalizedName,seat_number:seatNumber,grades};
