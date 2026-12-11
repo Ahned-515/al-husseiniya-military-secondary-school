@@ -1277,14 +1277,22 @@
     }
   }
   async function loadMessagesModule() {
-    const {data,error}=await client.from("school_complaints").select("id,submitted_by,category,subject,message,status,admin_reply,created_at").order("created_at",{ascending:false}).limit(100);
-    if(error){moduleList.replaceChildren(el("div","empty-state","تعذر تحميل الرسائل: "+error.message));return;}
+    const {data,error}=await client.rpc("get_school_complaints_for_staff");
+    if(error){moduleList.replaceChildren(el("div","empty-state","تعذر تحميل الرسائل وبيانات مقدميها: "+error.message));return;}
     $("moduleCount").textContent=data.length+" رسالة";
     moduleList.replaceChildren();
     if(!data.length)moduleList.append(el("div","empty-state","لا توجد شكاوى أو مقترحات حتى الآن."));
     data.forEach(item=>{
       const card=el("article","module-card");
-      card.append(el("h3","",item.subject),el("small","module-meta",item.category+" • "+new Date(item.created_at).toLocaleString("ar-EG")),el("p","",item.message));
+      const requesterLabel="مقدم الرسالة: "+(item.submitter_name||"بيانات الاسم غير متاحة")+
+        (item.submitter_seat_number?" • رقم الجلوس: "+item.submitter_seat_number:"")+
+        (item.submitter_role==="guardian"?" • ولي أمر":item.submitter_role==="student"?" • طالب":"");
+      card.append(el("h3","",item.subject),el("small","module-meta",requesterLabel));
+      if(item.related_student_name){
+        card.append(el("small","module-meta","الطالب المرتبط: "+item.related_student_name+
+          (item.related_student_seat_number?" • رقم الجلوس: "+item.related_student_seat_number:"")));
+      }
+      card.append(el("small","module-meta",item.category+" • "+new Date(item.created_at).toLocaleString("ar-EG")),el("p","",item.message));
       const reply=document.createElement("textarea");reply.rows=3;reply.placeholder="اكتب رد الإدارة هنا…";reply.value=item.admin_reply||"";
       const status=document.createElement("select");
       [["new","جديدة"],["in_progress","قيد المتابعة"],["resolved","تم الحل"],["closed","مغلقة"]].forEach(([v,l])=>{const o=document.createElement("option");o.value=v;o.textContent=l;status.append(o)});
