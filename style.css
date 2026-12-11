@@ -1620,3 +1620,16 @@ body.dark #publicTeachers .teacher-card b{color:#f0cb78}
  .teacher-directory-tools{grid-template-columns:1fr;padding:13px;gap:10px}
  .teacher-results-count{grid-column:auto}
 }
+
+
+/* Teacher directory category buttons */
+.teacher-directory-tools-categories{grid-template-columns:1fr}
+.teacher-category-area{display:grid;gap:10px}
+.teacher-category-label{color:var(--navy);font-size:12px;font-weight:900}
+.teacher-category-filters{display:flex;flex-wrap:wrap;gap:9px}
+.teacher-category-btn{min-height:40px;padding:8px 15px;border:1px solid var(--line);border-radius:999px;background:var(--soft);color:var(--navy);font:inherit;font-size:12px;font-weight:800;cursor:pointer;transition:background .2s,border-color .2s,color .2s,transform .2s}
+.teacher-category-btn:hover{border-color:var(--gold);transform:translateY(-2px)}
+.teacher-category-btn.active{background:linear-gradient(135deg,#102b46,#1d4566);border-color:#d4ad60;color:#f6d98e;box-shadow:0 5px 15px #102b4620}
+body.dark .teacher-category-btn{background:#182f43;border-color:#385066;color:#e8edf2}
+body.dark .teacher-category-btn.active{background:#d4ad60;color:#102b46;border-color:#f0d28d}
+@media(max-width:560px){.teacher-category-filters{gap:7px}.teacher-category-btn{min-height:37px;padding:7px 11px;font-size:10px}}
