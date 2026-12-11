@@ -6,7 +6,7 @@
 <title>لوحة إدارة المدرسة</title>
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="admin.css?v=20261211-control-center-v3">
+<link rel="stylesheet" href="admin.css?v=20261211-results-v1">
 </head>
 <body>
 <div class="admin-shell">
@@ -24,7 +24,7 @@
 <button class="side-link" data-view="library">📚 <span>المكتبة التعليمية</span></button>
 <div class="side-label">شؤون الطلاب والنتائج</div>
 <button class="side-link" data-view="results">🏅 <span>نتائج الطلاب</span></button>
-<button class="side-link" data-view="resultFiles">📥 <span>ملف النتائج للتحميل</span></button>
+<button class="side-link" data-view="resultFiles">📥 <span>استيراد كشف الدرجات</span></button>
 <button class="side-link" data-view="sections">☷ <span>التحكم في ظهور الأقسام</span></button>
 <button class="side-link" data-view="teachers">🏛️ <span>القيادات المدرسية</span></button>
 <button class="side-link" data-view="union">🎓 <span>أعضاء اتحاد الطلاب</span></button>
@@ -94,5 +94,6 @@
 <footer>مدرسة الحسينية الثانوية العسكرية <span>•</span> لوحة الإدارة</footer>
 </main></div>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
-<script src="supabase-config.js?v=20261209"></script><script src="admin.js?v=20261211-control-center-v3"></script>
+<script src="https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js"></script>
+<script src="supabase-config.js?v=20261209"></script><script src="admin.js?v=20261211-results-v1"></script>
 </body></html>
