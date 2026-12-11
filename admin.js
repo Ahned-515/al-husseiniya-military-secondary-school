@@ -981,6 +981,10 @@
 
   async function loadModule(view) {
     if (!client || !currentUser) return;
+    if (view === "serviceRequests" && !isMainAdmin) {
+      moduleMessage("طلبات الخدمات متاحة للمدير الأساسي فقط.",true);
+      return;
+    }
     const staffModulePermissions = {teachers:"teachers",messages:"messages",content:"content",timetable:"timetable",events:"events",library:"library",notifications:"notifications"};
     if (isSchoolStaff && staffModulePermissions[view] && !staffPermissions().includes(staffModulePermissions[view])) {
       moduleMessage("هذا القسم غير متاح لصلاحيات حسابك.",true);
