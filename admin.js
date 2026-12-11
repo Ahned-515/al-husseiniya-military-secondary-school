@@ -239,6 +239,8 @@
     if(updated)updated.textContent="آخر تحديث: "+new Date().toLocaleTimeString("ar-EG",{hour:"2-digit",minute:"2-digit"});
   }
 
+  $("refreshOverviewBtn")?.addEventListener("click",loadAdminOverview);
+
   function openAdminView(view) {
     const button=document.querySelector('.side-link[data-view="'+view+'"]');
     if(button)button.click();
