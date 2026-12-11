@@ -558,63 +558,115 @@
 
   async function loadResultFilesModule() {
     const box=el("div","result-file-admin-box");
-    box.append(el("h3","form-subtitle","رفع ملف نتائج للطلاب"));
-    box.append(el("p","branding-help","ارفع كشف النتائج بصيغة PDF أو Excel أو CSV. سيظهر رابط تنزيله للطلاب في صفحة النتائج."));
+    box.append(el("h3","form-subtitle","استيراد كشف درجات الطلاب"));
+    box.append(el("p","branding-help","ارفع ملف Excel أو CSV يحتوي درجات الطلاب. يجب أن يحتوي على عمود باسم الطالب وعمود رقم الجلوس، وباقي الأعمدة تكون المواد والدرجات. لن يتم إتاحة الكشف الكامل للزوار."));
     const form=document.createElement("form");form.className="result-file-upload-form";
-    const titleWrap=el("div","module-field"),titleLabel=el("label","","عنوان الملف");
-    const title=document.createElement("input");title.required=true;title.maxLength=160;title.placeholder="مثال: نتائج الصف الثاني الثانوي";
+    const titleWrap=el("div","module-field"),titleLabel=el("label","","اسم الامتحان أو الكشف");
+    const title=document.createElement("input");title.required=true;title.maxLength=160;title.placeholder="مثال: نتيجة الفصل الدراسي الأول";
     titleWrap.append(titleLabel,title);
     const yearWrap=el("div","module-field"),yearLabel=el("label","","العام الدراسي");
     const year=document.createElement("input");year.required=true;year.value="2026/2027";
     yearWrap.append(yearLabel,year);
-    const fileWrap=el("div","module-field"),fileLabel=el("label","","ملف النتائج");
-    const file=document.createElement("input");file.type="file";file.required=true;file.accept=".pdf,.xlsx,.xls,.csv,application/pdf,application/vnd.openxmlformats-officedocument.spreadsheetml.sheet,application/vnd.ms-excel,text/csv";
+    const fileWrap=el("div","module-field"),fileLabel=el("label","","ملف درجات الطلاب");
+    const file=document.createElement("input");file.type="file";file.required=true;file.accept=".xlsx,.xls,.csv";
     fileWrap.append(fileLabel,file);
-    const publishWrap=el("label","check-row"),publish=document.createElement("input");publish.type="checkbox";publish.checked=true;publishWrap.append(publish,el("span","","إتاحة الملف للطلاب فور رفعه"));
-    const submit=el("button","primary-btn","رفع ملف النتائج");submit.type="submit";
-    const status=el("div","status","الحد الأقصى لحجم الملف 50 ميجابايت.");
+    const publishWrap=el("label","check-row"),publish=document.createElement("input");publish.type="checkbox";publish.checked=true;publishWrap.append(publish,el("span","","إتاحة الاستعلام عن النتائج فور الاستيراد"));
+    const submit=el("button","primary-btn","استيراد درجات الطلاب");submit.type="submit";
+    const status=el("div","status","الصيغ المدعومة: Excel أو CSV. الحد الأقصى 20 ميجابايت. لا ترفع PDF أو صورة.");
     form.append(titleWrap,yearWrap,fileWrap,publishWrap,submit,status);
     form.addEventListener("submit",async event=>{
-      event.preventDefault();const selected=file.files?.[0];if(!selected)return;
-      const allowed=["application/pdf","application/vnd.openxmlformats-officedocument.spreadsheetml.sheet","application/vnd.ms-excel","text/csv"];
+      event.preventDefault();
+      const selected=file.files?.[0];if(!selected)return;
+      if(!window.XLSX){status.textContent="تعذر تحميل قارئ ملفات Excel. حدّث الصفحة وحاول مرة أخرى.";return;}
+      if(selected.size>20*1024*1024){status.textContent="حجم الملف يجب ألا يتجاوز 20 ميجابايت.";return;}
       const extension=selected.name.toLowerCase().split(".").pop();
-      const allowedExtensions=["pdf","xlsx","xls","csv"];
-      if(selected.size>50*1024*1024||(!allowed.includes(selected.type)&&!allowedExtensions.includes(extension))){status.textContent="اختر PDF أو Excel أو CSV بحجم لا يتجاوز 50 ميجابايت.";return;}
-      submit.disabled=true;status.textContent="جارٍ رفع الملف…";
-      const safeName=selected.name.replace(/[^\p{L}\p{N}._-]/gu,"_");
-      const path="results/"+crypto.randomUUID()+"-"+safeName;
-      const mime=selected.type||({pdf:"application/pdf",xlsx:"application/vnd.openxmlformats-officedocument.spreadsheetml.sheet",xls:"application/vnd.ms-excel",csv:"text/csv"}[extension]||"application/octet-stream");
-      const uploaded=await client.storage.from("school-results").upload(path,selected,{contentType:mime,cacheControl:"3600",upsert:false});
-      if(uploaded.error){submit.disabled=false;status.textContent="فشل رفع الملف: "+uploaded.error.message;return;}
-      const publicUrl=client.storage.from("school-results").getPublicUrl(path).data.publicUrl;
-      const {error:insertError}=await client.from("school_result_files").insert({title:title.value.trim(),academic_year:year.value.trim(),file_name:selected.name,storage_path:path,public_url:publicUrl,is_published:publish.checked,created_by:currentUser.id});
-      if(insertError){await client.storage.from("school-results").remove([path]);submit.disabled=false;status.textContent="تعذر حفظ بيانات الملف: "+insertError.message;return;}
-      form.reset();year.value="2026/2027";publish.checked=true;submit.disabled=false;status.textContent="تم رفع ملف النتائج وحفظه بنجاح.";
-      await renderResultFiles();
+      if(!["xlsx","xls","csv"].includes(extension)){status.textContent="اختر ملف Excel أو CSV فقط.";return;}
+      submit.disabled=true;status.textContent="جارٍ قراءة ملف الدرجات…";
+      let records=[];
+      try{
+        const buffer=await selected.arrayBuffer();
+        const workbook=XLSX.read(buffer,{type:"array",raw:false});
+        const firstSheet=workbook.SheetNames[0];
+        if(!firstSheet)throw new Error("الملف لا يحتوي على ورقة بيانات.");
+        const sheet=workbook.Sheets[firstSheet];
+        const rows=XLSX.utils.sheet_to_json(sheet,{defval:"",raw:false});
+        if(!rows.length)throw new Error("لا توجد بيانات طلاب داخل الملف.");
+        const keys=Object.keys(rows[0]||{});
+        const normalizeHeader=value=>String(value||"").normalize("NFKC").replace(/[\u064B-\u065F\u0670\u0640]/g,"").replace(/[أإآٱ]/g,"ا").replace(/ى/g,"ي").replace(/ة/g,"ه").replace(/[\s_\-./]+/g,"").toLowerCase();
+        const nameKey=keys.find(key=>{const h=normalizeHeader(key);return (h.includes("اسم")&&(h.includes("طالب")||h==="الاسم"))||["studentname","fullname","name"].includes(h);});
+        const seatKey=keys.find(key=>{const h=normalizeHeader(key);return h.includes("جلوس")||["seatnumber","seatno","seat"].includes(h);});
+        if(!nameKey||!seatKey)throw new Error("لم أجد عمود اسم الطالب ورقم الجلوس. تأكد من كتابة عناوين الأعمدة في أول صف.");
+        const normalizeName=value=>String(value||"").normalize("NFKC").replace(/[\u064B-\u065F\u0670\u0640]/g,"").replace(/[أإآٱ]/g,"ا").replace(/ى/g,"ي").replace(/ة/g,"ه").replace(/\s+/g," ").trim().toLocaleLowerCase("ar");
+        const normalizeSeat=value=>String(value??"").trim().replace(/[٠-٩]/g,d=>String("٠١٢٣٤٥٦٧٨٩".indexOf(d))).replace(/[۰-۹]/g,d=>String("۰۱۲۳۴۵۶۷۸۹".indexOf(d))).replace(/[^0-9A-Za-z]/g,"");
+        const seen=new Set();
+        records=rows.map(row=>{
+          const studentName=String(row[nameKey]??"").trim();
+          const seatNumber=normalizeSeat(row[seatKey]);
+          const normalizedName=normalizeName(studentName);
+          if(!studentName||!seatNumber)return null;
+          if(seen.has(seatNumber))throw new Error("رقم الجلوس "+seatNumber+" مكرر في الملف. صحح التكرار قبل الاستيراد.");
+          seen.add(seatNumber);
+          const grades={};
+          Object.entries(row).forEach(([key,value])=>{
+            if(key===nameKey||key===seatKey||value===null||value===undefined||String(value).trim()==="")return;
+            grades[String(key).trim()]=typeof value==="number"?value:String(value).trim();
+          });
+          return {student_name:studentName,normalized_name:normalizedName,seat_number:seatNumber,grades};
+        }).filter(Boolean);
+        if(!records.length)throw new Error("لم أجد صفوفًا تحتوي على اسم ورقم جلوس صحيحين.");
+      }catch(parseError){submit.disabled=false;status.textContent=parseError.message||"تعذر قراءة الملف.";return;}
+      status.textContent="تمت قراءة "+records.length+" طالب. جارٍ حفظ النتائج بأمان…";
+      const {data:batch,error:batchError}=await client.from("school_result_batches").insert({
+        title:title.value.trim(),academic_year:year.value.trim(),source_file_name:selected.name,
+        record_count:records.length,is_published:publish.checked,created_by:currentUser.id
+      }).select("id").single();
+      if(batchError){submit.disabled=false;status.textContent="تعذر إنشاء كشف النتائج: "+batchError.message;return;}
+      let saved=0,saveError=null;
+      for(let i=0;i<records.length;i+=200){
+        const chunk=records.slice(i,i+200).map(record=>({...record,batch_id:batch.id}));
+        const {error}=await client.from("school_student_results").insert(chunk);
+        if(error){saveError=error;break;}
+        saved+=chunk.length;status.textContent="تم حفظ "+saved+" من "+records.length+" طالب…";
+      }
+      if(saveError){
+        await client.from("school_result_batches").delete().eq("id",batch.id);
+        submit.disabled=false;status.textContent="لم يكتمل الاستيراد وتم التراجع عن الدفعة. راجع الملف: "+saveError.message;return;
+      }
+      form.reset();year.value="2026/2027";publish.checked=true;submit.disabled=false;
+      status.textContent="تم استيراد درجات "+saved+" طالب بنجاح. "+(publish.checked?"":"النتائج غير منشورة حتى تفعيلها.");
+      await renderBatches();
     });
     box.append(form);
     moduleList.replaceChildren(box);
     const listBox=el("div","result-file-admin-list");
-    listBox.append(el("h3","form-subtitle","الملفات المرفوعة"));
     moduleList.append(listBox);
-    async function renderResultFiles(){
-      const {data,error}=await client.from("school_result_files").select("id,title,academic_year,file_name,storage_path,is_published,created_at").order("created_at",{ascending:false});
-      if(error){listBox.append(el("p","empty-state","تعذر تحميل الملفات: "+error.message));return;}
-      $("moduleCount").textContent=(data||[]).length+" ملف";
-      listBox.replaceChildren(el("h3","form-subtitle","الملفات المرفوعة"));
-      if(!data?.length){listBox.append(el("p","empty-state","لم يتم رفع ملفات نتائج بعد."));return;}
+    async function renderBatches(){
+      const {data,error}=await client.from("school_result_batches").select("id,title,academic_year,source_file_name,record_count,is_published,created_at").order("created_at",{ascending:false});
+      listBox.replaceChildren(el("h3","form-subtitle","كشوف الدرجات المستوردة"));
+      if(error){listBox.append(el("p","empty-state","تعذر تحميل كشوف الدرجات: "+error.message));return;}
+      $("moduleCount").textContent=(data||[]).length+" كشف";
+      if(!data?.length){listBox.append(el("p","empty-state","لم يتم استيراد أي كشف درجات بعد."));return;}
       data.forEach(item=>{
         const row=el("article","result-file-admin-row"),info=el("div","result-file-admin-info");
-        info.append(el("b","",item.title),el("small","",item.academic_year+" • "+item.file_name),el("small",item.is_published?"section-state visible":"section-state hidden-state",item.is_published?"متاح للطلاب":"مخفي"));
+        info.append(el("b","",item.title),el("small","",item.academic_year+" • "+item.record_count+" طالب • "+item.source_file_name),el("small",item.is_published?"section-state visible":"section-state hidden-state",item.is_published?"الاستعلام متاح":"غير منشور"));
         const actions=el("div","module-actions");
-        const toggle=el("button","secondary-btn",item.is_published?"إخفاء":"نشر");toggle.type="button";
-        toggle.addEventListener("click",async()=>{const {error:err}=await client.from("school_result_files").update({is_published:!item.is_published}).eq("id",item.id);if(err)return alert("تعذر تحديث الملف: "+err.message);await renderResultFiles();});
-        const del=el("button","delete-btn","حذف");del.type="button";
-        del.addEventListener("click",async()=>{if(!confirm("حذف ملف النتائج نهائيًا؟"))return;const {error:err}=await client.from("school_result_files").delete().eq("id",item.id);if(err)return alert("تعذر حذف سجل الملف: "+err.message);await client.storage.from("school-results").remove([item.storage_path]);await renderResultFiles();});
+        const toggle=el("button","secondary-btn",item.is_published?"إيقاف الاستعلام":"إتاحة الاستعلام");toggle.type="button";
+        toggle.addEventListener("click",async()=>{
+          const {error:err}=await client.from("school_result_batches").update({is_published:!item.is_published}).eq("id",item.id);
+          if(err)return alert("تعذر تحديث حالة الكشف: "+err.message);
+          await renderBatches();
+        });
+        const del=el("button","delete-btn","حذف الكشف");del.type="button";
+        del.addEventListener("click",async()=>{
+          if(!confirm("سيتم حذف جميع درجات هذا الكشف نهائيًا. هل تريد المتابعة؟"))return;
+          const {error:err}=await client.from("school_result_batches").delete().eq("id",item.id);
+          if(err)return alert("تعذر حذف الكشف: "+err.message);
+          await renderBatches();
+        });
         actions.append(toggle,del);row.append(info,actions);listBox.append(row);
       });
     }
-    await renderResultFiles();
+    await renderBatches();
   }
 
   async function loadModule(view) {
@@ -996,14 +1048,14 @@
     ];
     const mediaBox=el("div","branding-manager");
     mediaBox.append(el("h3","form-subtitle","إدارة شعار وصور الموقع"));
-    mediaBox.append(el("p","branding-help","ارفع شعار المدرسة وصورة الواجهة الرئيسية مباشرة من هاتفك. يتم تحديث الصورة على الموقع بعد الحفظ."));
+    mediaBox.append(el("p","branding-help","ارفع شعار المدرسة وصورة الواجهة الرئيسية مباشرة من هاتفك. صور القيادات تظهر في صفحة القيادات المدرسية فقط."));
     const mediaFields=[
-      {key:"director_general_image_url",label:"📷 صورة مدير عام الإدارة",hint:"صورة اختيارية تظهر في بطاقة مدير عام الإدارة."},
-      {key:"directorate_female_deputy_image_url",label:"📷 صورة وكيلة الإدارة",hint:"صورة اختيارية تظهر في بطاقة وكيلة الإدارة."},
-      {key:"directorate_male_deputy_image_url",label:"📷 صورة وكيل الإدارة",hint:"صورة اختيارية تظهر في بطاقة وكيل الإدارة."},
-      {key:"manager_image_url",label:"📷 صورة مدير المدرسة",hint:"ارفع صورة مدير المدرسة لتظهر في الصفحة الرئيسية."},
-      {key:"military_commander_image_url",label:"📷 صورة القائد العسكري",hint:"ارفع صورة القائد العسكري لتظهر في الصفحة الرئيسية."},
-      {key:"vice_principal_image_url",label:"📷 صورة وكيلة المدرسة",hint:"ارفع صورة وكيلة المدرسة لتظهر في الصفحة الرئيسية."},
+      {key:"director_general_image_url",label:"📷 صورة مدير عام الإدارة",hint:"صورة دائرية تظهر في قسم القيادات المدرسية."},
+      {key:"directorate_female_deputy_image_url",label:"📷 صورة وكيلة الإدارة",hint:"صورة دائرية تظهر في قسم القيادات المدرسية."},
+      {key:"directorate_male_deputy_image_url",label:"📷 صورة وكيل الإدارة",hint:"صورة دائرية تظهر في قسم القيادات المدرسية."},
+      {key:"manager_image_url",label:"📷 صورة مدير المدرسة",hint:"ارفع صورة مدير المدرسة لتظهر في قسم القيادات المدرسية."},
+      {key:"military_commander_image_url",label:"📷 صورة القائد العسكري",hint:"ارفع صورة القائد العسكري لتظهر في قسم القيادات المدرسية."},
+      {key:"vice_principal_image_url",label:"📷 صورة وكيلة المدرسة",hint:"ارفع صورة وكيلة المدرسة لتظهر في قسم القيادات المدرسية."},
       {key:"logo_url",label:"شعار المدرسة",hint:"يفضل صورة مربعة وواضحة"},
       {key:"hero_image_url",label:"صورة الواجهة الرئيسية",hint:"يفضل صورة أفقية عالية الجودة"}
     ];
