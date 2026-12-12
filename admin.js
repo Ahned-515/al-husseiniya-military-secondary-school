@@ -1677,8 +1677,8 @@
       wrap.append(input);
       return {wrap,input};
     };
-    const invokeUserAction=async(action,userId,profile)=>{
-      const {data,error:actionError}=await client.functions.invoke("manage-school-users",{body:{action,user_id:userId,...(profile?{profile}:{})}});
+    const invokeUserAction=async(action,userId,profile,extra={})=>{
+      const {data,error:actionError}=await client.functions.invoke("manage-school-users",{body:{action,user_id:userId,...(profile?{profile}:{}),...extra}});
       if(actionError||data?.error){alert(data?.error||actionError?.message||"تعذر تنفيذ العملية.");return false;}
       alert(data?.message||"تم تنفيذ العملية بنجاح.");
       await loadUsersModule();
@@ -1780,7 +1780,7 @@
             if(password!==confirmation)return alert("كلمتا المرور غير متطابقتين.");
             if(!confirm("هل تريد تغيير كلمة مرور هذا الحساب الآن؟"))return;
             changePassword.disabled=true;
-            const changed=await invokeUserAction("change_password",user.id,{password});
+            const changed=await invokeUserAction("change_password",user.id,null,{password});
             if(changed){newPassword.input.value="";confirmNewPassword.input.value="";}
             changePassword.disabled=false;
           });
