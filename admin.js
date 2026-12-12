@@ -1881,6 +1881,7 @@
     box.replaceChildren();
     if(!accounts.length){box.append(el("p","admin-monitor-note","لا توجد حسابات مسؤولين لعرضها."));return;}
     const formatDate=value=>value?new Intl.DateTimeFormat("ar-EG",{dateStyle:"medium",timeStyle:"short",timeZone:"Africa/Cairo"}).format(new Date(value)):"لم يسجل دخولًا بعد";
+    const sectionLabels={school_news:"الأخبار والإعلانات",school_gallery:"معرض الصور",school_content:"محتوى الموقع",school_timetable:"الجداول الدراسية",school_events:"الامتحانات والفعاليات",school_library:"المكتبة التعليمية",school_teachers:"هيئة التدريس والقيادات",school_student_union:"اتحاد الطلاب",school_union_posts:"أخبار اتحاد الطلاب",school_union_media:"وسائط اتحاد الطلاب",school_honors:"لوحة الشرف",school_homework:"الواجبات المدرسية",school_question_bank:"بنك الأسئلة",school_notifications:"مركز الإشعارات",school_military_archive:"أرشيف الأنشطة العسكرية",school_site_sections:"أقسام الموقع",school_attendance:"الحضور والغياب",school_result_batches:"كشوف النتائج",school_complaints:"الشكاوى والمقترحات",school_service_requests:"طلبات الخدمات"};
     accounts.forEach(item=>{
       const card=el("article","staff-monitor-card");
       const heading=el("div","staff-monitor-heading");
@@ -1912,7 +1913,7 @@
         const line=el("div","staff-monitor-history-row");
         line.append(
           el("b","",entry.action||"عملية إدارية"),
-          el("span","",entry.section||"قسم غير محدد"),
+          el("span","",sectionLabels[entry.section]||entry.section||"قسم غير محدد"),
           el("small","",formatDate(entry.created_at))
         );
         list.append(line);
