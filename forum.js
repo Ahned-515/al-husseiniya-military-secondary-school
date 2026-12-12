@@ -3,7 +3,7 @@ const $=id=>document.getElementById(id);
 const gate=$("forumGate"),workspace=$("forumWorkspace");
 if(!window.supabase?.createClient||!window.SCHOOL_SUPABASE_URL||!window.SCHOOL_SUPABASE_ANON_KEY){gate.textContent="خدمة المنتدى غير متاحة حاليًا.";return;}
 const db=window.supabase.createClient(window.SCHOOL_SUPABASE_URL,window.SCHOOL_SUPABASE_ANON_KEY,{auth:{persistSession:true,autoRefreshToken:true,detectSessionInUrl:true}});
-let user=null,profile=null,member=null,settings=null,channel=null,notificationChannel=null,activeCategory="all",selectedAttachment=null,mediaRecorder=null,recordingStream=null,recordedChunks=[],pinnedMessageIds=new Set(),searchTimer=null;
+let user=null,profile=null,member=null,settings=null,channel=null,notificationChannel=null,activeCategory="all",selectedAttachment=null,mediaRecorder=null,recordingStream=null,recordedChunks=[],pinnedMessageIds=new Set(),searchTimer=null,forumGroups=[];
 const node=(tag,cls,text)=>{const e=document.createElement(tag);if(cls)e.className=cls;if(text!==undefined)e.textContent=text;return e;};
 const fmt=value=>new Date(value).toLocaleString("ar-EG",{dateStyle:"medium",timeStyle:"short"});
 function gateView(title,body,links=""){gate.replaceChildren(node("h2","",title),node("p","",body));if(links){const wrap=node("div","forum-gate-actions");wrap.innerHTML=links;gate.append(wrap);}}
@@ -36,6 +36,7 @@ async function init(){
  }
  workspace.hidden=false;gate.hidden=true;
  const isMainAdmin=user.app_metadata?.role==="admin";
+ await loadForumGroups();
  $("forumComposerWrap").hidden=!isMainAdmin&&(!settings.posting_enabled||!member?.can_post);
  $("forumNotifyPermission").addEventListener("click",async()=>{if(!("Notification"in window))return alert("المتصفح لا يدعم إشعارات النظام.");const result=await Notification.requestPermission();alert(result==="granted"?"تم تفعيل إشعارات المنتدى.":"لم يتم تفعيل الإشعارات.");});
  $("forumMyProfile").addEventListener("click",()=>openMemberProfile({user_id:user.id,author_name:profile.display_name||"ملفي الشخصي"}));
@@ -103,7 +104,7 @@ async function loadMessages(){
  $("forumSearchHint").textContent=term?"نتائج البحث عن: "+term:"ابحث في المشاركات المتاحة لك.";
 }
 function renderMessage(m,replies,reactions,mediaUrls=new Map()){
- const card=node("article","forum-post");card.dataset.messageId=m.id;const categories={general:"المناقشات العامة",academic:"المواد الدراسية",questions:"الأسئلة والاستفسارات",suggestions:"الاقتراحات",activities:"الأنشطة المدرسية"};card.append(renderHead(m),node("span","forum-post-category",categories[m.category]||categories.general),node("p","forum-post-body",m.body));if(m.attachment_path)renderAttachment(card,m,mediaUrls.get(m.attachment_path));
+ const card=node("article","forum-post");card.dataset.messageId=m.id;const categories=Object.fromEntries(forumGroups.map(g=>[g.category,g.display_name]));card.append(renderHead(m),node("span","forum-post-category",categories[m.category]||"مجموعة المنتدى"),node("p","forum-post-body",m.body));if(m.attachment_path)renderAttachment(card,m,mediaUrls.get(m.attachment_path));
  const actions=node("div","forum-post-actions");
  const counts={like:0,love:0,support:0,laugh:0};reactions.filter(r=>r.message_id===m.id).forEach(r=>counts[r.reaction]=(counts[r.reaction]||0)+1);
  const labels={like:"👍",love:"❤️",support:"👏",laugh:"😂"};
@@ -205,6 +206,28 @@ async function submitForumReport(message){
  const {error}=await db.from("school_forum_reports").insert({message_id:message.id,reporter_id:user.id,reason:reasons[index],details});
  if(error){alert(error.code==="23505"?"سبق أن أرسلت بلاغًا عن هذه المشاركة.":"تعذر إرسال البلاغ. حاول مرة أخرى.");return;}
  alert("تم إرسال البلاغ إلى إدارة المنتدى للمراجعة.");
+}
+async function loadForumGroups(){
+ const {data,error}=await db.from("school_forum_groups").select("category,display_name,description,is_active,sort_order").order("sort_order",{ascending:true});
+ if(error){console.warn("Forum groups unavailable",error);return;}
+ forumGroups=data||[];
+ const tabs=$("forumCategoryTabs");const all=node("button",activeCategory==="all"?"active":"","الكل");all.type="button";all.dataset.category="all";
+ const buttons=forumGroups.filter(g=>g.is_active||user.app_metadata?.role==="admin").map(g=>{const b=node("button",activeCategory===g.category?"active":"",g.display_name);b.type="button";b.dataset.category=g.category;return b;});
+ tabs.replaceChildren(all,...buttons);
+ const select=$("forumMessageCategory");const selected=select.value;
+ select.replaceChildren(...forumGroups.filter(g=>g.is_active).map(g=>{const o=document.createElement("option");o.value=g.category;o.textContent=g.display_name;return o;}));
+ if([...select.options].some(o=>o.value===selected))select.value=selected;
+ const manager=$("forumAdminGroups");if(user.app_metadata?.role!=="admin"||!manager)return;
+ manager.hidden=false;const list=$("forumGroupManagerList");
+ list.replaceChildren(...forumGroups.map(group=>{
+  const row=node("form","forum-group-edit-row");const name=document.createElement("input");name.value=group.display_name;name.maxLength=40;name.required=true;name.setAttribute("aria-label","اسم المجموعة");
+  const desc=document.createElement("input");desc.value=group.description||"";desc.maxLength=180;desc.placeholder="وصف المجموعة";desc.setAttribute("aria-label","وصف المجموعة");
+  const label=node("label","forum-group-active-label");const active=document.createElement("input");active.type="checkbox";active.checked=group.is_active;label.append(active,node("span","","نشطة"));
+  const save=node("button","forum-action","حفظ");save.type="submit";
+  row.append(node("strong","",group.category),name,desc,label,save);
+  row.addEventListener("submit",async e=>{e.preventDefault();save.disabled=true;const {error:updateError}=await db.from("school_forum_groups").update({display_name:name.value.trim(),description:desc.value.trim(),is_active:active.checked,updated_at:new Date().toISOString()}).eq("category",group.category);save.disabled=false;if(updateError){alert("تعذر حفظ إعدادات المجموعة.");return;}await loadForumGroups();});
+  return row;
+ }));
 }
 async function loadForumReports(){
  const target=$("forumReportsList");if(!target||user.app_metadata?.role!=="admin")return;
