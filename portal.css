@@ -60,3 +60,7 @@ footer{text-align:center;padding:25px;color:var(--muted);font-size:10px}footer s
 .portal-header-actions{display:flex;align-items:center;gap:18px}
 .portal-header-actions .back-link{padding:8px 12px;border:1px solid #d8b15e66;border-radius:9px}
 @media(max-width:600px){.portal-header{padding:0 14px}.portal-header-actions{gap:6px}.portal-header-actions .back-link{font-size:9px;padding:7px}}
+
+/* Signup form usability and validation */
+.auth-form input:focus,.auth-form select:focus{outline:2px solid #c9a24e;outline-offset:1px;border-color:#c9a24e}
+.auth-form button:focus-visible{outline:2px solid #c9a24e;outline-offset:3px}
