@@ -251,3 +251,17 @@ body.dark .forum-pinned-section .forum-post{border-color:#665632;background:#1d3
 @keyframes forumProfileFade{from{opacity:0}to{opacity:1}}
 @keyframes forumProfileRise{from{opacity:0;transform:translateY(12px) scale(.98)}to{opacity:1;transform:translateY(0) scale(1)}}
 @media(prefers-reduced-motion:reduce){.forum-profile-overlay,.forum-profile-card{animation:none}}
+
+/* Forum notification center */
+.forum-notification-tools{display:flex;align-items:center;gap:8px}
+.forum-mark-all-read{padding:5px 9px;border:1px solid #cfe5d8;border-radius:20px;background:#eaf7ef;color:#24734d;font:800 9px Cairo;cursor:pointer}
+.forum-mark-all-read[hidden]{display:none}
+.forum-notification-item{display:flex;width:100%;flex-direction:column;align-items:stretch;gap:4px;text-align:right;border:0;border-bottom:1px solid #e4eee8;background:transparent;transition:background .18s,transform .18s}
+.forum-notification-item.unread{border-right:3px solid #20a36a;background:#eaf7ef}
+.forum-notification-item:hover{background:#f0f8f3;transform:translateX(-2px)}
+.forum-notification-title{color:#254b3a;font-size:11px;font-weight:900;line-height:1.7}
+.forum-notification-preview{color:#70877a;font-size:10px;font-weight:500;line-height:1.7}
+.forum-notification-item small{margin-top:2px}
+.forum-post.forum-notification-target{outline:3px solid #32a875;outline-offset:4px;animation:forumTargetPulse 1.1s ease-in-out 2}
+@keyframes forumTargetPulse{50%{box-shadow:0 0 0 8px #32a87522}}
+@media(prefers-reduced-motion:reduce){.forum-post.forum-notification-target{animation:none}}
