@@ -18,7 +18,6 @@ async function init(){
  const allowedForumRoles=["student","teacher","guardian"];if(!allowedForumRoles.includes(p.role)&&user.app_metadata?.role!=="admin"){gateView("هذه المساحة لأعضاء مجتمع المدرسة","يسمح بالدخول للطلاب والمعلمين وأولياء الأمور المعتمدين فقط.");return;}
  const {data:s}=await db.from("school_forum_settings").select("*").eq("id",1).single();settings=s;
  if(!settings){gateView("تعذر تحميل إعدادات المنتدى","حاول تحديث الصفحة لاحقًا.");return;}
- $("forumRulesText").textContent=settings.rules;
  const forumTitle=$("forumTitle");if(forumTitle)forumTitle.textContent="مجتمع مدرسة الحسينية الثانوية العسكرية";
  if(!settings.is_open&&user.app_metadata?.role!=="admin"){gateView("المنتدى مغلق حاليًا","أوقفت إدارة المدرسة المنتدى مؤقتًا. تابع الإعلانات لمعرفة موعد إعادة فتحه.");return;}
  if(user.app_metadata?.role!=="admin"){
