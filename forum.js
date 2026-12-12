@@ -336,7 +336,7 @@ async function openDirectMessages(initialConversationId=null,otherUserId=null,ot
    messagesBox.scrollTop=messagesBox.scrollHeight;await loadDmUnread();
   };
   send.disabled=blocked;input.disabled=blocked;
-  form.addEventListener("submit",async e=>{e.preventDefault();const body=input.value.trim();if(!body)return;send.disabled=true;const {error}=await db.rpc("send_school_forum_direct_message",{p_conversation_id:convo.id,p_body:body});send.disabled=blocked;if(error){const msg=error.message||"";alert(msg.includes("messaging_blocked")?"لا يمكن إرسال الرسائل بسبب إعدادات الحظر لدى أحد الطرفين.":msg.includes("recipient_disabled_messages")?"هذا العضو لا يستقبل رسائل خاصة حاليًا.":msg.includes("forum_closed")?"المنتدى مغلق حاليًا.":"تعذر إرسال الرسالة. تحقق من عضوية الطرفين.");return;}input.value="";await refresh();await renderInbox();});
+  form.addEventListener("submit",async e=>{e.preventDefault();const body=input.value.trim();if(!body)return;send.disabled=true;const {error}=await db.rpc("send_school_forum_direct_message",{p_conversation_id:convo.id,p_body:body});send.disabled=blocked;if(error){const msg=error.message||"";alert(msg.includes("messaging_blocked")?"لا يمكن إرسال الرسائل بسبب إعدادات الحظر لدى أحد الطرفين.":msg.includes("recipient_disabled_messages")?"هذا العضو لا يستقبل رسائل خاصة حاليًا.":msg.includes("rate_limited")?"أرسلت رسائل كثيرة في وقت قصير. انتظر دقيقة ثم حاول مرة أخرى.":msg.includes("forum_closed")?"المنتدى مغلق حاليًا.":"تعذر إرسال الرسالة. تحقق من عضوية الطرفين.");return;}input.value="";await refresh();await renderInbox();});
   await refresh();dmRefreshTimer=setInterval(()=>{refresh();renderInbox();},15000);
  };
  const renderInbox=async()=>{
@@ -358,7 +358,7 @@ async function openDirectMessages(initialConversationId=null,otherUserId=null,ot
  await renderInbox();
  if(otherUserId){
   const {data:conversationId,error}=await db.rpc("start_school_forum_conversation",{p_other_user_id:otherUserId});
-  if(error){chat.replaceChildren(node("p","forum-dm-error",error.message?.includes("recipient_disabled_messages")?"هذا العضو لا يستقبل رسائل خاصة حاليًا.":error.message?.includes("messaging_blocked")?"لا يمكن بدء المحادثة بسبب إعدادات الحظر.":"تعذر بدء المحادثة. تأكد من أن الطرف الآخر عضو معتمد في المنتدى."));return;}
+  if(error){chat.replaceChildren(node("p","forum-dm-error",error.message?.includes("recipient_disabled_messages")?"هذا العضو لا يستقبل رسائل خاصة حاليًا.":error.message?.includes("messaging_blocked")?"لا يمكن بدء المحادثة بسبب إعدادات الحظر.":error.message?.includes("forum_closed")?"المنتدى مغلق حاليًا.":"تعذر بدء المحادثة. تأكد من أن الطرف الآخر عضو معتمد في المنتدى."));return;}
   const {data:convo}=await db.from("school_forum_conversations").select("id,participant_a,participant_b,participant_a_name,participant_b_name,last_message_at").eq("id",conversationId).single();
   if(convo){await showChat(convo,otherUserId,otherName);await renderInbox();}
  }else if(initialConversationId){
