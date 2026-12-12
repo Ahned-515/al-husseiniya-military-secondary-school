@@ -38,6 +38,7 @@ async function init(){
  const isMainAdmin=user.app_metadata?.role==="admin";
  $("forumComposerWrap").hidden=!isMainAdmin&&(!settings.posting_enabled||!member?.can_post);
  $("forumNotifyPermission").addEventListener("click",async()=>{if(!("Notification"in window))return alert("المتصفح لا يدعم إشعارات النظام.");const result=await Notification.requestPermission();alert(result==="granted"?"تم تفعيل إشعارات المنتدى.":"لم يتم تفعيل الإشعارات.");});
+ $("forumMyProfile").addEventListener("click",()=>openMemberProfile({user_id:user.id,author_name:profile.display_name||"ملفي الشخصي"}));
  $("forumRefresh").addEventListener("click",loadMessages);
  const searchInput=$("forumSearchInput");searchInput.addEventListener("input",()=>{clearTimeout(searchTimer);searchTimer=setTimeout(loadMessages,300);});
  $("forumSearchClear").addEventListener("click",()=>{searchInput.value="";loadMessages();searchInput.focus();});
@@ -120,27 +121,68 @@ function renderMessage(m,replies,reactions,mediaUrls=new Map()){
 function renderAttachment(container,m,url){const box=node("div","forum-attachment");if(!url){box.append(node("span","forum-muted","المرفق غير متاح حاليًا."));container.append(box);return;}const mime=m.attachment_mime||"";if(mime.startsWith("image/")){const img=document.createElement("img");img.src=url;img.alt=m.attachment_name||"صورة مرفقة";img.loading="lazy";box.append(img);}else if(mime.startsWith("video/")){const video=document.createElement("video");video.src=url;video.controls=true;video.preload="metadata";box.append(video);}else if(mime.startsWith("audio/")){const audio=document.createElement("audio");audio.src=url;audio.controls=true;audio.preload="metadata";box.append(audio);}else{const link=node("a","","📄 "+(m.attachment_name||"تحميل المرفق"));link.href=url;link.target="_blank";link.rel="noopener noreferrer";box.append(link);}container.append(box);}
 function renderHead(m){const head=node("div","forum-post-head");const avatar=node("span","forum-avatar",(m.author_name||"ط").trim().charAt(0));const info=node("div","forum-author-info");const author=node("button","forum-author forum-author-open",m.author_name||"طالب");author.type="button";author.setAttribute("aria-label","عرض الملف الشخصي لـ "+(m.author_name||"العضو"));author.addEventListener("click",()=>openMemberProfile(m));info.append(author,node("div","forum-date",fmt(m.created_at)));head.append(avatar,info);return head;}
 async function openMemberProfile(message){
- const overlay=node("div","forum-profile-overlay");overlay.setAttribute("role","dialog");overlay.setAttribute("aria-modal","true");overlay.setAttribute("aria-label","الملف الشخصي للعضو");
+ const overlay=node("div","forum-profile-overlay");
+ overlay.setAttribute("role","dialog");overlay.setAttribute("aria-modal","true");overlay.setAttribute("aria-label","الملف الشخصي للعضو");
  const panel=node("section","forum-profile-card");
  const close=node("button","forum-profile-close","×");close.type="button";close.setAttribute("aria-label","إغلاق الملف الشخصي");
  const avatar=node("div","forum-profile-avatar",(message.author_name||"ط").trim().charAt(0));
  const name=node("h2","",message.author_name||"عضو المنتدى");
  const badge=node("span","forum-profile-badge","عضو في مجتمع المدرسة");
  const stats=node("div","forum-profile-stats");
- const countBox=node("div","forum-profile-stat");countBox.append(node("strong","", "—"),node("span","","المشاركات والردود"));
+ const countBox=node("div","forum-profile-stat");countBox.append(node("strong","","—"),node("span","","المشاركات والردود"));
  const lastBox=node("div","forum-profile-stat");lastBox.append(node("strong","","—"),node("span","","آخر نشاط"));
- const note=node("p","forum-profile-note","ملف تعريفي مختصر يعرض معلومات المشاركة العامة فقط.");
- panel.append(close,avatar,name,badge,stats);stats.append(countBox,lastBox);panel.append(note);overlay.append(panel);
+ const note=node("p","forum-profile-note","يمكنك تعديل نبذتك وصورتك. لا تظهر بيانات الاتصال أو رقم الجلوس في الملف العام.");
+ const tools=node("div","forum-profile-tools");
+ const edit=node("button","forum-profile-edit","✎ تعديل ملفي الشخصي");edit.type="button";
+ const form=node("form","forum-profile-form");form.hidden=true;
+ const bioLabel=node("label","","نبذة تعريفية (حتى 280 حرفًا)");
+ const bio=document.createElement("textarea");bio.maxLength=280;bio.rows=3;bio.placeholder="اكتب نبذة قصيرة عن اهتماماتك…";
+ bioLabel.append(bio);
+ const photoLabel=node("label","forum-profile-photo-label","الصورة الشخصية");
+ const photo=document.createElement("input");photo.type="file";photo.accept="image/jpeg,image/png,image/webp,image/gif";
+ photoLabel.append(photo);
+ const save=node("button","forum-primary-btn","حفظ التعديلات");save.type="submit";
+ const cancel=node("button","forum-secondary-btn","إلغاء");cancel.type="button";
+ const status=node("p","forum-profile-status","");
+ form.append(bioLabel,photoLabel,node("div","forum-profile-form-actions"),status);
+ form.querySelector(".forum-profile-form-actions").append(cancel,save);
+ tools.append(edit,form);
+ panel.append(close,avatar,name,badge,stats);stats.append(countBox,lastBox);panel.append(note,tools);overlay.append(panel);
  const dismiss=()=>{overlay.remove();document.removeEventListener("keydown",onKey);};
  const onKey=e=>{if(e.key==="Escape")dismiss();};
  close.addEventListener("click",dismiss);overlay.addEventListener("click",e=>{if(e.target===overlay)dismiss();});document.addEventListener("keydown",onKey);document.body.append(overlay);close.focus();
- const [{count,error},{data:last,error:lastError}]=await Promise.all([
+ const own=message.user_id===user.id;
+ edit.hidden=!own;
+ edit.addEventListener("click",()=>{form.hidden=!form.hidden;edit.hidden=form.hidden;});
+ cancel.addEventListener("click",()=>{form.hidden=true;edit.hidden=!own;status.textContent="";});
+ const [{count,error},{data:last,error:lastError},{data:publicProfile,error:profileError}]=await Promise.all([
   db.from("school_forum_messages").select("id",{count:"exact",head:true}).eq("user_id",message.user_id),
-  db.from("school_forum_messages").select("created_at").eq("user_id",message.user_id).order("created_at",{ascending:false}).limit(1)
+  db.from("school_forum_messages").select("created_at").eq("user_id",message.user_id).order("created_at",{ascending:false}).limit(1),
+  db.from("school_forum_public_profiles").select("bio,avatar_path,updated_at").eq("user_id",message.user_id).maybeSingle()
  ]);
  if(!overlay.isConnected)return;
  countBox.querySelector("strong").textContent=error?"غير متاح":String(count??0);
- lastBox.querySelector("strong").textContent=lastError||!last?.length?"غير متاح":fmt(last[0].created_at);
+ lastBox.querySelector("strong").textContent=lastError||!last?.length?"لا يوجد نشاط":fmt(last[0].created_at);
+ if(!profileError&&publicProfile){bio.value=publicProfile.bio||"";if(publicProfile.avatar_path){const {data:signed}=await db.storage.from("school-forum-media").createSignedUrl(publicProfile.avatar_path,3600);if(signed?.signedUrl){avatar.replaceChildren();const img=document.createElement("img");img.src=signed.signedUrl;img.alt="الصورة الشخصية";avatar.append(img);}}}
+ form.addEventListener("submit",async event=>{
+  event.preventDefault();save.disabled=true;status.textContent="جارٍ حفظ الملف الشخصي…";
+  let avatarPath=publicProfile?.avatar_path||null;let uploadedPath=null;
+  const file=photo.files?.[0];
+  if(file){
+   const allowed=["image/jpeg","image/png","image/webp","image/gif"];
+   if(!allowed.includes(file.type)||file.size>5*1024*1024){status.textContent="اختر صورة JPG أو PNG أو WEBP أو GIF بحجم لا يتجاوز 5 ميجابايت.";save.disabled=false;return;}
+   const ext=({ "image/jpeg":"jpg","image/png":"png","image/webp":"webp","image/gif":"gif"})[file.type];
+   uploadedPath=user.id+"/profile/"+crypto.randomUUID()+"."+ext;
+   const {error:uploadError}=await db.storage.from("school-forum-media").upload(uploadedPath,file,{cacheControl:"3600",upsert:false,contentType:file.type});
+   if(uploadError){status.textContent="تعذر رفع الصورة. تحقق من اتصالك وحاول مرة أخرى.";save.disabled=false;return;}
+   avatarPath=uploadedPath;
+  }
+  const {error:saveError}=await db.from("school_forum_public_profiles").upsert({user_id:user.id,bio:bio.value.trim(),avatar_path:avatarPath,updated_at:new Date().toISOString()},{onConflict:"user_id"});
+  if(saveError){if(uploadedPath)await db.storage.from("school-forum-media").remove([uploadedPath]);status.textContent="تعذر حفظ الملف. تحقق من عضويتك في المنتدى.";save.disabled=false;return;}
+  if(uploadedPath&&publicProfile?.avatar_path)await db.storage.from("school-forum-media").remove([publicProfile.avatar_path]);
+  status.textContent="تم حفظ ملفك الشخصي بنجاح.";save.disabled=false;photo.value="";
+  if(uploadedPath){const {data:signed}=await db.storage.from("school-forum-media").createSignedUrl(uploadedPath,3600);if(signed?.signedUrl){avatar.replaceChildren();const img=document.createElement("img");img.src=signed.signedUrl;img.alt="الصورة الشخصية";avatar.append(img);}}
+ });
 }
 async function loadNotifications(){
  const target=$("forumNotificationList");const {data,error}=await db.from("school_forum_notifications").select("id,message_id,actor_id,notification_type,is_read,created_at").eq("recipient_id",user.id).order("created_at",{ascending:false}).limit(30);
