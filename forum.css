@@ -83,3 +83,20 @@ body.dark .forum-composer,body.dark .forum-rules,body.dark .forum-notifications{
 body.dark .forum-category-tabs button{background:#1b3449;color:#e5edf3}
 body.dark .forum-category-tabs button.active{background:linear-gradient(120deg,#244e6b,#28677b);color:#fff}
 body.dark .forum-post-category{background:#34465a;color:#f2d58f}
+
+/* Forum media composer and attachments */
+.forum-attachment-tools{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin-top:12px;padding:12px;border:1px dashed rgba(57,117,143,.35);border-radius:14px;background:linear-gradient(110deg,rgba(224,239,246,.45),rgba(249,240,218,.35))}
+.forum-tool-btn{border:1px solid rgba(44,99,126,.2);border-radius:11px;padding:9px 13px;background:var(--card);color:var(--navy);font:800 11px Cairo;cursor:pointer}
+.forum-tool-btn:hover{border-color:var(--gold);transform:translateY(-1px)}
+.forum-tool-btn:disabled{opacity:.45;cursor:not-allowed;transform:none}
+.forum-record-status{font-size:10px;color:var(--muted);line-height:1.8}
+.forum-attachment-preview{margin-top:10px;padding:10px 12px;border-radius:12px;background:var(--soft);font-size:11px;color:var(--ink);display:flex;align-items:center;justify-content:space-between;gap:10px}
+.forum-attachment-preview[hidden]{display:none}
+.forum-attachment-preview button{border:0;background:#a33;color:white;border-radius:8px;padding:6px 10px;font:700 10px Cairo}
+.forum-attachment{margin:12px 0;border-radius:14px;overflow:hidden;border:1px solid var(--line);background:var(--paper)}
+.forum-attachment img,.forum-attachment video{display:block;max-width:100%;max-height:440px;margin:auto}
+.forum-attachment audio{display:block;width:min(100%,520px);margin:12px auto}
+.forum-attachment a{display:flex;gap:9px;align-items:center;padding:13px;color:var(--navy);font-weight:800;font-size:12px;text-decoration:none;overflow-wrap:anywhere}
+body.dark .forum-attachment-tools{background:#1b3449;border-color:#456176}
+body.dark .forum-tool-btn{background:#203a50;color:#edf3f7;border-color:#486176}
+@media(max-width:700px){.forum-attachment-tools{gap:7px}.forum-tool-btn{flex:1 1 42%;padding:10px 7px}.forum-record-status{flex-basis:100%}.forum-attachment video{max-height:300px}}
