@@ -1655,3 +1655,66 @@ body.dark .teacher-category-btn.active{background:#d4ad60;color:#102b46;border-c
   }
   .topbar #installBtn[hidden]{display:none!important}
 }
+
+
+/* 2026-12-12: Arabic text-only red school sections drawer */
+@media (max-width: 650px) {
+  .topbar nav {
+    width: min(340px, 88vw) !important;
+    grid-template-columns: 1fr !important;
+    gap: 7px !important;
+    padding: 78px 15px 22px !important;
+    background: linear-gradient(180deg, #8f1d32 0%, #741629 100%) !important;
+    border: 0 !important;
+    border-left: 4px solid #e6bd72 !important;
+    box-shadow: -18px 0 50px rgba(35, 4, 12, .32) !important;
+  }
+  .topbar nav .section-drawer-heading {
+    top: -78px !important;
+    margin: -78px -15px 8px !important;
+    padding: 14px 16px !important;
+    min-height: 58px !important;
+    background: #741629 !important;
+    border-bottom: 1px solid rgba(255,255,255,.22) !important;
+  }
+  .topbar nav .section-drawer-heading strong {
+    color: #fff !important;
+    font-size: 17px !important;
+  }
+  .topbar nav .section-drawer-close {
+    color: #fff !important;
+    background: rgba(255,255,255,.12) !important;
+    border: 1px solid rgba(255,255,255,.3) !important;
+  }
+  .topbar nav a {
+    display: flex !important;
+    flex-direction: row !important;
+    align-items: center !important;
+    justify-content: flex-start !important;
+    min-height: 43px !important;
+    padding: 10px 13px !important;
+    gap: 0 !important;
+    border: 1px solid rgba(255,255,255,.2) !important;
+    border-radius: 10px !important;
+    background: rgba(255,255,255,.08) !important;
+    color: #fff !important;
+    text-align: right !important;
+    font-size: 13px !important;
+    font-weight: 800 !important;
+    line-height: 1.6 !important;
+    box-shadow: none !important;
+    transform: none !important;
+  }
+  .topbar nav a::before {
+    content: none !important;
+    display: none !important;
+    background-image: none !important;
+  }
+  .topbar nav a:hover,
+  .topbar nav a.is-current {
+    color: #fff !important;
+    background: rgba(255,255,255,.2) !important;
+    border-color: #e6bd72 !important;
+    box-shadow: inset -3px 0 0 #e6bd72 !important;
+  }
+}
