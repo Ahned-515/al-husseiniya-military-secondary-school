@@ -91,12 +91,12 @@
       }
       if(!data.user)return setStatus("authStatus","لم تُرجع خدمة الحسابات بيانات الحساب. حاول مرة أخرى.",true);
       if(data.session){
-        setStatus("authStatus","تم إنشاء الحساب وتسجيل الدخول. حسابك الآن قيد مراجعة إدارة المدرسة.");
+        setStatus("authStatus","تم إنشاء حسابك بنجاح! 🎉 يمكنك الآن تصفح الموقع، وسيتم تفعيل حسابك بالكامل بعد مراجعة المسؤول.");
         await loadPortal(data.user);
       }else{
         pendingSignupEmail=email;
         resendButton.hidden=false;
-        setStatus("authStatus","تم إنشاء الحساب بنجاح. أرسلنا رسالة تأكيد إلى بريدك الإلكتروني. افتحها واضغط رابط التأكيد، ثم سجّل الدخول. افحص مجلد البريد غير الهام أيضًا.");
+        setStatus("authStatus","تم إنشاء حسابك بنجاح! 🎉 يمكنك الآن تصفح الموقع، وسيتم تفعيل حسابك بالكامل بعد مراجعة المسؤول. ستحتاج إلى تأكيد بريدك الإلكتروني قبل تسجيل الدخول.");
       }
     }catch(error){
       setStatus("authStatus","حدث خطأ أثناء الاتصال بخدمة الحسابات. تحقق من الإنترنت ثم حاول مرة أخرى.",true);
@@ -114,7 +114,7 @@
     $("approvedDashboard").hidden=profile.status!=="approved";
     if(profile.status!=="approved"){
       $("pendingNotice").querySelector("b").textContent=profile.status==="rejected"?"تعذر اعتماد الحساب":"طلبك قيد المراجعة";
-      $("pendingNotice").querySelector("p").textContent=profile.status==="rejected"?"يرجى التواصل مع إدارة المدرسة لمراجعة بيانات التسجيل.":"تم إنشاء حسابك بنجاح. ستتاح الخدمات بعد اعتماد الحساب من إدارة المدرسة.";
+      $("pendingNotice").querySelector("p").textContent=profile.status==="rejected"?"يرجى التواصل مع إدارة المدرسة لمراجعة بيانات التسجيل.":"تم إنشاء حسابك بنجاح! 🎉 يمكنك الآن تصفح الموقع، وسيتم تفعيل حسابك بالكامل بعد مراجعة المسؤول.";
       return;
     }
     $("guardianLinkPanel").hidden=profile.role!=="guardian";
