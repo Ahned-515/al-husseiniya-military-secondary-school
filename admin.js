@@ -1695,7 +1695,7 @@
         if(role!=="all"&&p.role!==role)return false;
         if(state==="suspended"&&!suspended)return false;
         if(state!=="all"&&state!=="suspended"&&p.status!==state)return false;
-        const haystack=[p.display_name,user.email,p.phone,p.grade,p.class_name,p.seat_number,roleNames[p.role]]
+        const haystack=[p.display_name,p.username,user.email,p.phone,p.grade,p.class_name,p.seat_number,roleNames[p.role]]
           .filter(Boolean).join(" ").toLocaleLowerCase("ar");
         return !query||haystack.includes(query);
       });
@@ -1710,6 +1710,7 @@
         const identity=el("div","users-manager-identity");
         identity.append(el("h3","",p.display_name||"ملف مستخدم غير مكتمل"));
         identity.append(el("p","",user.email||"لا يوجد بريد إلكتروني"));
+        if(p.username)identity.append(el("small","module-meta","اسم المستخدم: "+p.username));
         const badges=el("div","users-manager-badges");
         badges.append(el("span","users-manager-badge",roleNames[p.role]||"حساب"));
         badges.append(el("span","users-manager-badge "+(suspended?"is-danger":p.status==="approved"?"is-success":"is-warning"),
@@ -1729,6 +1730,7 @@
         const detailGrid=el("div","users-manager-detail-grid");
         detailGrid.append(
           el("div","","البريد الإلكتروني: "+(user.email||"—")),
+          el("div","","اسم المستخدم: "+(p.username||"غير محدد")),
           el("div","","تاريخ إنشاء الحساب: "+formatDate(user.created_at)),
           el("div","","تأكيد البريد: "+(user.email_confirmed_at?"تم التأكيد":"لم يتم التأكيد")),
           el("div","","آخر تسجيل دخول: "+formatDate(user.last_sign_in_at)),
@@ -1738,6 +1740,8 @@
         const editor=el("div","users-manager-editor");
         if(p.id){
           const name=makeField("الاسم بالكامل",p.display_name);
+          const username=makeField("اسم المستخدم",p.username,"text",24);
+          username.input.placeholder="مثال: abdelsalam";
           const phone=makeField("رقم الهاتف",p.phone,"tel",25);
           const grade=makeField("الصف الدراسي",p.grade);
           const className=makeField("الفصل",p.class_name, "text",80);
@@ -1755,9 +1759,10 @@
           const save=el("button","primary-btn compact","حفظ التعديلات");
           save.type="button";
           save.addEventListener("click",async()=>{
-            const profile={display_name:name.input.value.trim(),phone:phone.input.value.trim(),grade:grade.input.value.trim(),
+            const profile={display_name:name.input.value.trim(),username:username.input.value.trim().toLowerCase(),phone:phone.input.value.trim(),grade:grade.input.value.trim(),
               class_name:className.input.value.trim(),seat_number:seat.input.value.trim(),role:roleSelect.value,status:statusSelect.value};
             if(profile.display_name.length<4)return alert("اكتب الاسم بالكامل (4 أحرف على الأقل).");
+            if(profile.username&&!/^[a-z0-9._-]{3,24}$/.test(profile.username))return alert("اسم المستخدم يجب أن يكون من 3 إلى 24 حرفًا إنجليزيًا أو رقمًا.");
             save.disabled=true;
             await invokeUserAction("update",user.id,profile);
             save.disabled=false;
@@ -1785,7 +1790,7 @@
             changePassword.disabled=false;
           });
           passwordPanel.append(newPassword.wrap,confirmNewPassword.wrap,changePassword);
-          editor.append(name.wrap,phone.wrap,grade.wrap,className.wrap,seat.wrap,roleWrap,statusWrap,save,passwordPanel);
+          editor.append(name.wrap,username.wrap,phone.wrap,grade.wrap,className.wrap,seat.wrap,roleWrap,statusWrap,save,passwordPanel);
         }else{
           editor.append(el("p","module-meta","لا يوجد ملف شخصي مرتبط بهذا الحساب."));
         }
