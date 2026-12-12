@@ -147,7 +147,7 @@ async function openMemberProfile(message){
  const photoLabel=node("label","forum-profile-photo-label","الصورة الشخصية");
  const photo=document.createElement("input");photo.type="file";photo.accept="image/jpeg,image/png,image/webp,image/gif";
  photoLabel.append(photo);
- const dmSettingLabel=node("label","forum-profile-dm-setting");const dmSetting=document.createElement("input");dmSetting.type="checkbox";dmSetting.checked=true;dmSettingLabel.append(dmSetting,node("span","","السماح باستقبال الرسائل الخاصة من أعضاء المنتدى"));
+ const dmSettingLabel=node("label","forum-profile-dm-setting");const dmSetting=document.createElement("input");dmSetting.type="checkbox";dmSetting.checked=false;dmSettingLabel.append(dmSetting,node("span","","السماح باستقبال الرسائل الخاصة من أعضاء المنتدى"));
  const save=node("button","forum-primary-btn","حفظ التعديلات");save.type="submit";
  const cancel=node("button","forum-secondary-btn","إلغاء");cancel.type="button";
  const status=node("p","forum-profile-status","");
@@ -171,7 +171,7 @@ async function openMemberProfile(message){
  countBox.querySelector("strong").textContent=error?"غير متاح":String(count??0);
  lastBox.querySelector("strong").textContent=lastError||!last?.length?"لا يوجد نشاط":fmt(last[0].created_at);
  if(!profileError&&publicProfile){
-  bio.value=publicProfile.bio||"";dmSetting.checked=publicProfile.allow_direct_messages!==false;
+  bio.value=publicProfile.bio||"";dmSetting.checked=publicProfile.allow_direct_messages===true;
   note.textContent=publicProfile.bio?.trim()||"لم يضف العضو نبذة تعريفية بعد.";
   if(publicProfile.avatar_path){
    const {data:signed}=await db.storage.from("school-forum-media").createSignedUrl(publicProfile.avatar_path,3600);
