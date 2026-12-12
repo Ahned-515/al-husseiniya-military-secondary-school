@@ -34,28 +34,73 @@
     if(error)return setStatus("authStatus","تعذر تسجيل الدخول. تحقق من البريد الإلكتروني وكلمة المرور.",true);
     await loadPortal(data.user);
   });
+  let pendingSignupEmail = "";
+  const resendButton = $("resendSignupConfirmation");
+  resendButton.addEventListener("click",async()=>{
+    if(!pendingSignupEmail)return;
+    resendButton.disabled=true;
+    setStatus("authStatus","جارٍ إعادة إرسال رسالة التأكيد…");
+    try{
+      const {error}=await client.auth.resend({type:"signup",email:pendingSignupEmail,options:{emailRedirectTo:location.origin+location.pathname}});
+      if(error)throw error;
+      setStatus("authStatus","تم طلب إعادة إرسال رسالة التأكيد. افحص الوارد والبريد غير الهام.");
+    }catch(error){
+      setStatus("authStatus","تعذر إرسال رسالة التأكيد حاليًا. انتظر قليلًا ثم حاول مرة أخرى.",true);
+    }finally{resendButton.disabled=false;}
+  });
   $("portalSignupForm").addEventListener("submit",async event=>{
     event.preventDefault();
-    const button=event.currentTarget.querySelector("button[type=submit]");button.disabled=true;
-    setStatus("authStatus","جارٍ إرسال طلب التسجيل…");
+    const form=event.currentTarget;
+    const button=form.querySelector("button[type=submit]");
+    const email=$("signupEmail").value.trim().toLowerCase();
+    const password=$("signupPassword").value;
+    const confirmation=$("signupPasswordConfirm").value;
     const role=$("signupRole").value;
+    const name=$("signupName").value.trim();
+    if(name.length<4)return setStatus("authStatus","اكتب الاسم بالكامل (4 أحرف على الأقل).",true);
+    if(password.length<8)return setStatus("authStatus","كلمة المرور يجب ألا تقل عن 8 أحرف.",true);
+    if(password!==confirmation)return setStatus("authStatus","كلمتا المرور غير متطابقتين. راجعهما وحاول مرة أخرى.",true);
+    if(role==="student"&&(!$("signupGrade").value.trim()||!$("signupClass").value.trim()))
+      return setStatus("authStatus","اختر الصف الدراسي واكتب الفصل قبل إنشاء حساب الطالب.",true);
+    button.disabled=true;
+    resendButton.hidden=true;
+    setStatus("authStatus","جارٍ إنشاء الحساب والتحقق من البيانات…");
     const metadata={
-      display_name:$("signupName").value.trim(),
+      display_name:name,
       phone:$("signupPhone").value.trim(),
       requested_role:role,
       grade:role==="student"?$("signupGrade").value.trim():"",
       class_name:role==="student"?$("signupClass").value.trim():"",
       seat_number:role==="student"?$("signupSeat").value.trim():""
     };
-    const {data,error}=await client.auth.signUp({
-      email:$("signupEmail").value.trim(),
-      password:$("signupPassword").value,
-      options:{data:metadata,emailRedirectTo:location.origin+location.pathname}
-    });
-    button.disabled=false;
-    if(error)return setStatus("authStatus","تعذر إنشاء الحساب: "+error.message,true);
-    if(data.session&&data.user){setStatus("authStatus","تم إنشاء الحساب. طلبك الآن قيد مراجعة الإدارة.");await loadPortal(data.user);}
-    else setStatus("authStatus","تم إرسال طلب التسجيل. راجع بريدك الإلكتروني لتأكيد الحساب، ثم انتظر موافقة إدارة المدرسة.");
+    try{
+      const {data,error}=await client.auth.signUp({
+        email,
+        password,
+        options:{data:metadata,emailRedirectTo:location.origin+location.pathname}
+      });
+      if(error){
+        const message=error.message||"";
+        if(/already registered|already exists|user already/i.test(message))
+          return setStatus("authStatus","هذا البريد مسجل بالفعل. انتقل إلى تسجيل الدخول أو استخدم بريدًا آخر.",true);
+        if(/password/i.test(message))
+          return setStatus("authStatus","كلمة المرور غير مقبولة. استخدم 8 أحرف على الأقل واختر كلمة مرور أقوى.",true);
+        if(/rate limit|too many requests/i.test(message))
+          return setStatus("authStatus","تم إرسال طلبات كثيرة خلال وقت قصير. انتظر قليلًا ثم حاول مجددًا.",true);
+        return setStatus("authStatus","تعذر إنشاء الحساب حاليًا. راجع البيانات وحاول مرة أخرى.",true);
+      }
+      if(!data.user)return setStatus("authStatus","لم تُرجع خدمة الحسابات بيانات الحساب. حاول مرة أخرى.",true);
+      if(data.session){
+        setStatus("authStatus","تم إنشاء الحساب وتسجيل الدخول. حسابك الآن قيد مراجعة إدارة المدرسة.");
+        await loadPortal(data.user);
+      }else{
+        pendingSignupEmail=email;
+        resendButton.hidden=false;
+        setStatus("authStatus","تم إنشاء الحساب بنجاح. أرسلنا رسالة تأكيد إلى بريدك الإلكتروني. افتحها واضغط رابط التأكيد، ثم سجّل الدخول. افحص مجلد البريد غير الهام أيضًا.");
+      }
+    }catch(error){
+      setStatus("authStatus","حدث خطأ أثناء الاتصال بخدمة الحسابات. تحقق من الإنترنت ثم حاول مرة أخرى.",true);
+    }finally{button.disabled=false;}
   });
   async function loadPortal(user){
     currentUser=user;
