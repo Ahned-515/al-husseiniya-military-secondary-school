@@ -5,7 +5,7 @@
 <meta name="theme-color" content="#102b46">
 <meta name="description" content="منتدى طلاب مدرسة الحسينية الثانوية العسكرية للتواصل وتبادل المعرفة في بيئة مدرسية آمنة.">
 <link rel="stylesheet" href="style.css?v=20261211-forum-v1">
-<link rel="stylesheet" href="forum.css?v=20261212-forum-rebuild-v3">
+<link rel="stylesheet" href="forum.css?v=20261212-whatsapp-community-v4">
 <link rel="manifest" href="school.webmanifest"><link rel="icon" href="school-icon.svg" type="image/svg+xml">
 <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
 <title>المنتدى الطلابي | مدرسة الحسينية الثانوية العسكرية</title>
@@ -24,7 +24,7 @@
 </section>
 <section id="forumGate" class="forum-panel forum-gate"><div class="forum-loading">جارٍ التحقق من حسابك وإعدادات المنتدى…</div></section>
 <section id="forumWorkspace" class="forum-layout" hidden>
-<aside class="forum-side">
+<aside class="forum-side"><div class="forum-panel forum-groups-panel"><div class="forum-panel-title"><div><span class="eyebrow">مجتمع المدرسة</span><h2>المجموعات</h2></div><span class="forum-groups-icon">◉</span></div><div class="forum-category-tabs" id="forumCategoryTabs" aria-label="أقسام المنتدى"><button type="button" class="active" data-category="all">الكل</button><button type="button" data-category="general">المناقشات العامة</button><button type="button" data-category="academic">المواد الدراسية</button><button type="button" data-category="questions">الأسئلة والاستفسارات</button><button type="button" data-category="suggestions">الاقتراحات</button><button type="button" data-category="activities">الأنشطة المدرسية</button></div></div>
 <div class="forum-panel forum-rules"><span class="eyebrow">قبل المشاركة</span><h2>شروط المنتدى</h2><div id="forumRulesText"></div><button id="forumNotifyPermission" type="button" class="forum-secondary-btn">تفعيل إشعارات المتصفح</button></div>
 <div class="forum-panel forum-notifications"><div class="forum-panel-title"><h2>الإشعارات</h2><span id="forumUnreadCount">0</span></div><div id="forumNotificationList"><p class="forum-muted">لا توجد إشعارات جديدة.</p></div></div>
 </aside>
@@ -33,7 +33,7 @@
 <div class="forum-panel-title"><div><span class="eyebrow">شارك زملاءك</span><h2>اكتب رسالة جديدة</h2></div><span class="forum-online-dot">متصل</span></div>
 <form id="forumMessageForm"><label class="forum-category-field">القسم<select id="forumMessageCategory" required><option value="general">المناقشات العامة</option><option value="academic">المواد الدراسية</option><option value="questions">الأسئلة والاستفسارات</option><option value="suggestions">الاقتراحات</option><option value="activities">الأنشطة المدرسية</option></select></label><textarea id="forumMessageInput" maxlength="3000" rows="4" placeholder="اكتب رسالتك باحترام…"></textarea><div class="forum-attachment-tools"><input id="forumAttachmentInput" type="file" accept="image/jpeg,image/png,image/webp,image/gif,video/mp4,video/webm,audio/webm,audio/ogg,audio/mpeg,audio/wav,application/pdf,text/plain" hidden><button type="button" id="forumChooseAttachment" class="forum-tool-btn">📎 إرفاق ملف</button><button type="button" id="forumRecordStart" class="forum-tool-btn">🎙️ تسجيل صوت</button><button type="button" id="forumRecordStop" class="forum-tool-btn" disabled>⏹ إيقاف التسجيل</button><span id="forumRecordStatus" class="forum-record-status">يمكنك إرفاق صورة أو فيديو أو صوت أو PDF.</span></div><div id="forumAttachmentPreview" class="forum-attachment-preview" hidden></div><div class="forum-compose-footer"><small>تظهر رسالتك باسمك المسجل في حساب المدرسة.</small><button type="submit" class="forum-primary-btn">نشر الرسالة</button></div><div id="forumMessageStatus" class="forum-status" role="status"></div></form>
 </div>
-<div class="forum-category-tabs" id="forumCategoryTabs" aria-label="أقسام المنتدى"><button type="button" class="active" data-category="all">الكل</button><button type="button" data-category="general">المناقشات العامة</button><button type="button" data-category="academic">المواد الدراسية</button><button type="button" data-category="questions">الأسئلة والاستفسارات</button><button type="button" data-category="suggestions">الاقتراحات</button><button type="button" data-category="activities">الأنشطة المدرسية</button></div><div class="forum-feed-heading"><div><span class="eyebrow">مجتمع المدرسة</span><h2>آخر المشاركات</h2></div><button id="forumRefresh" type="button" class="forum-secondary-btn">تحديث ↻</button></div>
+<div class="forum-feed-heading"><div><span class="eyebrow">مجتمع المدرسة</span><h2>آخر المشاركات</h2></div><button id="forumRefresh" type="button" class="forum-secondary-btn">تحديث ↻</button></div>
 <div id="forumMessages" class="forum-messages"><p class="forum-muted">جارٍ تحميل المشاركات…</p></div>
 </section>
 </section>
