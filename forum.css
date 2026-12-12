@@ -428,3 +428,28 @@ body.dark .forum-pinned-section .forum-post{border-color:#665632;background:#1d3
   #forumWorkspace .forum-composer textarea { box-sizing: border-box; }
   #forumWorkspace .forum-groups-panel { padding: 13px 12px; }
 }
+
+/* Community onboarding and multi-role school forum */
+.forum-gate-welcome{display:flex;flex-direction:column;align-items:center;gap:15px;max-width:820px;margin:34px auto 70px;padding:clamp(22px,5vw,46px);border:1px solid #d6c18b;border-radius:28px;background:linear-gradient(145deg,#fff 0%,#f7fbf8 100%);box-shadow:0 22px 65px #102b4615;text-align:center}
+.forum-gate-step{padding:7px 15px;border:1px solid #e7d6a8;border-radius:30px;background:#fbf5e7;color:#88651f;font-size:11px;font-weight:900}
+.forum-gate-icon{display:grid;place-items:center;width:76px;height:76px;border:1px solid #d9c38c;border-radius:24px;background:linear-gradient(145deg,#fff9e9,#e8f4ed);font-size:35px}
+.forum-gate-welcome h2{margin:2px 0 0;color:#163b52;font-size:clamp(22px,4vw,30px);font-weight:900}
+.forum-gate-welcome>p{max-width:620px;margin:0;color:#6b7f8e;font-size:13px;line-height:2}
+.forum-role-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:11px;width:100%;margin:7px 0}
+.forum-role-card{display:grid;justify-items:center;gap:6px;padding:17px 10px;border:1px solid #e1e9e4;border-radius:17px;background:#fff}
+.forum-role-card>span{font-size:25px}.forum-role-card strong{color:#214e3a;font-size:13px}.forum-role-card small{color:#829188;font-size:10px;line-height:1.7}
+.forum-rules-copy{width:100%;padding:18px 20px;border:1px solid #e6eadf;border-radius:16px;background:#f7faf6;color:#5b6f62;text-align:right;font-size:12px;line-height:2;white-space:pre-line}
+.forum-rules-copy h3{margin:0 0 8px;color:#1d5037;font-size:14px}.forum-rules-copy p{margin:0}
+.forum-gate-welcome .forum-rules-accept{width:100%;max-width:none;margin:0;background:#eef6f0;color:#385b47}
+.forum-gate-welcome>.forum-primary-btn,.forum-gate-welcome>.forum-secondary-btn{width:min(100%,380px);min-height:47px}
+.forum-notice-note{width:100%;padding:14px;border:1px solid #e3eadf;border-radius:14px;background:#f6faf5;color:#64786a;font-size:12px;line-height:1.9}
+.forum-gate-error{color:#a33;font-size:12px}
+.forum-community-roles{display:grid;gap:9px}.forum-community-roles p{display:grid;grid-template-columns:28px 1fr;align-items:center;gap:3px 8px;margin:0;padding:10px;border:1px solid #e6eee8;border-radius:12px;background:#f8fbf9;color:#24553d;font-size:12px}.forum-community-roles p small{grid-column:2;color:#7b8e82;font-size:10px}
+.forum-community-foot{margin:12px 0 0;color:#7c8d83;font-size:10px;line-height:1.9}
+body.dark .forum-gate-welcome{border-color:#655638;background:linear-gradient(145deg,#152a3d,#1b3029)}
+body.dark .forum-gate-welcome h2{color:#e6eee9}body.dark .forum-gate-welcome>p,body.dark .forum-community-foot{color:#b6c7bd}
+body.dark .forum-role-card,body.dark .forum-community-roles p{border-color:#355342;background:#1a3328;color:#d7e9dc}
+body.dark .forum-role-card strong,body.dark .forum-community-roles p{color:#c7e3cf}
+body.dark .forum-role-card small,body.dark .forum-community-roles p small{color:#a8bdb0}
+body.dark .forum-rules-copy,body.dark .forum-notice-note{border-color:#385343;background:#10251c;color:#c4d7c9}
+@media(max-width:600px){.forum-gate-welcome{gap:12px;margin:18px auto 40px;padding:22px 15px;border-radius:20px}.forum-role-grid{gap:7px}.forum-role-card{padding:13px 6px}.forum-role-card strong{font-size:11px}.forum-role-card small{font-size:9px}.forum-gate-icon{width:64px;height:64px;border-radius:20px;font-size:29px}}
