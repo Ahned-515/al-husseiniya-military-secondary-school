@@ -1633,3 +1633,25 @@ body.dark #publicTeachers .teacher-card b{color:#f0cb78}
 body.dark .teacher-category-btn{background:#182f43;border-color:#385066;color:#e8edf2}
 body.dark .teacher-category-btn.active{background:#d4ad60;color:#102b46;border-color:#f0d28d}
 @media(max-width:560px){.teacher-category-filters{gap:7px}.teacher-category-btn{min-height:37px;padding:7px 11px;font-size:10px}}
+
+
+/* Keep the install action reachable on phones without crowding the navigation. */
+@media(max-width:650px){
+  .topbar #installBtn{
+    display:inline-flex;
+    position:fixed;
+    left:14px;
+    bottom:18px;
+    z-index:150;
+    min-height:44px;
+    padding:10px 15px;
+    border:1px solid #d9b65f;
+    border-radius:999px;
+    background:linear-gradient(135deg,#102b46,#1d4566);
+    color:#f6d98e;
+    box-shadow:0 8px 24px rgba(16,43,70,.24);
+    font-size:12px;
+    font-weight:900;
+  }
+  .topbar #installBtn[hidden]{display:none!important}
+}
