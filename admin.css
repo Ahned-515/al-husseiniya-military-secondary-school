@@ -424,3 +424,27 @@ body.dark .overview-shortcut{background:#172a3c;color:var(--ink)}
 .staff-monitor-history-row span{font-size:.85rem}
 .staff-monitor-history-row small{grid-column:1/-1;color:var(--muted,#667085);font-size:.78rem}
 @media(max-width:600px){.staff-monitor-section{padding:12px}.staff-monitor-card{padding:13px}.staff-monitor-heading{align-items:flex-start}.staff-monitor-history-row{grid-template-columns:1fr}}
+
+/* Accessibility: visible keyboard focus and comfortable touch targets */
+:where(a,button,input,select,textarea,[tabindex]):focus-visible{
+ outline:3px solid #c99a3b;
+ outline-offset:3px;
+}
+@media (pointer:coarse){
+ .side-link,.primary-btn,.secondary-btn,.delete-btn,.module-actions button,
+ .gallery-actions button,.form-actions button,.overview-shortcut{
+  min-height:42px;
+ }
+ input:not([type="checkbox"]):not([type="radio"]),
+ select,textarea{
+  font-size:16px;
+ }
+}
+@media (prefers-reduced-motion:reduce){
+ *,*::before,*::after{
+  scroll-behavior:auto!important;
+  animation-duration:.01ms!important;
+  animation-iteration-count:1!important;
+  transition-duration:.01ms!important;
+ }
+}
