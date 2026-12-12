@@ -35,7 +35,8 @@ async function init(){
    if(member.is_banned){gateView("تم إيقاف عضويتك","تواصل مع إدارة المدرسة لمراجعة قرار الإيقاف.");return;}
  }
  workspace.hidden=false;gate.hidden=true;
- $("forumComposerWrap").hidden=user.app_metadata?.role==="admin"||!settings.posting_enabled||!member?.can_post;
+ const isMainAdmin=user.app_metadata?.role==="admin";
+ $("forumComposerWrap").hidden=!isMainAdmin&&(!settings.posting_enabled||!member?.can_post);
  $("forumNotifyPermission").addEventListener("click",async()=>{if(!("Notification"in window))return alert("المتصفح لا يدعم إشعارات النظام.");const result=await Notification.requestPermission();alert(result==="granted"?"تم تفعيل إشعارات المنتدى.":"لم يتم تفعيل الإشعارات.");});
  $("forumRefresh").addEventListener("click",loadMessages);
  $("forumCategoryTabs").addEventListener("click",event=>{const button=event.target.closest("[data-category]");if(!button)return;activeCategory=button.dataset.category;$("forumCategoryTabs").querySelectorAll("button").forEach(item=>item.classList.toggle("active",item===button));loadMessages();});
