@@ -1875,13 +1875,65 @@
 
 
 
+  function renderStaffMonitoring(accounts){
+    const box=$("staffMonitoringList");
+    if(!box)return;
+    box.replaceChildren();
+    if(!accounts.length){box.append(el("p","admin-monitor-note","لا توجد حسابات مسؤولين لعرضها."));return;}
+    const formatDate=value=>value?new Intl.DateTimeFormat("ar-EG",{dateStyle:"medium",timeStyle:"short",timeZone:"Africa/Cairo"}).format(new Date(value)):"لم يسجل دخولًا بعد";
+    accounts.forEach(item=>{
+      const card=el("article","staff-monitor-card");
+      const heading=el("div","staff-monitor-heading");
+      const identity=el("div","staff-monitor-identity");
+      identity.append(el("b","",item.display_name||"مسؤول بدون اسم"));
+      identity.append(el("small","",item.is_main_admin?"المسؤول الرئيسي":(item.username?"اسم المستخدم: "+item.username:"مسؤول مساعد")));
+      const badge=el("span","staff-monitor-status "+(item.is_active?"is-active":"is-disabled"),item.is_active?"الحساب نشط":"الحساب موقوف");
+      heading.append(identity,badge);
+      const metrics=el("div","staff-monitor-metrics");
+      const login=el("div","staff-monitor-metric");
+      login.append(el("small","","آخر تسجيل دخول ناجح"),el("strong","",formatDate(item.last_sign_in_at)));
+      const activity=el("div","staff-monitor-metric");
+      activity.append(el("small","","آخر نشاط إداري"),el("strong","",item.last_activity?formatDate(item.last_activity.created_at):"لا يوجد نشاط مسجل"));
+      const counts=el("div","staff-monitor-counts");
+      counts.append(
+        el("span","","آخر 7 أيام: "+(item.activity_count_7d||0)+" عملية"),
+        el("span","","آخر 30 يومًا: "+(item.activity_count_30d||0)+" عملية")
+      );
+      metrics.append(login,activity,counts);
+      const details=document.createElement("details");
+      details.className="staff-monitor-details";
+      const summary=document.createElement("summary");
+      summary.textContent="عرض آخر الأعمال المسجلة";
+      details.append(summary);
+      const list=el("div","staff-monitor-history");
+      const recent=Array.isArray(item.recent_activities)?item.recent_activities:[];
+      if(!recent.length)list.append(el("p","admin-monitor-note","لا توجد أعمال مسجلة لهذا المسؤول حتى الآن."));
+      recent.forEach(entry=>{
+        const line=el("div","staff-monitor-history-row");
+        line.append(
+          el("b","",entry.action||"عملية إدارية"),
+          el("span","",entry.section||"قسم غير محدد"),
+          el("small","",formatDate(entry.created_at))
+        );
+        list.append(line);
+      });
+      details.append(list);
+      card.append(heading,metrics,details);
+      box.append(card);
+    });
+  }
+
   async function loadStaffAccounts() {
     const box=$("staffAccountsList");
     if(!isMainAdmin){if(box)box.textContent="إدارة الحسابات متاحة للمسؤول الرئيسي فقط.";return;}
     box.textContent="جارٍ تحميل الحسابات…";
     const {data:result,error}=await client.functions.invoke("manage-school-staff",{body:{action:"list"}});
     if(error||!Array.isArray(result?.accounts)){box.textContent="تعذر تحميل الحسابات: "+(result?.error||error?.message||"استجابة غير صحيحة");return;}
-    const data=result.accounts;
+    const allAccounts=result.accounts;
+    renderStaffMonitoring(allAccounts);
+    const warningBox=$("staffMonitoringWarning");
+    if(warningBox)warningBox.textContent=result.activity_warning||"";
+    const data=allAccounts.filter(item=>!item.is_main_admin);
     box.replaceChildren();
     if(!data.length){box.textContent="لا توجد حسابات مساعدة حتى الآن.";return;}
     const permissionLabels={news:"الأخبار والإعلانات",gallery:"معرض الصور",teachers:"القيادات وهيئة التدريس",union:"اتحاد الطلاب",stats:"الإحصائيات",content:"محتوى الموقع",timetable:"الجداول الدراسية",events:"الامتحانات والفعاليات",library:"المكتبة التعليمية",notifications:"مركز الإشعارات",messages:"الشكاوى والمقترحات"};
@@ -1925,6 +1977,7 @@
       row.append(info,permissionsBox,actions);box.append(row);
     });
   }
+  $("refreshStaffMonitoring")?.addEventListener("click",loadStaffAccounts);
   $("staffCreateForm")?.addEventListener("submit",async event=>{
     event.preventDefault();if(!isMainAdmin)return;
     const button=event.submitter;button.disabled=true;
