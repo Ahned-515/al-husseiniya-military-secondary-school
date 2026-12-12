@@ -138,7 +138,7 @@ async function openMemberProfile(message){
  const lastBox=node("div","forum-profile-stat");lastBox.append(node("strong","","—"),node("span","","آخر نشاط"));
  const note=node("p","forum-profile-note","لم يضف العضو نبذة تعريفية بعد.");
  const tools=node("div","forum-profile-tools");
- const dmStart=node("button","forum-profile-message-btn","✉️ إرسال رسالة خاصة");dmStart.type="button";dmStart.hidden=message.user_id===user.id;dmStart.addEventListener("click",()=>openDirectMessages(null,message.user_id,message.author_name||"عضو المنتدى"));
+ const dmStart=node("button","forum-profile-message-btn","✉️ إرسال رسالة خاصة");dmStart.type="button";dmStart.hidden=true;dmStart.addEventListener("click",()=>openDirectMessages(null,message.user_id,message.author_name||"عضو المنتدى"));
  const edit=node("button","forum-profile-edit","✎ تعديل ملفي الشخصي");edit.type="button";
  const form=node("form","forum-profile-form");form.hidden=true;
  const bioLabel=node("label","","نبذة تعريفية (حتى 280 حرفًا)");
@@ -168,6 +168,7 @@ async function openMemberProfile(message){
   db.from("school_forum_public_profiles").select("bio,avatar_path,allow_direct_messages,updated_at").eq("user_id",message.user_id).maybeSingle()
  ]);
  if(!overlay.isConnected)return;
+ dmStart.hidden=own||!!profileError||publicProfile?.allow_direct_messages!==true;
  countBox.querySelector("strong").textContent=error?"غير متاح":String(count??0);
  lastBox.querySelector("strong").textContent=lastError||!last?.length?"لا يوجد نشاط":fmt(last[0].created_at);
  if(!profileError&&publicProfile){
