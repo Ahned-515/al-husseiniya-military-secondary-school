@@ -1657,21 +1657,81 @@
       });
       controls.append(adminAction);card.append(controls);moduleList.append(card);
     });
-    const {data:links,error:linkError}=await client.from("guardian_student_links").select("id,guardian_id,student_id,status,relationship,created_at").order("created_at",{ascending:false}).limit(100);
-    if(!linkError&&links?.length){
-      const ids=[...new Set(links.flatMap(link=>[link.guardian_id,link.student_id]))];
-      const {data:people}=await client.from("user_profiles").select("id,display_name,seat_number").in("id",ids);
-      const names=new Map((people||[]).map(person=>[person.id,person.display_name||"مستخدم"]));
-      moduleList.append(el("h3","form-subtitle","طلبات ربط أولياء الأمور بالطلاب"));
-      links.forEach(link=>{
+    const {data:links,error:linkError}=await client.from("guardian_student_links")
+      .select("id,guardian_id,student_id,status,relationship,created_at")
+      .order("created_at",{ascending:false}).limit(100);
+    const linkSection=el("section","admin-monitor-section");
+    linkSection.append(el("h3","form-subtitle","طلبات ربط أولياء الأمور بالطلاب"));
+    if(linkError){
+      linkSection.append(el("div","empty-state","تعذر تحميل طلبات ربط أولياء الأمور."));
+      moduleList.append(linkSection);
+      return;
+    }
+    const linkRows=Array.isArray(links)?links:[];
+    const ids=[...new Set(linkRows.flatMap(link=>[link.guardian_id,link.student_id]))];
+    const {data:people, error:peopleError}=ids.length
+      ? await client.from("user_profiles").select("id,display_name,seat_number,role").in("id",ids)
+      : {data:[],error:null};
+    if(peopleError){
+      linkSection.append(el("div","empty-state","تعذر تحميل أسماء أصحاب طلبات الربط."));
+      moduleList.append(linkSection);
+      return;
+    }
+    const peopleMap=new Map((people||[]).map(person=>[person.id,person]));
+    const linkCounts={all:linkRows.length,pending:0,approved:0,rejected:0};
+    linkRows.forEach(link=>{if(Object.prototype.hasOwnProperty.call(linkCounts,link.status))linkCounts[link.status]++;});
+    const linkSummary=el("div","admin-monitor-summary");
+    [["إجمالي الطلبات",linkCounts.all,""],["بانتظار المراجعة",linkCounts.pending,"is-warning"],["معتمدة",linkCounts.approved,"is-success"],["مرفوضة",linkCounts.rejected,""]]
+      .forEach(([label,value,kind])=>linkSummary.append(el("span","admin-monitor-pill "+kind,label+": "+value)));
+    const linkFilters=el("div","admin-monitor-filters");
+    const linkStatusLabel=el("label","","حالة الطلب");
+    const linkStatus=document.createElement("select");
+    linkStatus.id="guardianLinkStatusFilter";
+    linkStatus.setAttribute("aria-label","تصفية طلبات ربط ولي الأمر");
+    [["all","كل الحالات"],["pending","بانتظار المراجعة"],["approved","معتمد"],["rejected","مرفوض"]].forEach(([value,label])=>{
+      const option=document.createElement("option");option.value=value;option.textContent=label;linkStatus.append(option);
+    });
+    linkStatusLabel.htmlFor=linkStatus.id;
+    const linkSearchLabel=el("label","","بحث");
+    const linkSearch=document.createElement("input");
+    linkSearch.type="search";linkSearch.maxLength=100;linkSearch.placeholder="اسم ولي الأمر أو الطالب أو رقم الجلوس";
+    linkSearch.setAttribute("aria-label","البحث في طلبات ربط أولياء الأمور");
+    linkFilters.append(linkStatusLabel,linkStatus,linkSearchLabel,linkSearch);
+    const linkResults=el("small","module-meta","");
+    const linkCards=el("div","module-list");
+    linkSection.append(linkSummary,linkFilters,linkResults,linkCards);
+    moduleList.append(linkSection);
+    const renderGuardianLinks=()=>{
+      const query=linkSearch.value.trim().toLocaleLowerCase("ar");
+      const selected=linkStatus.value;
+      const filtered=linkRows.filter(link=>{
+        if(selected!=="all"&&link.status!==selected)return false;
+        const guardian=peopleMap.get(link.guardian_id)||{};
+        const student=peopleMap.get(link.student_id)||{};
+        const haystack=[guardian.display_name,guardian.seat_number,student.display_name,student.seat_number,link.relationship]
+          .filter(Boolean).join(" ").toLocaleLowerCase("ar");
+        return !query||haystack.includes(query);
+      });
+      linkResults.textContent="عرض "+filtered.length+" من "+linkRows.length+" طلب ربط";
+      linkCards.replaceChildren();
+      if(!filtered.length){linkCards.append(el("div","empty-state","لا توجد طلبات ربط تطابق البحث أو التصفية."));return;}
+      filtered.forEach(link=>{
+        const guardian=peopleMap.get(link.guardian_id)||{};
+        const student=peopleMap.get(link.student_id)||{};
         const card=el("article","module-card");
-        card.append(el("h3","", "ولي الأمر: "+(names.get(link.guardian_id)||"—")));
-        card.append(el("p","", "الطالب: "+(names.get(link.student_id)||"—")+" • "+(link.relationship||"صلة القرابة غير محددة")));
-        card.append(el("small","module-meta",({pending:"بانتظار المراجعة",approved:"معتمد",rejected:"مرفوض"}[link.status]||link.status)));
+        card.append(el("h3","","ولي الأمر: "+(guardian.display_name||"—")+
+          (guardian.seat_number?" • رقم: "+guardian.seat_number:"")));
+        card.append(el("p","","الطالب: "+(student.display_name||"—")+
+          (student.seat_number?" • رقم الجلوس: "+student.seat_number:"")));
+        card.append(el("small","module-meta","صلة القرابة: "+(link.relationship||"غير محددة")+
+          " • "+new Date(link.created_at).toLocaleString("ar-EG")));
+        const stateLabel={pending:"بانتظار مراجعة الإدارة",approved:"تم اعتماد الربط",rejected:"تم رفض الطلب"}[link.status]||link.status;
+        card.append(el("small","module-meta",stateLabel));
         if(link.status==="pending"){
           const actions=el("div","module-actions");
           for(const [next,label] of [["approved","اعتماد الربط"],["rejected","رفض الطلب"]]){
-            const action=el("button",next==="approved"?"primary-btn compact":"secondary-btn",label);action.type="button";
+            const action=el("button",next==="approved"?"primary-btn compact":"secondary-btn",label);
+            action.type="button";
             action.onclick=async()=>{
               action.disabled=true;
               const {error:updateError}=await client.from("guardian_student_links").update({status:next}).eq("id",link.id);
@@ -1683,11 +1743,12 @@
           }
           card.append(actions);
         }
-        moduleList.append(card);
+        linkCards.append(card);
       });
-    } else if(linkError) {
-      moduleList.append(el("small","module-meta","تعذر تحميل طلبات ربط أولياء الأمور."));
-    }
+    };
+    linkStatus.addEventListener("change",renderGuardianLinks);
+    linkSearch.addEventListener("input",renderGuardianLinks);
+    renderGuardianLinks();
   }
   async function loadMessagesModule() {
     const {data,error}=await client.rpc("get_school_complaints_for_staff");
