@@ -131,7 +131,7 @@ async function openMemberProfile(message){
  const stats=node("div","forum-profile-stats");
  const countBox=node("div","forum-profile-stat");countBox.append(node("strong","","—"),node("span","","المشاركات والردود"));
  const lastBox=node("div","forum-profile-stat");lastBox.append(node("strong","","—"),node("span","","آخر نشاط"));
- const note=node("p","forum-profile-note","يمكنك تعديل نبذتك وصورتك. لا تظهر بيانات الاتصال أو رقم الجلوس في الملف العام.");
+ const note=node("p","forum-profile-note","لم يضف العضو نبذة تعريفية بعد.");
  const tools=node("div","forum-profile-tools");
  const edit=node("button","forum-profile-edit","✎ تعديل ملفي الشخصي");edit.type="button";
  const form=node("form","forum-profile-form");form.hidden=true;
@@ -163,7 +163,7 @@ async function openMemberProfile(message){
  if(!overlay.isConnected)return;
  countBox.querySelector("strong").textContent=error?"غير متاح":String(count??0);
  lastBox.querySelector("strong").textContent=lastError||!last?.length?"لا يوجد نشاط":fmt(last[0].created_at);
- if(!profileError&&publicProfile){bio.value=publicProfile.bio||"";if(publicProfile.avatar_path){const {data:signed}=await db.storage.from("school-forum-media").createSignedUrl(publicProfile.avatar_path,3600);if(signed?.signedUrl){avatar.replaceChildren();const img=document.createElement("img");img.src=signed.signedUrl;img.alt="الصورة الشخصية";avatar.append(img);}}}
+ if(!profileError&&publicProfile){bio.value=publicProfile.bio||"";note.textContent=publicProfile.bio?.trim()||"لم يضف العضو نبذة تعريفية بعد.";if(publicProfile.avatar_path){}else if(!profileError){note.textContent="لم يضف العضو نبذة تعريفية بعد.";}if(!profileError&&publicProfile?.avatar_path){const {data:signed}=await db.storage.from("school-forum-media").createSignedUrl(publicProfile.avatar_path,3600);if(signed?.signedUrl){avatar.replaceChildren();const img=document.createElement("img");img.src=signed.signedUrl;img.alt="الصورة الشخصية";avatar.append(img);}}}
  form.addEventListener("submit",async event=>{
   event.preventDefault();save.disabled=true;status.textContent="جارٍ حفظ الملف الشخصي…";
   let avatarPath=publicProfile?.avatar_path||null;let uploadedPath=null;
