@@ -211,8 +211,9 @@ async function loadForumGroups(){
  const {data,error}=await db.from("school_forum_groups").select("category,display_name,description,is_active,sort_order").order("sort_order",{ascending:true});
  if(error){console.warn("Forum groups unavailable",error);return;}
  forumGroups=data||[];
+ if(activeCategory!=="all"&&!forumGroups.some(g=>g.category===activeCategory&&g.is_active))activeCategory="all";
  const tabs=$("forumCategoryTabs");const all=node("button",activeCategory==="all"?"active":"","الكل");all.type="button";all.dataset.category="all";
- const buttons=forumGroups.filter(g=>g.is_active||user.app_metadata?.role==="admin").map(g=>{const b=node("button",activeCategory===g.category?"active":"",g.display_name);b.type="button";b.dataset.category=g.category;return b;});
+ const buttons=forumGroups.filter(g=>g.is_active||user.app_metadata?.role==="admin").map(g=>{const b=node("button",activeCategory===g.category?"active":"",g.display_name);b.type="button";b.dataset.category=g.category;b.title=g.description||g.display_name;return b;});
  tabs.replaceChildren(all,...buttons);
  const select=$("forumMessageCategory");const selected=select.value;
  select.replaceChildren(...forumGroups.filter(g=>g.is_active).map(g=>{const o=document.createElement("option");o.value=g.category;o.textContent=g.display_name;return o;}));
