@@ -283,3 +283,25 @@ body.dark .forum-pinned-section .forum-post{border-color:#665632;background:#1d3
 .forum-profile-form-actions .forum-primary-btn,.forum-profile-form-actions .forum-secondary-btn{min-width:92px}
 .forum-profile-status{margin:0;color:#56816a;font-size:10px;line-height:1.8}
 @media(max-width:480px){.forum-profile-card{padding:28px 17px 19px}.forum-my-profile-btn{width:100%;justify-content:center}}
+
+/* Forum groups and moderation */
+.forum-admin-groups{margin-top:14px;padding-top:13px;border-top:1px dashed #d9e6df}
+.forum-admin-groups[hidden],.forum-admin-reports[hidden]{display:none}
+.forum-admin-groups h3{margin:0 0 10px;color:#26724e;font-size:12px;font-weight:900}
+.forum-group-edit-row{display:grid;grid-template-columns:68px minmax(90px,1fr) minmax(100px,1.3fr) auto auto;align-items:center;gap:6px;margin:7px 0;padding:8px;border:1px solid #e1eee6;border-radius:11px;background:#f8fcf9}
+.forum-group-edit-row>strong{color:#789084;font-size:9px}
+.forum-group-edit-row>input:not([type=checkbox]){min-width:0;width:100%;padding:7px 8px;border:1px solid #dce9e1;border-radius:8px;background:#fff;color:#294c3a;font:600 10px Cairo}
+.forum-group-active-label{display:flex;align-items:center;gap:4px;color:#547663;font-size:9px;white-space:nowrap}
+.forum-group-active-label input{accent-color:#258456}
+.forum-group-edit-row .forum-action{padding:6px 9px;font-size:9px}
+.forum-admin-reports{border-top:4px solid #2b9a68;background:linear-gradient(145deg,#fff,#f2faf5)}
+.forum-report-card{margin:9px 0;padding:12px;border:1px solid #dcebe2;border-radius:13px;background:#fff}
+.forum-report-reason{display:block;color:#a34a3d;font-size:11px;font-weight:900}
+.forum-report-date{display:block;margin-top:3px;color:#8b9b91;font-size:9px}
+.forum-report-body,.forum-report-details{margin:8px 0;color:#4f6759;font-size:10px;line-height:1.9;overflow-wrap:anywhere}
+.forum-report-details{padding:7px 9px;border-radius:8px;background:#f5f8f6}
+.forum-report-actions{display:flex;gap:6px;flex-wrap:wrap;margin-top:9px}
+.forum-report-actions .forum-action{padding:6px 9px;font-size:9px}
+.forum-report-actions .forum-report-ban{border-color:#efc9c4;background:#fff5f3;color:#a23f34}
+.forum-report-btn{border-style:dashed;color:#a45d42}
+@media(max-width:700px){.forum-group-edit-row{grid-template-columns:1fr 1fr}.forum-group-edit-row>strong{grid-column:1/-1}.forum-group-edit-row>input:not([type=checkbox]){font-size:11px}.forum-report-actions .forum-action{flex:1}}
