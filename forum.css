@@ -233,3 +233,21 @@ body.dark .forum-pinned-section .forum-post{border-color:#665632;background:#1d3
  .forum-pinned-heading{align-items:flex-start;flex-direction:column;gap:2px}
  .forum-search-control input{font-size:11px}
 }
+
+/* Member profile card */
+.forum-author-open{padding:0;border:0;background:transparent;text-align:right;cursor:pointer}
+.forum-author-open:hover{color:#258b70;text-decoration:underline;text-underline-offset:4px}
+.forum-profile-overlay{position:fixed;inset:0;z-index:9999;display:grid;place-items:center;padding:18px;background:#102b4677;backdrop-filter:blur(5px);animation:forumProfileFade .18s ease}
+.forum-profile-card{position:relative;width:min(410px,100%);padding:30px 24px 24px;border:1px solid #cfe2d9;border-radius:25px;background:linear-gradient(155deg,#fff 0%,#f2faf6 100%);box-shadow:0 25px 80px #102b4640;text-align:center;animation:forumProfileRise .22s ease}
+.forum-profile-close{position:absolute;top:12px;left:13px;width:36px;height:36px;border:1px solid #dce9e2;border-radius:50%;background:#fff;color:#526b60;font-size:24px;line-height:1;cursor:pointer}
+.forum-profile-avatar{display:grid;place-items:center;width:86px;height:86px;margin:8px auto 13px;border:4px solid #fff;border-radius:28px;background:linear-gradient(145deg,#d9f2e5,#bce4d1);box-shadow:0 0 0 2px #5ca887,0 9px 24px #317d5b22;color:#176447;font-size:34px;font-weight:900}
+.forum-profile-card h2{margin:0 0 9px;color:#173e31;font-size:21px;font-weight:900}
+.forum-profile-badge{display:inline-flex;padding:6px 13px;border-radius:30px;background:#e3f4e9;color:#28784f;font-size:10px;font-weight:900}
+.forum-profile-stats{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:23px}
+.forum-profile-stat{display:grid;gap:7px;min-width:0;padding:15px 8px;border:1px solid #e0eee6;border-radius:15px;background:#fff}
+.forum-profile-stat strong{color:#1d8057;font-size:17px;overflow-wrap:anywhere}
+.forum-profile-stat span{color:#72877b;font-size:10px;font-weight:800}
+.forum-profile-note{margin:18px 0 0;color:#809087;font-size:10px;line-height:1.9}
+@keyframes forumProfileFade{from{opacity:0}to{opacity:1}}
+@keyframes forumProfileRise{from{opacity:0;transform:translateY(12px) scale(.98)}to{opacity:1;transform:translateY(0) scale(1)}}
+@media(prefers-reduced-motion:reduce){.forum-profile-overlay,.forum-profile-card{animation:none}}
