@@ -283,7 +283,7 @@ async function loadDirectMessageReports(){
  if(error){target.replaceChildren(node("p","forum-muted","تعذر تحميل بلاغات الرسائل الخاصة."));return;}
  if(!reports?.length){target.replaceChildren(node("p","forum-muted","لا توجد بلاغات مفتوحة."));return;}
  const ids=reports.map(x=>x.message_id);
- const {data:messages}=await db.from("school_forum_direct_messages").select("id,sender_name,body,created_at").in("id",ids);
+ const {data:messages}=await db.from("school_forum_direct_messages").select("id,sender_id,sender_name,body,created_at").in("id",ids);
  const map=new Map((messages||[]).map(x=>[x.id,x]));
  const labels={harassment:"مضايقة",bullying:"تنمر",inappropriate:"محتوى غير مناسب",privacy:"بيانات خاصة",spam:"رسائل مزعجة",other:"سبب آخر"};
  target.replaceChildren(...reports.map(report=>{
@@ -291,7 +291,7 @@ async function loadDirectMessageReports(){
   card.append(node("strong","forum-report-reason",labels[report.reason]||"بلاغ رسالة خاصة"),node("p","forum-report-body",msg?(msg.sender_name+": "+msg.body):"تعذر تحميل نص الرسالة المبلّغ عنها."),node("small","forum-report-date",fmt(report.created_at)));
   if(report.details)card.append(node("p","forum-report-details","التفاصيل: "+report.details));
   const actions=node("div","forum-report-actions");
-  const update=async status=>{const {error:updateError}=await db.from("school_forum_dm_reports").update({status,reviewed_at:new Date().toISOString(),reviewed_by:user.id}).eq("id",report.id);if(updateError){alert("تعذر تحديث البلاغ.");return;}await loadDirectMessageReports();};
+  const update=async status=>{const {error:updateError}=await db.from("school_forum_dm_reports").update({status,reviewed_at:new Date().toISOString(),reviewed_by:user.id}).eq("id",report.id);if(updateError){alert("تعذر تحديث البلاغ.");return;}await db.from("school_forum_moderation_log").insert({target_user_id:msg?.sender_id||null,message_id:report.message_id,dm_report_id:report.id,action:status==="dismissed"?"dismiss_dm_report":"resolve_dm_report",reason:labels[report.reason]||"بلاغ رسالة خاصة",performed_by:user.id});await loadDirectMessageReports();};
   const review=node("button","forum-action","✓ تمت المراجعة");review.type="button";review.addEventListener("click",()=>update("reviewed"));
   const dismiss=node("button","forum-action","إغلاق البلاغ");dismiss.type="button";dismiss.addEventListener("click",()=>update("dismissed"));
   actions.append(review,dismiss);card.append(actions);return card;
