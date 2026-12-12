@@ -265,3 +265,21 @@ body.dark .forum-pinned-section .forum-post{border-color:#665632;background:#1d3
 .forum-post.forum-notification-target{outline:3px solid #32a875;outline-offset:4px;animation:forumTargetPulse 1.1s ease-in-out 2}
 @keyframes forumTargetPulse{50%{box-shadow:0 0 0 8px #32a87522}}
 @media(prefers-reduced-motion:reduce){.forum-post.forum-notification-target{animation:none}}
+
+/* Individual forum member profiles */
+.forum-my-profile-btn{display:inline-flex;align-items:center;gap:7px;margin-top:15px;padding:9px 17px;border:1px solid #d9eddf;border-radius:12px;background:#e8f7ed;color:#176b46;font:900 12px Cairo;cursor:pointer;box-shadow:0 5px 16px #0b38201c;transition:.18s}
+.forum-my-profile-btn:hover{transform:translateY(-2px);background:#d9f0e2}
+.forum-profile-avatar{overflow:hidden}
+.forum-profile-avatar img{width:100%;height:100%;object-fit:cover;border-radius:23px}
+.forum-profile-tools{display:grid;gap:12px;margin-top:17px}
+.forum-profile-edit{justify-self:center;padding:9px 15px;border:1px solid #cce7d7;border-radius:11px;background:#eaf7ef;color:#20734e;font:900 11px Cairo;cursor:pointer}
+.forum-profile-form{display:grid;gap:11px;padding:14px;border:1px solid #dceee3;border-radius:15px;background:#f7fcf8;text-align:right}
+.forum-profile-form[hidden],.forum-profile-edit[hidden]{display:none}
+.forum-profile-form label{display:grid;gap:7px;color:#436554;font-size:11px;font-weight:900}
+.forum-profile-form textarea{width:100%;resize:vertical;padding:10px 12px;border:1px solid #d7e7dd;border-radius:10px;background:#fff;color:#284b39;font:500 12px/1.9 Cairo;outline:0}
+.forum-profile-form textarea:focus{border-color:#5aa77b;box-shadow:0 0 0 3px #5aa77b20}
+.forum-profile-form input[type=file]{width:100%;padding:8px;border:1px dashed #c8dfd0;border-radius:10px;background:#fff;color:#557364;font:500 10px Cairo}
+.forum-profile-form-actions{display:flex;gap:8px;justify-content:flex-start}
+.forum-profile-form-actions .forum-primary-btn,.forum-profile-form-actions .forum-secondary-btn{min-width:92px}
+.forum-profile-status{margin:0;color:#56816a;font-size:10px;line-height:1.8}
+@media(max-width:480px){.forum-profile-card{padding:28px 17px 19px}.forum-my-profile-btn{width:100%;justify-content:center}}
