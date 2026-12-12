@@ -163,7 +163,15 @@ async function openMemberProfile(message){
  if(!overlay.isConnected)return;
  countBox.querySelector("strong").textContent=error?"غير متاح":String(count??0);
  lastBox.querySelector("strong").textContent=lastError||!last?.length?"لا يوجد نشاط":fmt(last[0].created_at);
- if(!profileError&&publicProfile){bio.value=publicProfile.bio||"";note.textContent=publicProfile.bio?.trim()||"لم يضف العضو نبذة تعريفية بعد.";if(publicProfile.avatar_path){}else if(!profileError){note.textContent="لم يضف العضو نبذة تعريفية بعد.";}if(!profileError&&publicProfile?.avatar_path){const {data:signed}=await db.storage.from("school-forum-media").createSignedUrl(publicProfile.avatar_path,3600);if(signed?.signedUrl){avatar.replaceChildren();const img=document.createElement("img");img.src=signed.signedUrl;img.alt="الصورة الشخصية";avatar.append(img);}}}
+ if(!profileError&&publicProfile){
+  bio.value=publicProfile.bio||"";
+  note.textContent=publicProfile.bio?.trim()||"لم يضف العضو نبذة تعريفية بعد.";
+  if(publicProfile.avatar_path){
+   const {data:signed}=await db.storage.from("school-forum-media").createSignedUrl(publicProfile.avatar_path,3600);
+   if(signed?.signedUrl){avatar.replaceChildren();const img=document.createElement("img");img.src=signed.signedUrl;img.alt="الصورة الشخصية";avatar.append(img);}
+  }
+ }else if(!profileError){note.textContent="لم يضف العضو نبذة تعريفية بعد.";}
+
  form.addEventListener("submit",async event=>{
   event.preventDefault();save.disabled=true;status.textContent="جارٍ حفظ الملف الشخصي…";
   let avatarPath=publicProfile?.avatar_path||null;let uploadedPath=null;
