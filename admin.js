@@ -1692,34 +1692,91 @@
   async function loadMessagesModule() {
     const {data,error}=await client.rpc("get_school_complaints_for_staff");
     if(error){moduleList.replaceChildren(el("div","empty-state","تعذر تحميل الرسائل وبيانات مقدميها: "+error.message));return;}
-    $("moduleCount").textContent=data.length+" رسالة";
-    moduleList.replaceChildren();
-    if(!data.length)moduleList.append(el("div","empty-state","لا توجد شكاوى أو مقترحات حتى الآن."));
-    data.forEach(item=>{
-      const card=el("article","module-card");
-      const requesterLabel="مقدم الرسالة: "+(item.submitter_name||"بيانات الاسم غير متاحة")+
-        (item.submitter_seat_number?" • رقم الجلوس: "+item.submitter_seat_number:"")+
-        (item.submitter_role==="guardian"?" • ولي أمر":item.submitter_role==="student"?" • طالب":"");
-      card.append(el("h3","",item.subject),el("small","module-meta",requesterLabel));
-      if(item.related_student_name){
-        card.append(el("small","module-meta","الطالب المرتبط: "+item.related_student_name+
-          (item.related_student_seat_number?" • رقم الجلوس: "+item.related_student_seat_number:"")));
-      }
-      card.append(el("small","module-meta",item.category+" • "+new Date(item.created_at).toLocaleString("ar-EG")),el("p","",item.message));
-      const reply=document.createElement("textarea");reply.rows=3;reply.placeholder="اكتب رد الإدارة هنا…";reply.value=item.admin_reply||"";
-      const status=document.createElement("select");
-      [["new","جديدة"],["in_progress","قيد المتابعة"],["resolved","تم الحل"],["closed","مغلقة"]].forEach(([v,l])=>{const o=document.createElement("option");o.value=v;o.textContent=l;status.append(o)});
-      status.value=item.status;
-      const save=el("button","primary-btn compact","حفظ الرد والحالة");save.type="button";
-      save.onclick=async()=>{
-        save.disabled=true;
-        const {error:updateError}=await client.from("school_complaints").update({admin_reply:reply.value.trim(),status:status.value,replied_by:currentUser.id,replied_at:new Date().toISOString()}).eq("id",item.id);
-        save.disabled=false;
-        if(updateError)return alert("تعذر حفظ الرد: "+updateError.message);
-        await loadMessagesModule();
-      };
-      card.append(reply,status,save);moduleList.append(card);
+    const complaints=Array.isArray(data)?data:[];
+    const counts={all:complaints.length,new:0,in_progress:0,resolved:0,closed:0};
+    complaints.forEach(item=>{if(Object.prototype.hasOwnProperty.call(counts,item.status))counts[item.status]++;});
+    $("moduleCount").textContent=complaints.length+" رسالة";
+
+    const toolbar=el("section","admin-monitor-section");
+    const summary=el("div","admin-monitor-summary");
+    [
+      ["الكل",counts.all,""],
+      ["جديدة",counts.new,"is-warning"],
+      ["قيد المتابعة",counts.in_progress,""],
+      ["تم الحل",counts.resolved,"is-success"],
+      ["مغلقة",counts.closed,""]
+    ].forEach(([label,value,kind])=>{
+      const pill=el("span","admin-monitor-pill "+kind,label+": "+value);
+      summary.append(pill);
     });
+    const filters=el("div","admin-monitor-filters");
+    const statusLabel=el("label","","حالة الرسالة");
+    const statusFilter=document.createElement("select");
+    statusFilter.setAttribute("aria-label","تصفية الشكاوى حسب الحالة");
+    [["all","كل الحالات"],["new","جديدة"],["in_progress","قيد المتابعة"],["resolved","تم الحل"],["closed","مغلقة"]].forEach(([value,label])=>{
+      const option=document.createElement("option");option.value=value;option.textContent=label;statusFilter.append(option);
+    });
+    statusLabel.htmlFor="complaintStatusFilter";
+    statusFilter.id="complaintStatusFilter";
+    const searchLabel=el("label","","بحث");
+    const search=document.createElement("input");
+    search.type="search";search.maxLength=100;search.placeholder="العنوان أو الاسم أو رقم الجلوس أو نص الرسالة";
+    search.setAttribute("aria-label","البحث في الشكاوى والمقترحات");
+    filters.append(statusLabel,statusFilter,searchLabel,search);
+    const resultsInfo=el("small","module-meta","");
+    const cardsHost=el("div","module-list");
+    toolbar.append(summary,filters,resultsInfo,cardsHost);
+    moduleList.replaceChildren(toolbar);
+
+    const render=()=>{
+      const query=search.value.trim().toLocaleLowerCase("ar");
+      const selected=statusFilter.value;
+      const filtered=complaints.filter(item=>{
+        if(selected!=="all"&&item.status!==selected)return false;
+        const haystack=[item.subject,item.message,item.submitter_name,item.submitter_seat_number,item.related_student_name,item.related_student_seat_number,item.category].filter(Boolean).join(" ").toLocaleLowerCase("ar");
+        return !query||haystack.includes(query);
+      });
+      resultsInfo.textContent="عرض "+filtered.length+" من "+complaints.length+" رسالة";
+      cardsHost.replaceChildren();
+      if(!filtered.length){cardsHost.append(el("div","empty-state","لا توجد رسائل تطابق البحث أو التصفية."));return;}
+      filtered.forEach(item=>{
+        const card=el("article","module-card");
+        const requesterLabel="مقدم الرسالة: "+(item.submitter_name||"بيانات الاسم غير متاحة")+
+          (item.submitter_seat_number?" • رقم الجلوس: "+item.submitter_seat_number:"")+
+          (item.submitter_role==="guardian"?" • ولي أمر":item.submitter_role==="student"?" • طالب":"");
+        card.append(el("h3","",item.subject),el("small","module-meta",requesterLabel));
+        if(item.related_student_name){
+          card.append(el("small","module-meta","الطالب المرتبط: "+item.related_student_name+
+            (item.related_student_seat_number?" • رقم الجلوس: "+item.related_student_seat_number:"")));
+        }
+        card.append(el("small","module-meta",item.category+" • "+new Date(item.created_at).toLocaleString("ar-EG")),
+          el("p","",item.message));
+        if(item.admin_reply)card.append(el("blockquote","", "آخر رد: "+item.admin_reply));
+        const reply=document.createElement("textarea");
+        reply.rows=3;reply.maxLength=5000;reply.placeholder="اكتب رد الإدارة هنا…";reply.value=item.admin_reply||"";
+        reply.setAttribute("aria-label","رد الإدارة على "+item.subject);
+        const status=document.createElement("select");
+        status.setAttribute("aria-label","حالة الرسالة");
+        [["new","جديدة"],["in_progress","قيد المتابعة"],["resolved","تم الحل"],["closed","مغلقة"]].forEach(([v,l])=>{
+          const option=document.createElement("option");option.value=v;option.textContent=l;status.append(option);
+        });
+        status.value=item.status;
+        const save=el("button","primary-btn compact","حفظ الرد والحالة");save.type="button";
+        save.onclick=async()=>{
+          save.disabled=true;save.textContent="جارٍ الحفظ…";
+          const {error:updateError}=await client.from("school_complaints").update({
+            admin_reply:reply.value.trim(),status:status.value,replied_by:currentUser.id,replied_at:new Date().toISOString()
+          }).eq("id",item.id);
+          save.disabled=false;save.textContent="حفظ الرد والحالة";
+          if(updateError)return alert("تعذر حفظ الرد: "+updateError.message);
+          await loadMessagesModule();
+        };
+        card.append(reply,status,save);cardsHost.append(card);
+      });
+    };
+    statusFilter.addEventListener("change",render);
+    search.addEventListener("input",render);
+    render();
   }
   async function loadServiceRequestsModule() {
     const {data,error}=await client.from("school_service_requests").select("id,user_id,request_type,subject,details,status,admin_reply,created_at").order("created_at",{ascending:false}).limit(100);
