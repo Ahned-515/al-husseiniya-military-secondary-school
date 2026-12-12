@@ -1616,47 +1616,182 @@
     });
   }
   async function loadUsersModule() {
-    const {data,error}=await client.from("user_profiles").select("id,display_name,phone,role,status,grade,class_name,seat_number,is_site_admin,created_at").order("created_at",{ascending:false}).limit(150);
-    if(error){moduleList.replaceChildren(el("div","empty-state","تعذر تحميل الحسابات: "+error.message));return;}
-    $("moduleCount").textContent=data.length+" حساب";
+    if (!isMainAdmin) {
+      moduleList.replaceChildren(el("div","empty-state","إدارة حسابات المستخدمين متاحة للمدير الرئيسي فقط."));
+      return;
+    }
+    const {data:response,error}=await client.functions.invoke("manage-school-users",{body:{action:"list"}});
+    if(error||response?.error){
+      moduleList.replaceChildren(el("div","empty-state","تعذر تحميل الحسابات: "+(response?.error||error?.message||"خطأ غير معروف")));
+      return;
+    }
+    const users=Array.isArray(response?.users)?response.users:[];
+    const profiles=users.map(item=>item.profile).filter(Boolean);
+    const counts={
+      all:users.length,
+      pending:profiles.filter(p=>p.status==="pending").length,
+      approved:profiles.filter(p=>p.status==="approved").length,
+      suspended:users.filter(u=>u.banned_until&&new Date(u.banned_until)>new Date()).length
+    };
+    $("moduleCount").textContent=users.length+" حساب";
     moduleList.replaceChildren();
-    if(!data.length)moduleList.append(el("div","empty-state","لا توجد طلبات تسجيل حتى الآن."));
-    data.forEach(user=>{
-      const card=el("article","module-card");
-      card.append(el("h3","",user.display_name||"مستخدم جديد"));
-      card.append(el("p","",(user.is_site_admin?"مسؤول موقع":({student:"طالب",guardian:"ولي أمر",teacher:"معلم"}[user.role]||user.role))+" • "+(user.phone||"لا يوجد هاتف")));
-      card.append(el("small","module-meta","الصف: "+(user.grade||"—")+" • الفصل: "+(user.class_name||"—")+" • رقم الجلوس: "+(user.seat_number||"—")));
-      const controls=el("div","module-actions");
-      const status=document.createElement("select");
-      [["pending","قيد المراجعة"],["approved","مقبول"],["rejected","مرفوض"]].forEach(([v,l])=>{const o=document.createElement("option");o.value=v;o.textContent=l;status.append(o)});
-      status.value=user.status;
-      const role=document.createElement("select");
-      [["student","طالب"],["guardian","ولي أمر"],["teacher","معلم"]].forEach(([v,l])=>{const o=document.createElement("option");o.value=v;o.textContent=l;role.append(o)});
-      role.value=user.role;
-      const save=el("button","primary-btn compact","حفظ");
-      save.type="button";
-      save.onclick=async()=>{
-        save.disabled=true;
-        const {error:updateError}=await client.from("user_profiles").update({status:status.value,role:role.value}).eq("id",user.id);
-        save.disabled=false;
-        if(updateError)return alert("تعذر تحديث الحساب: "+updateError.message);
-        await loadUsersModule();
-      };
-      controls.append(status,role,save);
-      const adminAction=el("button",user.is_site_admin?"delete-btn":"secondary-btn",user.is_site_admin?"إلغاء صلاحية مسؤول":"منح مسؤول الموقع");
-      adminAction.type="button";
-      if(user.id===currentUser.id){adminAction.disabled=true;adminAction.textContent="حسابك الحالي";}
-      adminAction.addEventListener("click",async()=>{
-        const action=user.is_site_admin?"revoke":"grant";
-        if(!confirm(action==="grant"?"منح هذا الحساب صلاحيات إدارة الموقع بالكامل؟":"إلغاء صلاحيات مسؤول الموقع لهذا الحساب؟"))return;
-        adminAction.disabled=true;
-        const {data:result,error:actionError}=await client.functions.invoke("manage-school-admin",{body:{user_id:user.id,action}});
-        adminAction.disabled=false;
-        if(actionError||result?.error)return alert(result?.error||"تعذر تحديث صلاحية المسؤول.");
-        await loadUsersModule();
-      });
-      controls.append(adminAction);card.append(controls);moduleList.append(card);
+
+    const toolbar=el("section","users-manager-toolbar");
+    const summary=el("div","users-manager-summary");
+    [
+      ["إجمالي الحسابات",counts.all,""],
+      ["قيد المراجعة",counts.pending,"is-warning"],
+      ["معتمدة",counts.approved,"is-success"],
+      ["موقوفة",counts.suspended,"is-danger"]
+    ].forEach(([label,value,kind])=>summary.append(el("div","users-manager-stat "+kind,
+      el("strong","",Number(value).toLocaleString("ar-EG")),el("span","",label))));
+    const filters=el("div","users-manager-filters");
+    const search=document.createElement("input");
+    search.type="search";search.maxLength=120;search.placeholder="ابحث بالاسم أو البريد أو الهاتف أو رقم الجلوس";
+    search.setAttribute("aria-label","البحث في حسابات المستخدمين");
+    const roleFilter=document.createElement("select");
+    [["all","كل أنواع الحسابات"],["student","الطلاب"],["teacher","المعلمون"],["guardian","أولياء الأمور"]].forEach(([v,l])=>{
+      const option=document.createElement("option");option.value=v;option.textContent=l;roleFilter.append(option);
     });
+    const statusFilter=document.createElement("select");
+    [["all","كل الحالات"],["pending","قيد المراجعة"],["approved","معتمد"],["rejected","مرفوض"],["suspended","موقوف"]].forEach(([v,l])=>{
+      const option=document.createElement("option");option.value=v;option.textContent=l;statusFilter.append(option);
+    });
+    filters.append(search,roleFilter,statusFilter);
+    const resultCount=el("small","module-meta","");
+    const cards=el("div","users-manager-list");
+    toolbar.append(summary,filters,resultCount,cards);
+    moduleList.append(toolbar);
+
+    const formatDate=value=>value?new Date(value).toLocaleString("ar-EG",{dateStyle:"medium",timeStyle:"short"}):"لم يسجل الدخول بعد";
+    const roleNames={student:"طالب",guardian:"ولي أمر",teacher:"معلم"};
+    const statusNames={pending:"قيد المراجعة",approved:"معتمد",rejected:"مرفوض"};
+    const makeField=(label,value,type="text",max=160)=>{
+      const wrap=el("label","users-manager-field");
+      wrap.append(el("span","",label));
+      const input=document.createElement("input");
+      input.type=type;input.maxLength=max;input.value=value||"";
+      wrap.append(input);
+      return {wrap,input};
+    };
+    const invokeUserAction=async(action,userId,profile)=>{
+      const {data,error:actionError}=await client.functions.invoke("manage-school-users",{body:{action,user_id:userId,...(profile?{profile}:{})}});
+      if(actionError||data?.error){alert(data?.error||actionError?.message||"تعذر تنفيذ العملية.");return false;}
+      alert(data?.message||"تم تنفيذ العملية بنجاح.");
+      await loadUsersModule();
+      return true;
+    };
+
+    const render=()=>{
+      const query=search.value.trim().toLocaleLowerCase("ar");
+      const role=roleFilter.value;
+      const state=statusFilter.value;
+      const filtered=users.filter(user=>{
+        const p=user.profile||{};
+        const suspended=!!(user.banned_until&&new Date(user.banned_until)>new Date());
+        if(role!=="all"&&p.role!==role)return false;
+        if(state==="suspended"&&!suspended)return false;
+        if(state!=="all"&&state!=="suspended"&&p.status!==state)return false;
+        const haystack=[p.display_name,user.email,p.phone,p.grade,p.class_name,p.seat_number,roleNames[p.role]]
+          .filter(Boolean).join(" ").toLocaleLowerCase("ar");
+        return !query||haystack.includes(query);
+      });
+      resultCount.textContent="عرض "+filtered.length.toLocaleString("ar-EG")+" من "+users.length.toLocaleString("ar-EG")+" حساب";
+      cards.replaceChildren();
+      if(!filtered.length){cards.append(el("div","empty-state","لا توجد حسابات تطابق البحث أو التصفية."));return;}
+      filtered.forEach(user=>{
+        const p=user.profile||{};
+        const suspended=!!(user.banned_until&&new Date(user.banned_until)>new Date());
+        const card=el("article","users-manager-card");
+        const heading=el("div","users-manager-card-heading");
+        const identity=el("div","users-manager-identity");
+        identity.append(el("h3","",p.display_name||"ملف مستخدم غير مكتمل"));
+        identity.append(el("p","",user.email||"لا يوجد بريد إلكتروني"));
+        const badges=el("div","users-manager-badges");
+        badges.append(el("span","users-manager-badge",roleNames[p.role]||"حساب"));
+        badges.append(el("span","users-manager-badge "+(suspended?"is-danger":p.status==="approved"?"is-success":"is-warning"),
+          suspended?"موقوف":(statusNames[p.status]||"حالة غير محددة")));
+        heading.append(identity,badges);
+        const meta=el("div","users-manager-meta");
+        meta.append(el("span","","الهاتف: "+(p.phone||"—")));
+        meta.append(el("span","","رقم الجلوس: "+(p.seat_number||"—")));
+        meta.append(el("span","","آخر دخول: "+formatDate(user.last_sign_in_at)));
+        card.append(heading,meta);
+        const actions=el("div","module-actions users-manager-actions");
+        const detailsButton=el("button","secondary-btn","تفاصيل وتعديل");
+        detailsButton.type="button";
+        const details=el("section","users-manager-details");
+        details.hidden=true;
+        detailsButton.addEventListener("click",()=>{details.hidden=!details.hidden;detailsButton.textContent=details.hidden?"تفاصيل وتعديل":"إخفاء التفاصيل";});
+        const detailGrid=el("div","users-manager-detail-grid");
+        detailGrid.append(
+          el("div","","البريد الإلكتروني: "+(user.email||"—")),
+          el("div","","تاريخ إنشاء الحساب: "+formatDate(user.created_at)),
+          el("div","","تأكيد البريد: "+(user.email_confirmed_at?"تم التأكيد":"لم يتم التأكيد")),
+          el("div","","آخر تسجيل دخول: "+formatDate(user.last_sign_in_at)),
+          el("div","","الصف الدراسي: "+(p.grade||"—")),
+          el("div","","الفصل: "+(p.class_name||"—"))
+        );
+        const editor=el("div","users-manager-editor");
+        if(p.id){
+          const name=makeField("الاسم بالكامل",p.display_name);
+          const phone=makeField("رقم الهاتف",p.phone,"tel",25);
+          const grade=makeField("الصف الدراسي",p.grade);
+          const className=makeField("الفصل",p.class_name, "text",80);
+          const seat=makeField("رقم الجلوس",p.seat_number,"text",30);
+          const roleSelect=document.createElement("select");
+          [["student","طالب"],["teacher","معلم"],["guardian","ولي أمر"]].forEach(([v,l])=>{const o=document.createElement("option");o.value=v;o.textContent=l;roleSelect.append(o)});
+          roleSelect.value=p.role;
+          const statusSelect=document.createElement("select");
+          [["pending","قيد المراجعة"],["approved","معتمد"],["rejected","مرفوض"]].forEach(([v,l])=>{const o=document.createElement("option");o.value=v;o.textContent=l;statusSelect.append(o)});
+          statusSelect.value=p.status;
+          const roleWrap=el("label","users-manager-field",el("span","","نوع الحساب"),roleSelect);
+          const statusWrap=el("label","users-manager-field",el("span","","حالة الاعتماد"),statusSelect);
+          const save=el("button","primary-btn compact","حفظ التعديلات");
+          save.type="button";
+          save.addEventListener("click",async()=>{
+            const profile={display_name:name.input.value.trim(),phone:phone.input.value.trim(),grade:grade.input.value.trim(),
+              class_name:className.input.value.trim(),seat_number:seat.input.value.trim(),role:roleSelect.value,status:statusSelect.value};
+            if(profile.display_name.length<4)return alert("اكتب الاسم بالكامل (4 أحرف على الأقل).");
+            save.disabled=true;
+            await invokeUserAction("update",user.id,profile);
+            save.disabled=false;
+          });
+          editor.append(name.wrap,phone.wrap,grade.wrap,className.wrap,seat.wrap,roleWrap,statusWrap,save);
+        }else{
+          editor.append(el("p","module-meta","لا يوجد ملف شخصي مرتبط بهذا الحساب."));
+        }
+        details.append(detailGrid,editor);
+        actions.append(detailsButton);
+        if(!user.is_admin&&!p.is_site_admin){
+          const suspend=el("button",suspended?"primary-btn compact":"secondary-btn",suspended?"إعادة تفعيل الحساب":"إيقاف الحساب");
+          suspend.type="button";
+          suspend.addEventListener("click",async()=>{
+            const action=suspended?"restore":"suspend";
+            if(!confirm(suspended?"إعادة تفعيل هذا الحساب والسماح له بتسجيل الدخول؟":"إيقاف هذا الحساب ومنعه من تسجيل الدخول؟"))return;
+            suspend.disabled=true;await invokeUserAction(action,user.id);suspend.disabled=false;
+          });
+          const remove=el("button","delete-btn","حذف نهائي");
+          remove.type="button";
+          remove.addEventListener("click",async()=>{
+            if(!confirm("سيتم حذف حساب الدخول وملف المستخدم نهائيًا. قد تتأثر البيانات المرتبطة بالحساب. هل تريد المتابعة؟"))return;
+            if(prompt("للتأكيد اكتب كلمة حذف")!=="حذف")return;
+            remove.disabled=true;await invokeUserAction("delete",user.id);remove.disabled=false;
+          });
+          actions.append(suspend,remove);
+        }
+        if(user.is_admin||p.is_site_admin){
+          actions.append(el("small","module-meta","هذا حساب إداري؛ إدارته تتم من قسم المسؤولين."));
+        }
+        card.append(actions,details);
+        cards.append(card);
+      });
+    };
+    search.addEventListener("input",render);
+    roleFilter.addEventListener("change",render);
+    statusFilter.addEventListener("change",render);
+    render();
+
     const {data:links,error:linkError}=await client.from("guardian_student_links")
       .select("id,guardian_id,student_id,status,relationship,created_at")
       .order("created_at",{ascending:false}).limit(100);
@@ -1669,9 +1804,9 @@
     }
     const linkRows=Array.isArray(links)?links:[];
     const ids=[...new Set(linkRows.flatMap(link=>[link.guardian_id,link.student_id]))];
-    const {data:people, error:peopleError}=ids.length
-      ? await client.from("user_profiles").select("id,display_name,seat_number,role").in("id",ids)
-      : {data:[],error:null};
+    const {data:people,error:peopleError}=ids.length
+      ?await client.from("user_profiles").select("id,display_name,seat_number,role").in("id",ids)
+      :{data:[],error:null};
     if(peopleError){
       linkSection.append(el("div","empty-state","تعذر تحميل أسماء أصحاب طلبات الربط."));
       moduleList.append(linkSection);
@@ -1719,14 +1854,10 @@
         const guardian=peopleMap.get(link.guardian_id)||{};
         const student=peopleMap.get(link.student_id)||{};
         const card=el("article","module-card");
-        card.append(el("h3","","ولي الأمر: "+(guardian.display_name||"—")+
-          (guardian.seat_number?" • رقم: "+guardian.seat_number:"")));
-        card.append(el("p","","الطالب: "+(student.display_name||"—")+
-          (student.seat_number?" • رقم الجلوس: "+student.seat_number:"")));
-        card.append(el("small","module-meta","صلة القرابة: "+(link.relationship||"غير محددة")+
-          " • "+new Date(link.created_at).toLocaleString("ar-EG")));
-        const stateLabel={pending:"بانتظار مراجعة الإدارة",approved:"تم اعتماد الربط",rejected:"تم رفض الطلب"}[link.status]||link.status;
-        card.append(el("small","module-meta",stateLabel));
+        card.append(el("h3","","ولي الأمر: "+(guardian.display_name||"—")+(guardian.seat_number?" • رقم: "+guardian.seat_number:"")));
+        card.append(el("p","","الطالب: "+(student.display_name||"—")+(student.seat_number?" • رقم الجلوس: "+student.seat_number:"")));
+        card.append(el("small","module-meta","صلة القرابة: "+(link.relationship||"غير محددة")+" • "+new Date(link.created_at).toLocaleString("ar-EG")));
+        card.append(el("small","module-meta",({pending:"بانتظار مراجعة الإدارة",approved:"تم اعتماد الربط",rejected:"تم رفض الطلب"}[link.status]||link.status)));
         if(link.status==="pending"){
           const actions=el("div","module-actions");
           for(const [next,label] of [["approved","اعتماد الربط"],["rejected","رفض الطلب"]]){
