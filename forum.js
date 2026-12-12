@@ -81,7 +81,6 @@ const isMainAdmin=user.app_metadata?.role==="admin";
  channel=db.channel("school-forum-live").on("postgres_changes",{event:"*",schema:"public",table:"school_forum_messages"},()=>loadMessages()).on("postgres_changes",{event:"*",schema:"public",table:"school_forum_reactions"},()=>loadMessages()).on("postgres_changes",{event:"UPDATE",schema:"public",table:"school_forum_settings",filter:"id=eq.1"},()=>location.reload()).on("postgres_changes",{event:"UPDATE",schema:"public",table:"school_forum_members",filter:"user_id=eq."+user.id},()=>location.reload()).subscribe();
  notificationChannel=db.channel("school-forum-notifications-"+user.id).on("postgres_changes",{event:"INSERT",schema:"public",table:"school_forum_notifications",filter:"recipient_id=eq."+user.id},payload=>{loadNotifications();}).subscribe();
 }
-}
 async function loadMember(){const {data}=await db.from("school_forum_members").select("*").eq("user_id",user.id).maybeSingle();member=data;await init();}
 function notify(item){const title="رسالة جديدة في منتدى المدرسة";const text="تم نشر رسالة جديدة في المنتدى. افتح المنتدى لمشاهدتها.";if("Notification"in window&&Notification.permission==="granted"&&document.hidden)new Notification(title,{body:text,tag:"school-forum-"+item.id});}
 async function loadMessages(){
