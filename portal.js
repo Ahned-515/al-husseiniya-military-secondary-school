@@ -29,10 +29,21 @@
     event.preventDefault();
     const button=event.currentTarget.querySelector("button[type=submit]");button.disabled=true;
     setStatus("authStatus","جارٍ التحقق من الحساب…");
-    const {data,error}=await client.auth.signInWithPassword({email:$("loginEmail").value.trim(),password:$("loginPassword").value});
+    const identifier=$("loginIdentifier").value.trim();
+    let sessionData=null;
+    if(identifier.includes("@")){
+      const {data,error}=await client.auth.signInWithPassword({email:identifier.toLowerCase(),password:$("loginPassword").value});
+      if(error){button.disabled=false;return setStatus("authStatus","اسم المستخدم أو البريد الإلكتروني أو كلمة المرور غير صحيحة.",true);}
+      sessionData=data;
+    }else{
+      const {data,error}=await client.functions.invoke("username-login",{body:{username:identifier,password:$("loginPassword").value}});
+      if(error||data?.error||!data?.session){button.disabled=false;return setStatus("authStatus",data?.error||"اسم المستخدم أو كلمة المرور غير صحيحة.",true);}
+      const {data:session,error:sessionError}=await client.auth.setSession(data.session);
+      if(sessionError){button.disabled=false;return setStatus("authStatus","تم التحقق من الحساب لكن تعذر إنشاء جلسة الدخول. حاول مرة أخرى.",true);}
+      sessionData=session;
+    }
     button.disabled=false;
-    if(error)return setStatus("authStatus","تعذر تسجيل الدخول. تحقق من البريد الإلكتروني وكلمة المرور.",true);
-    await loadPortal(data.user);
+    await loadPortal(sessionData.user);
   });
   let pendingSignupEmail = "";
   const resendButton = $("resendSignupConfirmation");
@@ -57,7 +68,9 @@
     const confirmation=$("signupPasswordConfirm").value;
     const role=$("signupRole").value;
     const name=$("signupName").value.trim();
+    const username=$("signupUsername").value.trim().toLowerCase();
     if(name.length<4)return setStatus("authStatus","اكتب الاسم بالكامل (4 أحرف على الأقل).",true);
+    if(!/^[a-z0-9._-]{3,24}$/.test(username))return setStatus("authStatus","اسم المستخدم يجب أن يكون من 3 إلى 24 حرفًا إنجليزيًا أو رقمًا، ويمكن استخدام النقطة والشرطة والشرطة السفلية.",true);
     if(password.length<8)return setStatus("authStatus","كلمة المرور يجب ألا تقل عن 8 أحرف.",true);
     if(password!==confirmation)return setStatus("authStatus","كلمتا المرور غير متطابقتين. راجعهما وحاول مرة أخرى.",true);
     if(role==="student"&&(!$("signupGrade").value.trim()||!$("signupClass").value.trim()))
@@ -67,6 +80,7 @@
     setStatus("authStatus","جارٍ إنشاء الحساب والتحقق من البيانات…");
     const metadata={
       display_name:name,
+      username,
       phone:$("signupPhone").value.trim(),
       requested_role:role,
       grade:role==="student"?$("signupGrade").value.trim():"",
