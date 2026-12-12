@@ -312,10 +312,10 @@ async function openDirectMessages(initialConversationId=null,otherUserId=null,ot
   chat.replaceChildren();const chatHead=node("div","forum-dm-chat-head");chatHead.append(node("strong","",recipientName),node("small","","رسائل نصية خاصة"));
   const blockBtn=node("button","forum-action forum-dm-block-btn","حظر العضو");blockBtn.type="button";
   const {data:existingBlock}=await db.from("school_forum_dm_blocks").select("blocker_id").eq("blocker_id",user.id).eq("blocked_user_id",recipientId).maybeSingle();
-  blockBtn.textContent=existingBlock?"إلغاء الحظر":"حظر العضو";
+  let blocked=!!existingBlock;blockBtn.textContent=blocked?"إلغاء الحظر":"حظر العضو";
   blockBtn.addEventListener("click",async()=>{
-   if(existingBlock){const {error}=await db.from("school_forum_dm_blocks").delete().eq("blocker_id",user.id).eq("blocked_user_id",recipientId);if(error){alert("تعذر إلغاء الحظر.");return;}blockBtn.textContent="حظر العضو";alert("تم إلغاء الحظر.");}
-   else{if(!confirm("بعد الحظر لن يتمكن أي منكما من إرسال رسائل للآخر. هل تريد المتابعة؟"))return;const {error}=await db.from("school_forum_dm_blocks").insert({blocker_id:user.id,blocked_user_id:recipientId});if(error){alert("تعذر حظر العضو.");return;}blockBtn.textContent="إلغاء الحظر";send.disabled=true;input.disabled=true;alert("تم حظر العضو.");}
+   if(blocked){const {error}=await db.from("school_forum_dm_blocks").delete().eq("blocker_id",user.id).eq("blocked_user_id",recipientId);if(error){alert("تعذر إلغاء الحظر.");return;}blocked=false;blockBtn.textContent="حظر العضو";send.disabled=false;input.disabled=false;alert("تم إلغاء الحظر.");}
+   else{if(!confirm("بعد الحظر لن يتمكن أي منكما من إرسال رسائل للآخر. هل تريد المتابعة؟"))return;const {error}=await db.from("school_forum_dm_blocks").insert({blocker_id:user.id,blocked_user_id:recipientId});if(error){alert("تعذر حظر العضو.");return;}blocked=true;blockBtn.textContent="إلغاء الحظر";send.disabled=true;input.disabled=true;alert("تم حظر العضو.");}
   });
   chatHead.append(blockBtn);const messagesBox=node("div","forum-dm-messages");const safety=node("p","forum-dm-safety","لا تشارك كلمات المرور أو أرقام الهواتف أو بياناتك الشخصية. يمكنك حظر العضو أو الإبلاغ عن رسالة غير مناسبة.");
   const form=node("form","forum-dm-compose");const input=document.createElement("textarea");input.rows=2;input.maxLength=2000;input.placeholder="اكتب رسالة نصية…";input.required=true;
@@ -334,8 +334,8 @@ async function openDirectMessages(initialConversationId=null,otherUserId=null,ot
    if(unread.length)await db.from("school_forum_direct_messages").update({read_at:new Date().toISOString()}).in("id",unread).eq("recipient_id",user.id);
    messagesBox.scrollTop=messagesBox.scrollHeight;await loadDmUnread();
   };
-  const isBlocked=!!existingBlock;send.disabled=isBlocked;input.disabled=isBlocked;
-  form.addEventListener("submit",async e=>{e.preventDefault();const body=input.value.trim();if(!body)return;send.disabled=true;const {error}=await db.rpc("send_school_forum_direct_message",{p_conversation_id:convo.id,p_body:body});send.disabled=!!existingBlock;if(error){alert(error.message?.includes("messaging_blocked")?"لا يمكن إرسال الرسائل بسبب إعدادات الحظر لدى أحد الطرفين.":"تعذر إرسال الرسالة. قد يكون العضو أوقف استقبال الرسائل.");return;}input.value="";await refresh();await renderInbox();});
+  send.disabled=blocked;input.disabled=blocked;
+  form.addEventListener("submit",async e=>{e.preventDefault();const body=input.value.trim();if(!body)return;send.disabled=true;const {error}=await db.rpc("send_school_forum_direct_message",{p_conversation_id:convo.id,p_body:body});send.disabled=blocked;if(error){alert(error.message?.includes("messaging_blocked")?"لا يمكن إرسال الرسائل بسبب إعدادات الحظر لدى أحد الطرفين.":"تعذر إرسال الرسالة. قد يكون العضو أوقف استقبال الرسائل.");return;}input.value="";await refresh();await renderInbox();});
   await refresh();
  };
  const renderInbox=async()=>{
@@ -359,7 +359,7 @@ async function openDirectMessages(initialConversationId=null,otherUserId=null,ot
   const {data:conversationId,error}=await db.rpc("start_school_forum_conversation",{p_other_user_id:otherUserId});
   if(error){chat.replaceChildren(node("p","forum-dm-error",error.message?.includes("recipient_disabled_messages")?"هذا العضو لا يستقبل رسائل خاصة حاليًا.":error.message?.includes("messaging_blocked")?"لا يمكن بدء المحادثة بسبب إعدادات الحظر.":"تعذر بدء المحادثة. تأكد من أن الطرف الآخر عضو معتمد في المنتدى."));return;}
   const {data:convo}=await db.from("school_forum_conversations").select("id,participant_a,participant_b,participant_a_name,participant_b_name,last_message_at").eq("id",conversationId).single();
-  if(convo)await showChat(convo,otherUserId,otherName);
+  if(convo){await showChat(convo,otherUserId,otherName);await renderInbox();}
  }else if(initialConversationId){
   const {data:convo}=await db.from("school_forum_conversations").select("id,participant_a,participant_b,participant_a_name,participant_b_name,last_message_at").eq("id",initialConversationId).single();
   if(convo){const otherId=convo.participant_a===user.id?convo.participant_b:convo.participant_a;const other=convo.participant_a===user.id?convo.participant_b_name:convo.participant_a_name;await showChat(convo,otherId,other);}
