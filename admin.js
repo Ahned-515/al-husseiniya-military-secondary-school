@@ -1643,8 +1643,11 @@
       ["قيد المراجعة",counts.pending,"is-warning"],
       ["معتمدة",counts.approved,"is-success"],
       ["موقوفة",counts.suspended,"is-danger"]
-    ].forEach(([label,value,kind])=>summary.append(el("div","users-manager-stat "+kind,
-      el("strong","",Number(value).toLocaleString("ar-EG")),el("span","",label))));
+    ].forEach(([label,value,kind])=>{
+      const stat=el("div","users-manager-stat "+kind);
+      stat.append(el("strong","",Number(value).toLocaleString("ar-EG")),el("span","",label));
+      summary.append(stat);
+    });
     const filters=el("div","users-manager-filters");
     const search=document.createElement("input");
     search.type="search";search.maxLength=120;search.placeholder="ابحث بالاسم أو البريد أو الهاتف أو رقم الجلوس";
@@ -1745,8 +1748,10 @@
           const statusSelect=document.createElement("select");
           [["pending","قيد المراجعة"],["approved","معتمد"],["rejected","مرفوض"]].forEach(([v,l])=>{const o=document.createElement("option");o.value=v;o.textContent=l;statusSelect.append(o)});
           statusSelect.value=p.status;
-          const roleWrap=el("label","users-manager-field",el("span","","نوع الحساب"),roleSelect);
-          const statusWrap=el("label","users-manager-field",el("span","","حالة الاعتماد"),statusSelect);
+          const roleWrap=el("label","users-manager-field");
+          roleWrap.append(el("span","","نوع الحساب"),roleSelect);
+          const statusWrap=el("label","users-manager-field");
+          statusWrap.append(el("span","","حالة الاعتماد"),statusSelect);
           const save=el("button","primary-btn compact","حفظ التعديلات");
           save.type="button";
           save.addEventListener("click",async()=>{
