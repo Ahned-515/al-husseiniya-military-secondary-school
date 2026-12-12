@@ -358,3 +358,73 @@ body.dark .forum-pinned-section .forum-post{border-color:#665632;background:#1d3
  .forum-hero-actions{width:100%}.forum-hero-actions button{flex:1;justify-content:center}
 }
 @media(prefers-reduced-motion:reduce){.forum-dm-overlay{animation:none}}
+
+
+/* Tablet and narrow-screen layout: keep the composer clear of the groups panel */
+@media (max-width: 1100px) {
+  #forumWorkspace.forum-layout {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: 14px;
+    align-items: start;
+  }
+  #forumWorkspace > .forum-side {
+    display: contents;
+  }
+  #forumWorkspace > .forum-main {
+    order: 1;
+    width: 100%;
+    min-width: 0;
+    grid-column: 1;
+  }
+  #forumWorkspace > .forum-side > .forum-groups-panel {
+    order: 0;
+    grid-column: 1;
+    position: static;
+    width: 100%;
+    min-width: 0;
+  }
+  #forumWorkspace > .forum-side > .forum-rules {
+    order: 2;
+    grid-column: 1;
+  }
+  #forumWorkspace > .forum-side > .forum-admin-reports {
+    order: 3;
+    grid-column: 1;
+  }
+  #forumWorkspace > .forum-side > .forum-notifications {
+    order: 4;
+    grid-column: 1;
+  }
+  #forumWorkspace .forum-groups-panel .forum-category-tabs {
+    display: flex;
+    flex-wrap: nowrap;
+    width: 100%;
+    max-width: 100%;
+    overflow-x: auto;
+    overscroll-behavior-x: contain;
+    padding: 3px 2px 8px;
+  }
+  #forumWorkspace .forum-groups-panel .forum-category-tabs button {
+    flex: 0 0 auto;
+    width: auto;
+    min-height: 40px;
+    white-space: nowrap;
+  }
+  #forumWorkspace .forum-groups-panel .forum-category-tabs button:before {
+    display: none;
+  }
+}
+@media (min-width: 701px) and (max-width: 1100px) {
+  #forumWorkspace > .forum-side > .forum-rules,
+  #forumWorkspace > .forum-side > .forum-admin-reports,
+  #forumWorkspace > .forum-side > .forum-notifications {
+    width: 100%;
+  }
+}
+@media (max-width: 700px) {
+  #forumWorkspace.forum-layout { gap: 12px; }
+  #forumWorkspace .forum-composer { width: 100%; min-width: 0; }
+  #forumWorkspace .forum-composer textarea { box-sizing: border-box; }
+  #forumWorkspace .forum-groups-panel { padding: 13px 12px; }
+}
