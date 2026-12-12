@@ -15,30 +15,50 @@ async function init(){
  if(error||!p){gateView("تعذر التحقق من الحساب","تأكد من اكتمال التسجيل أو تواصل مع إدارة المدرسة.");return;}
  profile=p;
  if(p.status!=="approved"){gateView("الحساب قيد المراجعة","لن تتمكن من دخول المنتدى إلا بعد اعتماد حسابك من إدارة المدرسة.",'<a class="auth-login-btn" href="portal.html">العودة إلى بوابة الحساب</a>');return;}
- if(p.role!=="student"&&user.app_metadata?.role!=="admin"){gateView("المنتدى مخصص للطلاب","يسمح بالدخول للطلاب المعتمدين فقط.");return;}
+ const allowedForumRoles=["student","teacher","guardian"];if(!allowedForumRoles.includes(p.role)&&user.app_metadata?.role!=="admin"){gateView("هذه المساحة لأعضاء مجتمع المدرسة","يسمح بالدخول للطلاب والمعلمين وأولياء الأمور المعتمدين فقط.");return;}
  const {data:s}=await db.from("school_forum_settings").select("*").eq("id",1).single();settings=s;
  if(!settings){gateView("تعذر تحميل إعدادات المنتدى","حاول تحديث الصفحة لاحقًا.");return;}
  $("forumRulesText").textContent=settings.rules;
- const forumTitle=$("forumTitle");if(forumTitle)forumTitle.textContent=settings.forum_name||"منتدى طلاب مدرسة الحسينية الثانوية العسكرية";
+ const forumTitle=$("forumTitle");if(forumTitle)forumTitle.textContent="مجتمع مدرسة الحسينية الثانوية العسكرية";
  if(!settings.is_open&&user.app_metadata?.role!=="admin"){gateView("المنتدى مغلق حاليًا","أوقفت إدارة المدرسة المنتدى مؤقتًا. تابع الإعلانات لمعرفة موعد إعادة فتحه.");return;}
  if(user.app_metadata?.role!=="admin"){
-   const {data:m}=await db.from("school_forum_members").select("*").eq("user_id",user.id).maybeSingle();member=m;
-   if(!member){
-    gate.replaceChildren(node("h2","", "شروط دخول المنتدى"));
-    gate.append(node("p","","اقرأ الشروط التالية بعناية. لن تتمكن من المشاركة قبل الموافقة عليها."));
-    const rules=node("div","forum-rules-copy",settings.rules);gate.append(rules);
-    const label=node("label","forum-rules-accept");const check=document.createElement("input");check.type="checkbox";check.id="acceptForumRules";label.append(check,node("span","","أوافق على شروط المنتدى وأتعهد بالالتزام بها."));
-    const btn=node("button","forum-primary-btn","الموافقة والدخول إلى المنتدى");btn.type="button";btn.disabled=true;check.addEventListener("change",()=>btn.disabled=!check.checked);
-    btn.addEventListener("click",async()=>{btn.disabled=true;const {error}=await db.from("school_forum_members").insert({user_id:user.id});if(error){btn.disabled=false;gate.append(node("p","forum-muted","تعذر تفعيل عضويتك. حدّث الصفحة وحاول مرة أخرى."));return;}await loadMember();});
-    gate.append(label,btn);return;
-   }
-   if(member.is_banned){gateView("تم إيقاف عضويتك","تواصل مع إدارة المدرسة لمراجعة قرار الإيقاف.");return;}
+  const {data:m}=await db.from("school_forum_members").select("*").eq("user_id",user.id).maybeSingle();member=m;
+  if(!member){renderTermsGate();return;}
+  if(member.is_banned){gateView("تم إيقاف عضويتك","تواصل مع إدارة المدرسة لمراجعة قرار الإيقاف.");return;}
  }
- workspace.hidden=false;gate.hidden=true;
- const isMainAdmin=user.app_metadata?.role==="admin";
+ if(!notificationOnboardingComplete()){renderNotificationGate();return;}
+ await enterForumWorkspace();
+}
+function notificationOnboardingComplete(){
+ try{return localStorage.getItem("schoolForumNotifications:"+user.id)==="done"||("Notification"in window&&Notification.permission==="granted");}catch(e){return false;}
+}
+function renderTermsGate(){
+ gate.hidden=false;workspace.hidden=true;gate.classList.add("forum-gate-welcome");gate.replaceChildren();
+ const step=node("span","forum-gate-step","الخطوة ١ من ٢"),icon=node("div","forum-gate-icon","🤝"),title=node("h2","","أهلًا بك في مجتمع المدرسة");
+ const intro=node("p","","مساحة واحدة تجمع الطلاب والمعلمين وأولياء الأمور للتواصل والتعاون وتبادل المعرفة باحترام.");
+ const roles=node("div","forum-role-grid");
+ [["🎓","الطلاب","للتعلم ومشاركة الأفكار"],["👩‍🏫","المعلمون","للتوجيه والإجابة عن الاستفسارات"],["👨‍👩‍👧","أولياء الأمور","لمتابعة المجتمع والتواصل"]].forEach(([ico,name,desc])=>{const item=node("div","forum-role-card");item.append(node("span","",ico),node("strong","",name),node("small","",desc));roles.append(item);});
+ const rules=node("div","forum-rules-copy");rules.append(node("h3","","قواعد المشاركة"),node("p","",settings.rules||"احترم الجميع، والتزم بآداب الحوار، ولا تنشر بياناتك الشخصية أو محتوى مخالفًا."));
+ const label=node("label","forum-rules-accept"),check=document.createElement("input");check.type="checkbox";check.id="acceptForumRules";label.append(check,node("span","","قرأت الشروط وأوافق عليها وأتعهد بالالتزام بها."));
+ const btn=node("button","forum-primary-btn","موافق، متابعة إلى الإشعارات ←");btn.type="button";btn.disabled=true;check.addEventListener("change",()=>btn.disabled=!check.checked);
+ btn.addEventListener("click",async()=>{btn.disabled=true;const {error}=await db.from("school_forum_members").insert({user_id:user.id});if(error){btn.disabled=false;gate.append(node("p","forum-gate-error","تعذر حفظ موافقتك. حدّث الصفحة وحاول مرة أخرى."));return;}await loadMember();});
+ gate.append(step,icon,title,intro,roles,rules,label,btn);
+}
+function renderNotificationGate(){
+ gate.hidden=false;workspace.hidden=true;gate.classList.add("forum-gate-welcome");gate.replaceChildren();
+ const step=node("span","forum-gate-step","الخطوة ٢ من ٢"),icon=node("div","forum-gate-icon","🔔"),title=node("h2","","ابقَ على اطلاع دائم");
+ const intro=node("p","","فعّل إشعارات المنتدى لتصلك تنبيهات عند وجود مشاركات وتفاعلات جديدة من مجتمع المدرسة. يمكنك المتابعة دون تفعيلها.");
+ const note=node("div","forum-notice-note","لن نرسل إشعارات النظام إلا بعد موافقتك من المتصفح.");
+ const enable=node("button","forum-primary-btn","🔔 تفعيل الإشعارات والدخول"),skip=node("button","forum-secondary-btn","المتابعة بدون إشعارات");
+ const finish=()=>{try{localStorage.setItem("schoolForumNotifications:"+user.id,"done");}catch(e){}enterForumWorkspace();};
+ enable.addEventListener("click",async()=>{enable.disabled=true;if(!("Notification"in window)){note.textContent="هذا المتصفح لا يدعم إشعارات النظام. يمكنك المتابعة إلى المنتدى.";finish();return;}try{const result=await Notification.requestPermission();if(result==="granted"){note.textContent="تم تفعيل الإشعارات بنجاح.";finish();}else{note.textContent="لم يتم منح إذن الإشعارات. يمكنك المتابعة دونها.";enable.disabled=false;}}catch(e){note.textContent="تعذر طلب الإذن من المتصفح. يمكنك المتابعة دون إشعارات.";enable.disabled=false;}});
+ skip.addEventListener("click",finish);gate.append(step,icon,title,intro,note,enable,skip);
+}
+async function enterForumWorkspace(){
+const isMainAdmin=user.app_metadata?.role==="admin";
  await loadForumGroups();
  $("forumComposerWrap").hidden=!isMainAdmin&&(!settings.posting_enabled||!member?.can_post);
- $("forumNotifyPermission").addEventListener("click",async()=>{if(!("Notification"in window))return alert("المتصفح لا يدعم إشعارات النظام.");const result=await Notification.requestPermission();alert(result==="granted"?"تم تفعيل إشعارات المنتدى.":"لم يتم تفعيل الإشعارات.");});
+ const notifyButton=$("forumNotifyPermission");if(notifyButton)notifyButton.hidden=true;
  $("forumMyProfile").addEventListener("click",()=>openMemberProfile({user_id:user.id,author_name:profile.display_name||"ملفي الشخصي"}));
  $("forumInboxButton").addEventListener("click",()=>openDirectMessages());
  await loadDmUnread();setInterval(loadDmUnread,30000);
@@ -60,6 +80,7 @@ async function init(){
  await Promise.all([loadMessages(),loadNotifications()]);
  channel=db.channel("school-forum-live").on("postgres_changes",{event:"*",schema:"public",table:"school_forum_messages"},()=>loadMessages()).on("postgres_changes",{event:"*",schema:"public",table:"school_forum_reactions"},()=>loadMessages()).on("postgres_changes",{event:"UPDATE",schema:"public",table:"school_forum_settings",filter:"id=eq.1"},()=>location.reload()).on("postgres_changes",{event:"UPDATE",schema:"public",table:"school_forum_members",filter:"user_id=eq."+user.id},()=>location.reload()).subscribe();
  notificationChannel=db.channel("school-forum-notifications-"+user.id).on("postgres_changes",{event:"INSERT",schema:"public",table:"school_forum_notifications",filter:"recipient_id=eq."+user.id},payload=>{loadNotifications();}).subscribe();
+}
 }
 async function loadMember(){const {data}=await db.from("school_forum_members").select("*").eq("user_id",user.id).maybeSingle();member=data;await init();}
 function notify(item){const title="رسالة جديدة في منتدى المدرسة";const text="تم نشر رسالة جديدة في المنتدى. افتح المنتدى لمشاهدتها.";if("Notification"in window&&Notification.permission==="granted"&&document.hidden)new Notification(title,{body:text,tag:"school-forum-"+item.id});}
