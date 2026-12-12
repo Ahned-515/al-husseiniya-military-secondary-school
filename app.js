@@ -224,7 +224,7 @@ if ('IntersectionObserver' in window && !window.matchMedia('(prefers-reduced-mot
       }else{
         const fullImageUrl=item.image_url||mediaUrl;
         media=document.createElement("img");media.className="gallery-photo zoomable-school-photo";
-        media.dataset.fullImage=fullImageUrl;media.src=mediaUrl;media.alt=item.title||"صورة من المدرسة";media.loading="lazy";
+        media.dataset.fullImage=fullImageUrl;media.src=mediaUrl;media.alt=item.title||"صورة من المدرسة";media.loading="lazy";media.decoding="async";
         media.addEventListener("error",()=>{
           if(media.src!==fullImageUrl && !media.dataset.originalFallback){
             media.dataset.originalFallback="true";
@@ -356,7 +356,7 @@ if ('IntersectionObserver' in window && !window.matchMedia('(prefers-reduced-mot
       if(name&&person.name)name.textContent=person.name;
       const photo=document.getElementById(person.key+"Photo");
       const placeholder=document.getElementById(person.key+"PhotoPlaceholder");
-      if(photo&&person.image){photo.src=person.image;photo.hidden=false;if(placeholder)placeholder.hidden=true;}
+      if(photo&&person.image){photo.decoding="async";photo.src=person.image;photo.hidden=false;if(placeholder)placeholder.hidden=true;}
     });
     const managerName=document.getElementById("managerDisplayName");if(managerName&&s.principal_name)managerName.textContent=s.principal_name;
     const commanderName=document.getElementById("commanderDisplayName");if(commanderName&&s.military_commander_name)commanderName.textContent=s.military_commander_name;
@@ -485,7 +485,7 @@ if ('IntersectionObserver' in window && !window.matchMedia('(prefers-reduced-mot
         const card=node("article","teacher-card");
         card.dataset.teacherName=(item.display_name||"").toLocaleLowerCase("ar");
         card.dataset.teacherCategory=classify(item);
-        if(item.image_url){const photo=node("img","teacher-photo zoomable-school-photo");photo.src=item.image_url;photo.dataset.fullImage=item.image_url;photo.alt=item.display_name;photo.loading="lazy";card.append(photo);}
+        if(item.image_url){const photo=node("img","teacher-photo zoomable-school-photo");photo.src=item.image_url;photo.dataset.fullImage=item.image_url;photo.alt=item.display_name;photo.loading="lazy";photo.decoding="async";card.append(photo);}
         else card.append(node("span","","👨‍🏫"));
         const info=node("div","");info.append(node("b","",item.display_name),node("small","",categoryNames[card.dataset.teacherCategory]||item.subject||"غير محدد"));
         if(item.bio)info.append(node("small","",item.bio));card.append(info);return card;
@@ -534,7 +534,7 @@ if ('IntersectionObserver' in window && !window.matchMedia('(prefers-reduced-mot
       const card=node("article","public-data-card honor-card");
       if(item.image_url){
         const photo=node("img","honor-photo zoomable-school-photo");
-        photo.src=item.image_url;photo.dataset.fullImage=item.image_url;photo.alt="صورة الطالب "+item.student_name;photo.loading="lazy";card.append(photo);
+        photo.src=item.image_url;photo.dataset.fullImage=item.image_url;photo.alt="صورة الطالب "+item.student_name;photo.loading="lazy";photo.decoding="async";card.append(photo);
       }else{
         const avatar=node("div","honor-photo honor-placeholder","🏅");avatar.setAttribute("aria-hidden","true");card.append(avatar);
       }
@@ -566,7 +566,7 @@ if ('IntersectionObserver' in window && !window.matchMedia('(prefers-reduced-mot
           const card=node("article","public-data-card union-person-card");
           if(item.image_url){
             const photo=node("img","union-member-photo zoomable-school-photo");
-            photo.src=item.image_url;photo.dataset.fullImage=item.image_url;photo.alt=item.member_name||committee;photo.loading="lazy";card.append(photo);
+            photo.src=item.image_url;photo.dataset.fullImage=item.image_url;photo.alt=item.member_name||committee;photo.loading="lazy";photo.decoding="async";card.append(photo);
           }else{
             const avatar=node("div","union-member-placeholder","🎓");avatar.setAttribute("aria-hidden","true");card.append(avatar);
           }
