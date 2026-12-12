@@ -3,7 +3,7 @@ const $=id=>document.getElementById(id);
 const gate=$("forumGate"),workspace=$("forumWorkspace");
 if(!window.supabase?.createClient||!window.SCHOOL_SUPABASE_URL||!window.SCHOOL_SUPABASE_ANON_KEY){gate.textContent="خدمة المنتدى غير متاحة حاليًا.";return;}
 const db=window.supabase.createClient(window.SCHOOL_SUPABASE_URL,window.SCHOOL_SUPABASE_ANON_KEY,{auth:{persistSession:true,autoRefreshToken:true,detectSessionInUrl:true}});
-let user=null,profile=null,member=null,settings=null,channel=null,notificationChannel=null,activeCategory="all",selectedAttachment=null,mediaRecorder=null,recordingStream=null,recordedChunks=[],pinnedMessageIds=new Set(),searchTimer=null,forumGroups=[];
+let user=null,profile=null,member=null,settings=null,channel=null,notificationChannel=null,activeCategory="all",selectedAttachment=null,mediaRecorder=null,recordingStream=null,recordedChunks=[],pinnedMessageIds=new Set(),searchTimer=null,forumGroups=[],dmRefreshTimer=null;
 const node=(tag,cls,text)=>{const e=document.createElement(tag);if(cls)e.className=cls;if(text!==undefined)e.textContent=text;return e;};
 const fmt=value=>new Date(value).toLocaleString("ar-EG",{dateStyle:"medium",timeStyle:"short"});
 function gateView(title,body,links=""){gate.replaceChildren(node("h2","",title),node("p","",body));if(links){const wrap=node("div","forum-gate-actions");wrap.innerHTML=links;gate.append(wrap);}}
@@ -306,9 +306,10 @@ async function openDirectMessages(initialConversationId=null,otherUserId=null,ot
  const layout=node("div","forum-dm-layout");const inbox=node("aside","forum-dm-inbox");const inboxTitle=node("h3","","المحادثات");const inboxList=node("div","forum-dm-inbox-list");inbox.append(inboxTitle,inboxList);
  const chat=node("section","forum-dm-chat");chat.append(node("p","forum-muted","اختر محادثة أو افتح ملف أحد الأعضاء لبدء محادثة."));
  layout.append(inbox,chat);panel.append(header,layout);overlay.append(panel);document.body.append(overlay);
- const dismiss=()=>{overlay.remove();document.removeEventListener("keydown",onKey);};
+ const dismiss=()=>{overlay.remove();document.removeEventListener("keydown",onKey);if(dmRefreshTimer){clearInterval(dmRefreshTimer);dmRefreshTimer=null;}};
  const onKey=e=>{if(e.key==="Escape")dismiss();};close.addEventListener("click",dismiss);overlay.addEventListener("click",e=>{if(e.target===overlay)dismiss();});document.addEventListener("keydown",onKey);
  const showChat=async(convo,recipientId,recipientName)=>{
+  if(dmRefreshTimer){clearInterval(dmRefreshTimer);dmRefreshTimer=null;}
   chat.replaceChildren();const chatHead=node("div","forum-dm-chat-head");chatHead.append(node("strong","",recipientName),node("small","","رسائل نصية خاصة"));
   const blockBtn=node("button","forum-action forum-dm-block-btn","حظر العضو");blockBtn.type="button";
   const {data:existingBlock}=await db.from("school_forum_dm_blocks").select("blocker_id").eq("blocker_id",user.id).eq("blocked_user_id",recipientId).maybeSingle();
@@ -335,8 +336,8 @@ async function openDirectMessages(initialConversationId=null,otherUserId=null,ot
    messagesBox.scrollTop=messagesBox.scrollHeight;await loadDmUnread();
   };
   send.disabled=blocked;input.disabled=blocked;
-  form.addEventListener("submit",async e=>{e.preventDefault();const body=input.value.trim();if(!body)return;send.disabled=true;const {error}=await db.rpc("send_school_forum_direct_message",{p_conversation_id:convo.id,p_body:body});send.disabled=blocked;if(error){alert(error.message?.includes("messaging_blocked")?"لا يمكن إرسال الرسائل بسبب إعدادات الحظر لدى أحد الطرفين.":"تعذر إرسال الرسالة. قد يكون العضو أوقف استقبال الرسائل.");return;}input.value="";await refresh();await renderInbox();});
-  await refresh();
+  form.addEventListener("submit",async e=>{e.preventDefault();const body=input.value.trim();if(!body)return;send.disabled=true;const {error}=await db.rpc("send_school_forum_direct_message",{p_conversation_id:convo.id,p_body:body});send.disabled=blocked;if(error){const msg=error.message||"";alert(msg.includes("messaging_blocked")?"لا يمكن إرسال الرسائل بسبب إعدادات الحظر لدى أحد الطرفين.":msg.includes("recipient_disabled_messages")?"هذا العضو لا يستقبل رسائل خاصة حاليًا.":msg.includes("forum_closed")?"المنتدى مغلق حاليًا.":"تعذر إرسال الرسالة. تحقق من عضوية الطرفين.");return;}input.value="";await refresh();await renderInbox();});
+  await refresh();dmRefreshTimer=setInterval(()=>{refresh();renderInbox();},15000);
  };
  const renderInbox=async()=>{
   const [a,b]=await Promise.all([
