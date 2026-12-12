@@ -118,7 +118,30 @@ function renderMessage(m,replies,reactions,mediaUrls=new Map()){
  return card;
 }
 function renderAttachment(container,m,url){const box=node("div","forum-attachment");if(!url){box.append(node("span","forum-muted","المرفق غير متاح حاليًا."));container.append(box);return;}const mime=m.attachment_mime||"";if(mime.startsWith("image/")){const img=document.createElement("img");img.src=url;img.alt=m.attachment_name||"صورة مرفقة";img.loading="lazy";box.append(img);}else if(mime.startsWith("video/")){const video=document.createElement("video");video.src=url;video.controls=true;video.preload="metadata";box.append(video);}else if(mime.startsWith("audio/")){const audio=document.createElement("audio");audio.src=url;audio.controls=true;audio.preload="metadata";box.append(audio);}else{const link=node("a","","📄 "+(m.attachment_name||"تحميل المرفق"));link.href=url;link.target="_blank";link.rel="noopener noreferrer";box.append(link);}container.append(box);}
-function renderHead(m){const head=node("div","forum-post-head");const avatar=node("span","forum-avatar",(m.author_name||"ط").trim().charAt(0));const info=node("div","");info.append(node("div","forum-author",m.author_name||"طالب"),node("div","forum-date",fmt(m.created_at)));head.append(avatar,info);return head;}
+function renderHead(m){const head=node("div","forum-post-head");const avatar=node("span","forum-avatar",(m.author_name||"ط").trim().charAt(0));const info=node("div","forum-author-info");const author=node("button","forum-author forum-author-open",m.author_name||"طالب");author.type="button";author.setAttribute("aria-label","عرض الملف الشخصي لـ "+(m.author_name||"العضو"));author.addEventListener("click",()=>openMemberProfile(m));info.append(author,node("div","forum-date",fmt(m.created_at)));head.append(avatar,info);return head;}
+async function openMemberProfile(message){
+ const overlay=node("div","forum-profile-overlay");overlay.setAttribute("role","dialog");overlay.setAttribute("aria-modal","true");overlay.setAttribute("aria-label","الملف الشخصي للعضو");
+ const panel=node("section","forum-profile-card");
+ const close=node("button","forum-profile-close","×");close.type="button";close.setAttribute("aria-label","إغلاق الملف الشخصي");
+ const avatar=node("div","forum-profile-avatar",(message.author_name||"ط").trim().charAt(0));
+ const name=node("h2","",message.author_name||"عضو المنتدى");
+ const badge=node("span","forum-profile-badge","عضو في مجتمع المدرسة");
+ const stats=node("div","forum-profile-stats");
+ const countBox=node("div","forum-profile-stat");countBox.append(node("strong","", "—"),node("span","","المشاركات والردود"));
+ const lastBox=node("div","forum-profile-stat");lastBox.append(node("strong","","—"),node("span","","آخر نشاط"));
+ const note=node("p","forum-profile-note","ملف تعريفي مختصر يعرض معلومات المشاركة العامة فقط.");
+ panel.append(close,avatar,name,badge,stats);stats.append(countBox,lastBox);panel.append(note);overlay.append(panel);
+ const dismiss=()=>{overlay.remove();document.removeEventListener("keydown",onKey);};
+ const onKey=e=>{if(e.key==="Escape")dismiss();};
+ close.addEventListener("click",dismiss);overlay.addEventListener("click",e=>{if(e.target===overlay)dismiss();});document.addEventListener("keydown",onKey);document.body.append(overlay);close.focus();
+ const [{count,error},{data:last,error:lastError}]=await Promise.all([
+  db.from("school_forum_messages").select("id",{count:"exact",head:true}).eq("user_id",message.user_id),
+  db.from("school_forum_messages").select("created_at").eq("user_id",message.user_id).order("created_at",{ascending:false}).limit(1)
+ ]);
+ if(!overlay.isConnected)return;
+ countBox.querySelector("strong").textContent=error?"غير متاح":String(count??0);
+ lastBox.querySelector("strong").textContent=lastError||!last?.length?"غير متاح":fmt(last[0].created_at);
+}
 async function loadNotifications(){
  const target=$("forumNotificationList");const {data,error}=await db.from("school_forum_notifications").select("id,message_id,actor_id,is_read,created_at").eq("recipient_id",user.id).order("created_at",{ascending:false}).limit(20);
  if(error)return;const unread=(data||[]).filter(x=>!x.is_read).length;$("forumUnreadCount").textContent=unread;
