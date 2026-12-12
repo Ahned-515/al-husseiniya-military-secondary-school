@@ -288,11 +288,16 @@ if ('IntersectionObserver' in window && !window.matchMedia('(prefers-reduced-mot
       const button=publicResultForm.querySelector('button[type="submit"]');
       output.hidden=true;output.replaceChildren();
       button.disabled=true;statusBox.textContent="جارٍ البحث عن نتيجتك…";
-      const {data,error}=await db.rpc("lookup_school_student_result",{p_student_name:studentName,p_seat_number:seatNumber});
+      const {data,error}=await db.functions.invoke("lookup-school-result",{body:{name:studentName,seat_number:seatNumber}});
       button.disabled=false;
-      if(error){statusBox.textContent="تعذر الاستعلام حاليًا. حاول مرة أخرى بعد قليل.";return;}
-      const result=Array.isArray(data)?data[0]:data;
-      if(!result?.ok){statusBox.textContent=result?.message||"لم يتم العثور على نتيجة مطابقة.";return;}
+      if(error){
+        let message="";
+        try{const payload=await error.context?.json();message=payload?.error||payload?.message||"";}catch{}
+        statusBox.textContent=message||(error.context?.status===429?"وصلت للحد المؤقت لمحاولات البحث. حاول بعد 10 دقائق.":"تعذر الاستعلام حاليًا. حاول مرة أخرى بعد قليل.");
+        return;
+      }
+      const result=data?.result;
+      if(!result){statusBox.textContent=data?.error||"لم يتم العثور على نتيجة مطابقة.";return;}
       statusBox.textContent="تم العثور على نتيجتك بنجاح.";
       const heading=node("div","result-student-heading");
       heading.append(node("span","result-success-badge","✓ نتيجة معتمدة"),node("h3","",result.student_name),node("p","",result.exam_title+" • "+result.academic_year),node("small","","رقم الجلوس: "+result.seat_number));
