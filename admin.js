@@ -1762,7 +1762,30 @@
             await invokeUserAction("update",user.id,profile);
             save.disabled=false;
           });
-          editor.append(name.wrap,phone.wrap,grade.wrap,className.wrap,seat.wrap,roleWrap,statusWrap,save);
+          const passwordPanel=el("section","users-manager-password-panel");
+          passwordPanel.append(el("h4","","تغيير كلمة المرور"));
+          passwordPanel.append(el("p","module-meta","عيّن كلمة مرور جديدة لهذا المستخدم. لن يتم عرض كلمة المرور الحالية."));
+          const newPassword=makeField("كلمة المرور الجديدة","","password",128);
+          newPassword.input.minLength=10;
+          newPassword.input.autocomplete="new-password";
+          const confirmNewPassword=makeField("تأكيد كلمة المرور الجديدة","","password",128);
+          confirmNewPassword.input.minLength=10;
+          confirmNewPassword.input.autocomplete="new-password";
+          const changePassword=el("button","secondary-btn compact","تغيير كلمة المرور");
+          changePassword.type="button";
+          changePassword.addEventListener("click",async()=>{
+            const password=newPassword.input.value;
+            const confirmation=confirmNewPassword.input.value;
+            if(password.length<10)return alert("كلمة المرور يجب ألا تقل عن 10 أحرف.");
+            if(password!==confirmation)return alert("كلمتا المرور غير متطابقتين.");
+            if(!confirm("هل تريد تغيير كلمة مرور هذا الحساب الآن؟"))return;
+            changePassword.disabled=true;
+            const changed=await invokeUserAction("change_password",user.id,{password});
+            if(changed){newPassword.input.value="";confirmNewPassword.input.value="";}
+            changePassword.disabled=false;
+          });
+          passwordPanel.append(newPassword.wrap,confirmNewPassword.wrap,changePassword);
+          editor.append(name.wrap,phone.wrap,grade.wrap,className.wrap,seat.wrap,roleWrap,statusWrap,save,passwordPanel);
         }else{
           editor.append(el("p","module-meta","لا يوجد ملف شخصي مرتبط بهذا الحساب."));
         }
