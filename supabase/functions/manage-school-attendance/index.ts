@@ -1,0 +1,182 @@
+import { createClient } from "npm:@supabase/supabase-js@2";
+
+const origin = "https://ahned-515.github.io";
+const cors = {
+  "Access-Control-Allow-Origin": origin,
+  "Access-Control-Allow-Headers": "authorization, apikey, x-client-info, content-type",
+  "Access-Control-Allow-Methods": "POST, OPTIONS",
+  "Vary": "Origin"
+};
+const reply = (body: unknown, status = 200) => new Response(JSON.stringify(body), {
+  status,
+  headers: { ...cors, "Content-Type": "application/json; charset=utf-8", "Cache-Control": "no-store" }
+});
+const validDate = (value: unknown) => {
+  if (typeof value !== "string" || !/^\d{4}-\d{2}-\d{2}$/.test(value)) return false;
+  const parsed = new Date(value + "T00:00:00Z");
+  return !Number.isNaN(parsed.getTime()) && parsed.toISOString().slice(0, 10) === value;
+};
+const classKey = (grade: string, className: string) => grade + "||" + className;
+
+Deno.serve(async (req: Request) => {
+  if (req.method === "OPTIONS") return new Response("ok", { headers: cors });
+  if (req.headers.get("origin") !== origin) return reply({ error: "طلب غير مسموح." }, 403);
+  if (req.method !== "POST") return reply({ error: "طريقة الطلب غير مدعومة." }, 405);
+
+  const authorization = req.headers.get("Authorization") || "";
+  if (!authorization.startsWith("Bearer ")) return reply({ error: "سجّل الدخول أولًا." }, 401);
+
+  let body: {
+    action?: string; grade?: string; class_name?: string; attendance_date?: string;
+    entries?: { student_id: string; status: string; notes?: string }[];
+  };
+  try { body = await req.json(); } catch { return reply({ error: "بيانات الطلب غير صحيحة." }, 400); }
+
+  const url = Deno.env.get("SUPABASE_URL") || "";
+  let pub = "", secret = "";
+  try {
+    pub = JSON.parse(Deno.env.get("SUPABASE_PUBLISHABLE_KEYS") || "{}").default || "";
+    secret = JSON.parse(Deno.env.get("SUPABASE_SECRET_KEYS") || "{}").default || "";
+  } catch {}
+  if (!url || !pub || !secret) return reply({ error: "خدمة الحضور غير متاحة حاليًا." }, 503);
+
+  const userClient = createClient(url, pub, {
+    global: { headers: { Authorization: authorization } },
+    auth: { persistSession: false, autoRefreshToken: false }
+  });
+  const { data: authData, error: authError } = await userClient.auth.getUser();
+  const actor = authData?.user;
+  if (authError || !actor) return reply({ error: "انتهت جلسة الدخول." }, 401);
+
+  const admin = createClient(url, secret, { auth: { persistSession: false, autoRefreshToken: false } });
+  const isMainAdmin = actor.app_metadata?.role === "admin";
+  let allowedClasses: string[] = [];
+
+  if (!isMainAdmin) {
+    if (actor.app_metadata?.role !== "school_staff") return reply({ error: "ليس لديك صلاحية استخدام نظام الحضور." }, 403);
+    const { data: account, error: accountError } = await admin.from("school_admin_accounts")
+      .select("permissions,is_active").eq("user_id", actor.id).maybeSingle();
+    if (accountError || !account || account.is_active !== true || account.permissions?.attendance !== true) {
+      return reply({ error: "حسابك غير مفوض لتسجيل الحضور." }, 403);
+    }
+    allowedClasses = Array.isArray(account.permissions?.attendance_classes)
+      ? account.permissions.attendance_classes.filter((value: unknown) => typeof value === "string")
+      : [];
+    if (!allowedClasses.length) return reply({ error: "لم يتم تحديد فصول مسموح لك بمتابعتها." }, 403);
+  }
+
+  const action = String(body.action || "");
+  if (!["classes", "roster", "records", "save_batch", "approve_batch"].includes(action)) {
+    return reply({ error: "الإجراء المطلوب غير مدعوم." }, 400);
+  }
+  if (action === "approve_batch" && !isMainAdmin) return reply({ error: "اعتماد كشوف الحضور متاح للمسؤول الرئيسي فقط." }, 403);
+
+  const { data: classRows, error: classError } = await admin.from("user_profiles")
+    .select("grade,class_name")
+    .eq("role", "student").eq("status", "approved")
+    .not("grade", "is", null).not("class_name", "is", null).limit(5000);
+  if (classError) return reply({ error: "تعذر تحميل الفصول الدراسية." }, 503);
+
+  const classMap = new Map<string, { grade: string; class_name: string; key: string }>();
+  for (const row of classRows || []) {
+    const grade = String(row.grade || "").trim();
+    const className = String(row.class_name || "").trim();
+    if (!grade || !className) continue;
+    const key = classKey(grade, className);
+    if (isMainAdmin || allowedClasses.includes(key)) classMap.set(key, { grade, class_name: className, key });
+  }
+  const classes = [...classMap.values()].sort((a, b) =>
+    a.grade.localeCompare(b.grade, "ar") || a.class_name.localeCompare(b.class_name, "ar")
+  );
+
+  if (action === "classes") return reply({ classes });
+
+  const grade = String(body.grade || "").trim();
+  const className = String(body.class_name || "").trim();
+  const key = classKey(grade, className);
+  if (!grade || !className || !classMap.has(key)) return reply({ error: "هذا الفصل غير متاح لحسابك أو لا يحتوي على طلاب معتمدين." }, 403);
+
+  const { data: students, error: studentsError } = await admin.from("user_profiles")
+    .select("id,display_name,seat_number,grade,class_name")
+    .eq("role", "student").eq("status", "approved")
+    .eq("grade", grade).eq("class_name", className)
+    .order("display_name").limit(500);
+  if (studentsError) return reply({ error: "تعذر تحميل كشف الطلاب." }, 503);
+  const roster = students || [];
+  const studentIds = roster.map((student) => student.id);
+
+  if (action === "roster") return reply({ students: roster });
+
+  const attendanceDate = body.attendance_date;
+  if (!validDate(attendanceDate)) return reply({ error: "تاريخ كشف الحضور غير صحيح." }, 400);
+  if (!studentIds.length) return reply({ error: "لا يوجد طلاب معتمدون في هذا الفصل." }, 404);
+
+  if (action === "records") {
+    const { data: rows, error: rowsError } = await admin.from("school_attendance")
+      .select("id,student_id,attendance_date,status,notes,approval_status,created_at,approved_at")
+      .in("student_id", studentIds).eq("attendance_date", attendanceDate)
+      .order("created_at", { ascending: false });
+    if (rowsError) return reply({ error: "تعذر تحميل سجل الحضور." }, 503);
+    const byId = new Map(roster.map((student) => [student.id, student]));
+    return reply({
+      records: (rows || []).map((row) => ({
+        ...row,
+        student_name: byId.get(row.student_id)?.display_name || "طالب غير متاح",
+        seat_number: byId.get(row.student_id)?.seat_number || ""
+      }))
+    });
+  }
+
+  if (action === "save_batch") {
+    if (!Array.isArray(body.entries) || body.entries.length !== studentIds.length) {
+      return reply({ error: "يجب تسجيل حالة كل طالب في الفصل قبل حفظ الكشف." }, 400);
+    }
+    const validStatuses = new Set(["present", "late", "absent", "excused"]);
+    const submitted = new Map<string, { student_id: string; status: string; notes: string }>();
+    for (const entry of body.entries) {
+      if (!entry || typeof entry.student_id !== "string" || !studentIds.includes(entry.student_id) ||
+          !validStatuses.has(entry.status) || submitted.has(entry.student_id)) {
+        return reply({ error: "توجد بيانات طالب أو حالة حضور غير صحيحة في الكشف." }, 400);
+      }
+      submitted.set(entry.student_id, {
+        student_id: entry.student_id,
+        status: entry.status,
+        notes: String(entry.notes || "").trim().slice(0, 500)
+      });
+    }
+    if (submitted.size !== studentIds.length) return reply({ error: "الكشف غير مكتمل؛ راجع جميع الطلاب." }, 400);
+
+    const { data: existing, error: existingError } = await admin.from("school_attendance")
+      .select("student_id,approval_status")
+      .in("student_id", studentIds).eq("attendance_date", attendanceDate);
+    if (existingError) return reply({ error: "تعذر التحقق من وجود كشف سابق." }, 503);
+    if ((existing || []).some((row) => row.approval_status === "approved")) {
+      return reply({ error: "يوجد كشف معتمد لهذا اليوم. لا يمكن استبداله من شاشة التسجيل." }, 409);
+    }
+    const payload = [...submitted.values()].map((entry) => ({
+      ...entry,
+      attendance_date: attendanceDate,
+      created_by: actor.id,
+      approval_status: "pending",
+      approved_by: null,
+      approved_at: null
+    }));
+    const { error: saveError } = await admin.from("school_attendance")
+      .upsert(payload, { onConflict: "student_id,attendance_date" });
+    if (saveError) return reply({ error: "تعذر حفظ كشف الحضور: " + saveError.message }, 503);
+    return reply({ message: "تم حفظ الكشف وإرساله إلى الإدارة للمراجعة والاعتماد.", saved_count: payload.length });
+  }
+
+  if (action === "approve_batch") {
+    const { data: approvedRows, error: approveError } = await admin.from("school_attendance")
+      .update({ approval_status: "approved", approved_by: actor.id, approved_at: new Date().toISOString() })
+      .in("student_id", studentIds).eq("attendance_date", attendanceDate)
+      .eq("approval_status", "pending")
+      .select("id");
+    if (approveError) return reply({ error: "تعذر اعتماد الكشف." }, 503);
+    if (!approvedRows?.length) return reply({ error: "لا توجد سجلات معلقة للاعتماد في هذا الفصل وهذا التاريخ." }, 404);
+    return reply({ message: "تم اعتماد كشف الحضور بنجاح.", approved_count: approvedRows.length });
+  }
+
+  return reply({ error: "تعذر تنفيذ العملية." }, 400);
+});
