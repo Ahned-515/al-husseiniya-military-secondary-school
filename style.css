@@ -1752,3 +1752,29 @@ body.dark .teacher-category-btn.active{background:#d4ad60;color:#102b46;border-c
 .union-committee-group{padding:16px;margin:12px 0;border:1px solid var(--line);border-radius:15px;background:var(--paper)}
 .union-committee-group>h4{margin:0 0 14px;color:var(--navy);font-size:16px}
 .union-committee-group .union-public-grid{grid-template-columns:repeat(auto-fit,minmax(190px,1fr))}
+
+
+/* Student union portraits and hierarchy: aligned with the school leadership cards */
+.union-members-section .union-member-group{margin-top:30px}
+.union-members-section .union-public-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(205px,1fr));gap:18px}
+.union-members-section .union-member-card{min-width:0;min-height:245px;padding:20px 14px 18px;justify-content:flex-start;border:1px solid var(--line);border-top:3px solid var(--gold);border-radius:19px;background:var(--card);box-shadow:var(--shadow)}
+.union-members-section .union-member-photo{display:block;width:150px;height:150px;max-width:100%;margin:0 auto 8px;object-fit:cover;object-position:center 20%;border-radius:50%;border:5px solid #d9b65f;outline:1px solid #d9b65f55;outline-offset:4px;background:var(--soft);box-shadow:0 10px 26px #102b4620;animation:none}
+.union-members-section .union-member-card h3{font-size:15px;line-height:1.8;color:var(--navy)}
+.union-members-section .union-member-role{font-weight:800}
+.union-members-section .union-committee-group{padding:18px;margin:14px 0;border:1px solid var(--line);border-radius:17px;background:var(--paper)}
+.union-members-section .union-committee-group>h4{margin:0 0 15px;color:var(--navy);font-size:16px}
+.union-members-section .union-committee-group .union-public-grid{grid-template-columns:repeat(auto-fit,minmax(185px,1fr))}
+body.dark .union-members-section .union-member-card h3,body.dark .union-members-section .union-committee-group>h4{color:#f0d28d}
+@media(max-width:700px){
+ .union-members-section .union-public-grid,.union-members-section .union-committee-group .union-public-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:11px}
+ .union-members-section .union-member-card{min-height:215px;padding:16px 8px}
+ .union-members-section .union-member-photo{width:112px;height:112px;border-width:4px}
+ .union-members-section .union-member-card h3{font-size:12px}
+ .union-members-section .union-member-role{font-size:10px}
+ .union-members-section .union-member-committee{font-size:9px}
+ .union-member-group{padding:17px 12px}
+}
+@media(max-width:380px){
+ .union-members-section .union-public-grid,.union-members-section .union-committee-group .union-public-grid{grid-template-columns:1fr}
+ .union-members-section .union-member-photo{width:128px;height:128px}
+}
