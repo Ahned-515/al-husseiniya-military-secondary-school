@@ -1718,3 +1718,33 @@ body.dark .teacher-category-btn.active{background:#d4ad60;color:#102b46;border-c
     box-shadow: inset -3px 0 0 #e6bd72 !important;
   }
 }
+
+/* Student union page structure */
+.union-hero-refined{align-items:center;gap:35px}
+.union-year-motto{font-size:clamp(19px,2.5vw,29px)!important;font-weight:900;color:#f1d18a!important;line-height:1.8}
+.union-emblem-upload{min-height:310px;min-width:290px;justify-content:center}
+.union-logo-placeholder{width:150px;height:150px;border:2px dashed #e0bd70;border-radius:50%;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:5px;background:#ffffff0d;color:#f2d58e;box-shadow:inset 0 0 0 8px #ffffff08}
+.union-logo-placeholder span{font-size:48px;line-height:1}
+.union-logo-placeholder small{font-size:11px}
+.union-logo-note{font-size:10px;color:#d5e0e8}
+.union-member-group{max-width:1120px;margin:42px auto 0;padding:25px;background:var(--card);border:1px solid var(--line);border-radius:20px;box-shadow:var(--shadow)}
+.union-group-heading{margin-bottom:20px}
+.union-group-heading>span{font-size:11px;color:#b48732;font-weight:900}
+.union-group-heading h3{font-size:21px;color:var(--navy);margin:4px 0}
+.union-public-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(205px,1fr));gap:17px}
+.union-member-card{display:flex;flex-direction:column;align-items:center;text-align:center;gap:8px;padding:22px 16px;border:1px solid var(--line);border-top:3px solid var(--gold);border-radius:16px;background:var(--paper)}
+.union-member-card h3{margin:4px 0;color:var(--navy)}
+.union-member-role{color:#a77b2b;font-size:12px}
+.union-member-committee{font-size:11px;color:var(--muted)}
+.union-member-card p{font-size:12px;line-height:1.8;color:var(--muted);margin:0}
+.union-committees-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:15px}
+.union-activities-hub{max-width:none;background:var(--soft);padding-inline:max(5%,calc((100% - 1150px)/2))}
+.union-hub-grid{max-width:1150px;margin:auto;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:18px}
+.union-hub-card{min-width:0;background:var(--card);border:1px solid var(--line);border-radius:18px;padding:22px;box-shadow:var(--shadow)}
+.union-hub-card .union-posts-grid,.union-hub-card .union-media-grid{display:grid;grid-template-columns:1fr;gap:12px}
+.union-hub-card .union-media-card img,.union-hub-card .union-media-card video{width:100%;max-height:290px;object-fit:cover;border-radius:12px;background:#0b2034}
+.union-hub-card .union-post-card{padding:17px;border-radius:13px}
+.union-hub-card .union-post-card h4{margin:0;color:var(--navy)}
+.union-hub-card .union-post-card p{line-height:1.9;color:var(--muted);font-size:12px}
+.union-hub-card .union-post-card time{font-size:10px;color:#a77b2b}
+@media(max-width:700px){.union-hero-refined{flex-direction:column;text-align:center;padding:48px 22px}.union-emblem-upload{min-width:0;width:100%;min-height:270px}.union-member-group{padding:18px 13px;margin-top:28px}.union-hub-grid{grid-template-columns:1fr}.union-hub-card{padding:17px}.union-year-motto{font-size:19px!important}}
