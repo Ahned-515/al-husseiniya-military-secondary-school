@@ -1434,7 +1434,7 @@
       classSelect.replaceChildren(new Option("اختر الفصل",""));
       availableClasses.filter(item=>item.grade===selectedGrade).forEach(item=>classSelect.add(new Option(item.class_name,item.class_name)));
     };
-    gradeSelect.addEventListener("change",updateClassOptions);
+    gradeSelect.addEventListener("change",()=>{updateClassOptions();rosterBox.replaceChildren();});
     if(grades.length){gradeSelect.value=grades[0];updateClassOptions();}
     else status.textContent="لا توجد فصول بها طلاب معتمدون ومسموح لحسابك بمتابعتها. اطلب من المسؤول الرئيسي تحديد الفصول.";
     const renderRoster=async()=>{
