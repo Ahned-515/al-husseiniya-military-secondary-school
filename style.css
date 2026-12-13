@@ -1748,3 +1748,7 @@ body.dark .teacher-category-btn.active{background:#d4ad60;color:#102b46;border-c
 .union-hub-card .union-post-card p{line-height:1.9;color:var(--muted);font-size:12px}
 .union-hub-card .union-post-card time{font-size:10px;color:#a77b2b}
 @media(max-width:700px){.union-hero-refined{flex-direction:column;text-align:center;padding:48px 22px}.union-emblem-upload{min-width:0;width:100%;min-height:270px}.union-member-group{padding:18px 13px;margin-top:28px}.union-hub-grid{grid-template-columns:1fr}.union-hub-card{padding:17px}.union-year-motto{font-size:19px!important}}
+
+.union-committee-group{padding:16px;margin:12px 0;border:1px solid var(--line);border-radius:15px;background:var(--paper)}
+.union-committee-group>h4{margin:0 0 14px;color:var(--navy);font-size:16px}
+.union-committee-group .union-public-grid{grid-template-columns:repeat(auto-fit,minmax(190px,1fr))}
