@@ -94,7 +94,7 @@
     if (isSchoolStaff) {
       document.querySelectorAll(".overview-shortcuts").forEach(node=>node.hidden=true);
       $("comingGrid").hidden=true;
-      const staffViewPermissions = {news:"news",gallery:"gallery",teachers:"teachers",content:"content",timetable:"timetable",events:"events",library:"library",notifications:"notifications",messages:"messages"};
+      const staffViewPermissions = {news:"news",gallery:"gallery",teachers:"teachers",content:"content",timetable:"timetable",events:"events",library:"library",notifications:"notifications",messages:"messages",attendance:"attendance"};
       const allowed = new Set(["overview", ...Object.entries(staffViewPermissions).filter(([view,key])=>staffPermissions().includes(key)).map(([view])=>view)]);
       if(staffPermissions().includes("stats")) allowed.add("stats");
       document.querySelectorAll(".side-link[data-view]").forEach(node => {
@@ -1392,18 +1392,127 @@
     modulePanel.insertBefore(panel,moduleForm);
   }
 
+  async function attendanceRequest(payload) {
+    const {data,error}=await client.functions.invoke("manage-school-attendance",{body:payload});
+    if(error)throw new Error(data?.error||error.message||"تعذر الاتصال بخدمة الحضور.");
+    if(data?.error)throw new Error(data.error);
+    return data||{};
+  }
+
+  async function loadAttendanceManager() {
+    moduleForm.classList.add("attendance-manager-form");
+    moduleForm.hidden=false;
+    moduleForm.replaceChildren();
+    moduleList.replaceChildren(el("div","empty-state","اختر الفصل والتاريخ ثم اضغط تحميل الكشف."));
+    const title=el("h3","form-subtitle","كشف الحضور اليومي");
+    const intro=el("p","attendance-intro","حدد الفصل والتاريخ، ثم راجع حالة كل طالب قبل إرسال الكشف إلى الإدارة للاعتماد.");
+    const controls=el("div","attendance-controls");
+    const gradeWrap=el("label","attendance-field","الصف الدراسي");
+    const gradeSelect=document.createElement("select");gradeSelect.required=true;
+    const classWrap=el("label","attendance-field","الفصل");
+    const classSelect=document.createElement("select");classSelect.required=true;
+    const dateWrap=el("label","attendance-field","تاريخ الكشف");
+    const dateInput=document.createElement("input");dateInput.type="date";dateInput.required=true;
+    dateInput.value=new Intl.DateTimeFormat("en-CA",{timeZone:"Africa/Cairo",year:"numeric",month:"2-digit",day:"2-digit"}).format(new Date());
+    gradeWrap.append(gradeSelect);classWrap.append(classSelect);dateWrap.append(dateInput);
+    controls.append(gradeWrap,classWrap,dateWrap);
+    const loadButton=el("button","primary-btn","تحميل كشف الفصل");loadButton.type="button";
+    const actions=el("div","form-actions");actions.append(loadButton);
+    const status=el("div","status attendance-status");status.setAttribute("role","status");
+    const rosterBox=el("div","attendance-roster");
+    moduleForm.append(title,intro,controls,actions,status,rosterBox);
+    let availableClasses=[];
+    try{
+      const result=await attendanceRequest({action:"classes"});
+      availableClasses=Array.isArray(result.classes)?result.classes:[];
+    }catch(error){status.textContent=error.message;return;}
+    const grades=[...new Set(availableClasses.map(item=>item.grade))];
+    gradeSelect.replaceChildren(new Option("اختر الصف الدراسي",""));
+    grades.forEach(grade=>gradeSelect.add(new Option(grade,grade)));
+    const updateClassOptions=()=>{
+      const selectedGrade=gradeSelect.value;
+      classSelect.replaceChildren(new Option("اختر الفصل",""));
+      availableClasses.filter(item=>item.grade===selectedGrade).forEach(item=>classSelect.add(new Option(item.class_name,item.class_name)));
+    };
+    gradeSelect.addEventListener("change",updateClassOptions);
+    if(grades.length){gradeSelect.value=grades[0];updateClassOptions();}
+    else status.textContent="لا توجد فصول بها طلاب معتمدون ومسموح لحسابك بمتابعتها. اطلب من المسؤول الرئيسي تحديد الفصول.";
+    const renderRoster=async()=>{
+      const grade=gradeSelect.value,className=classSelect.value,date=dateInput.value;
+      if(!grade||!className||!date){status.textContent="اختر الصف والفصل والتاريخ أولًا.";return;}
+      loadButton.disabled=true;status.textContent="جارٍ تحميل كشف الطلاب وسجلات اليوم…";rosterBox.replaceChildren();
+      try{
+        const [rosterResult,recordsResult]=await Promise.all([
+          attendanceRequest({action:"roster",grade,class_name:className}),
+          attendanceRequest({action:"records",grade,class_name:className,attendance_date:date})
+        ]);
+        const students=Array.isArray(rosterResult.students)?rosterResult.students:[];
+        const records=Array.isArray(recordsResult.records)?recordsResult.records:[];
+        if(!students.length){status.textContent="لا يوجد طلاب معتمدون في هذا الفصل.";return;}
+        const recordMap=new Map(records.map(item=>[item.student_id,item]));
+        const approved=records.some(item=>item.approval_status==="approved");
+        const pending=records.filter(item=>item.approval_status==="pending");
+        const rejected=records.filter(item=>item.approval_status==="rejected");
+        const summary=el("div","attendance-summary");
+        summary.append(el("span","","عدد الطلاب: "+students.length),el("span","","مسجل: "+records.length),el("span","","بانتظار الاعتماد: "+pending.length),el("span","","معتمد: "+records.filter(item=>item.approval_status==="approved").length));
+        rosterBox.append(summary);
+        const list=el("div","attendance-student-list"),statusOptions=[["present","حاضر"],["late","متأخر"],["absent","غائب"],["excused","غياب بعذر"]];
+        const controlsByStudent=new Map();
+        students.forEach(student=>{
+          const existing=recordMap.get(student.id),row=el("article","attendance-student-row"),identity=el("div","attendance-student-identity");
+          identity.append(el("b","",student.display_name||"طالب بدون اسم"),el("small","","رقم الجلوس: "+(student.seat_number||"—")));
+          const state=document.createElement("select");state.className="attendance-status-select";
+          statusOptions.forEach(([value,label])=>state.add(new Option(label,value)));
+          state.value=existing?.status||"present";
+          const notes=document.createElement("input");notes.className="attendance-notes-input";notes.type="text";notes.maxLength=500;notes.placeholder="ملاحظة اختيارية";notes.value=existing?.notes||"";
+          state.disabled=approved;notes.disabled=approved;row.append(identity,state,notes);list.append(row);controlsByStudent.set(student.id,{state,notes});
+        });
+        rosterBox.append(list);
+        const footer=el("div","attendance-submit-row");
+        if(approved)footer.append(el("p","attendance-locked-note","هذا الكشف معتمد بالفعل ولا يمكن تعديله من شاشة التسجيل."));
+        else{
+          const save=el("button","primary-btn","حفظ الكشف وإرساله للاعتماد");save.type="button";
+          save.addEventListener("click",async()=>{
+            const entries=students.map(student=>{const fields=controlsByStudent.get(student.id);return {student_id:student.id,status:fields.state.value,notes:fields.notes.value.trim()};});
+            save.disabled=true;
+            try{const result=await attendanceRequest({action:"save_batch",grade,class_name:className,attendance_date:date,entries});status.textContent=result.message||"تم إرسال الكشف للاعتماد.";await renderRoster();}
+            catch(error){status.textContent=error.message;save.disabled=false;}
+          });
+          footer.append(save);
+        }
+        if(isMainAdmin&&pending.length){
+          const approve=el("button","secondary-btn","اعتماد الكشف وإظهاره لولي الأمر");approve.type="button";
+          approve.addEventListener("click",async()=>{
+            if(!confirm("هل راجعت الكشف وتريد اعتماده وإظهاره للطلاب وأولياء الأمور؟"))return;
+            approve.disabled=true;
+            try{const result=await attendanceRequest({action:"approve_batch",grade,class_name:className,attendance_date:date});status.textContent=result.message||"تم اعتماد الكشف.";await renderRoster();}
+            catch(error){status.textContent=error.message;approve.disabled=false;}
+          });
+          footer.append(approve);
+        }
+        if(rejected.length)footer.append(el("p","attendance-locked-note","يوجد "+rejected.length+" سجل مرفوض؛ راجع الإدارة لتصحيحه."));
+        rosterBox.append(footer);
+        status.textContent=approved?"تم تحميل الكشف المعتمد.":pending.length?"تم تحميل كشف محفوظ بانتظار اعتماد الإدارة.":records.length?"تم تحميل السجلات الحالية. يمكنك تعديل الحالات ثم إعادة الحفظ.":"تم تحميل كشف الفصل. الحالات تبدأ افتراضيًا على «حاضر»؛ راجعها قبل الحفظ.";
+      }catch(error){status.textContent=error.message;}
+      finally{loadButton.disabled=false;}
+    };
+    loadButton.addEventListener("click",renderRoster);
+    classSelect.addEventListener("change",()=>rosterBox.replaceChildren());
+    dateInput.addEventListener("change",()=>rosterBox.replaceChildren());
+  }
+
   async function loadModule(view) {
     if (!client || !currentUser) return;
     if (view === "serviceRequests" && !isMainAdmin) {
       moduleMessage("طلبات الخدمات متاحة للمدير الأساسي فقط.",true);
       return;
     }
-    const staffModulePermissions = {teachers:"teachers",messages:"messages",content:"content",timetable:"timetable",events:"events",library:"library",notifications:"notifications"};
+    const staffModulePermissions = {teachers:"teachers",messages:"messages",content:"content",timetable:"timetable",events:"events",library:"library",notifications:"notifications",attendance:"attendance"};
     if (isSchoolStaff && staffModulePermissions[view] && !staffPermissions().includes(staffModulePermissions[view])) {
       moduleMessage("هذا القسم غير متاح لصلاحيات حسابك.",true);
       return;
     }
-    if (isSchoolStaff && !["content","timetable","events","library","notifications","teachers","messages"].includes(view) && !["stats","news","gallery"].includes(view)) return;
+    if (isSchoolStaff && !["content","timetable","events","library","notifications","teachers","messages","attendance"].includes(view) && !["stats","news","gallery"].includes(view)) return;
     modulePanel.hidden = false;
     $("welcomeCard").hidden = true;
     $("statsGrid").hidden = true;
@@ -1414,6 +1523,7 @@
     $("moduleEyebrow").textContent = "إدارة البوابة المدرسية";
     moduleList.replaceChildren(el("div","empty-state","جارٍ تحميل البيانات…"));
     moduleForm.replaceChildren();
+    moduleForm.classList.remove("attendance-manager-form");
     moduleForm.dataset.editId = "";
     moduleForm.dataset.oldStoragePath = "";
     moduleForm.hidden = true;
@@ -1432,6 +1542,7 @@
     if (view === "developer") return loadDeveloperModule();
     if (view === "settings") return loadSettingsModule();
     if (view === "serviceRequests") return loadServiceRequestsModule();
+    if (view === "attendance") return loadAttendanceManager();
     const def = moduleDefs[view];
     if (!def) return;
     let users = [];
@@ -2220,6 +2331,9 @@
     box.replaceChildren();
     if(!data.length){box.textContent="لا توجد حسابات مساعدة حتى الآن.";return;}
     const permissionLabels={news:"الأخبار والإعلانات",gallery:"معرض الصور",teachers:"القيادات وهيئة التدريس",union:"اتحاد الطلاب",stats:"الإحصائيات",content:"محتوى الموقع",timetable:"الجداول الدراسية",events:"الامتحانات والفعاليات",library:"المكتبة التعليمية",notifications:"مركز الإشعارات",messages:"الشكاوى والمقترحات"};
+    let attendanceClassOptions=[];
+    try{const classResponse=await client.functions.invoke("manage-school-attendance",{body:{action:"classes"}});attendanceClassOptions=classResponse.data?.classes||[];}catch{}
+
     data.forEach(item=>{
       const row=el("article","news-item staff-account-card");
       const info=el("div");
@@ -2233,6 +2347,11 @@
         const caption=document.createElement("span");caption.textContent=label;
         wrapper.append(input,caption);permissionsBox.append(wrapper);
       });
+      const classScope=document.createElement("label");classScope.className="staff-attendance-scope";classScope.append(el("span","","الفصول المسموح بها عند تفعيل صلاحية الحضور"));
+      const classSelect=document.createElement("select");classSelect.multiple=true;classSelect.size=Math.min(6,Math.max(3,attendanceClassOptions.length));classSelect.className="staff-attendance-class-select";
+      attendanceClassOptions.forEach(entry=>{const option=new Option(entry.grade+" — "+entry.class_name,entry.key);option.selected=Array.isArray(item.permissions?.attendance_classes)&&item.permissions.attendance_classes.includes(entry.key);classSelect.add(option);});
+      classScope.append(classSelect,el("small","","يمكن اختيار أكثر من فصل بالضغط المطوّل على الهاتف."));permissionsBox.append(classScope);
+
       const actions=el("div","staff-account-actions");
       const save=el("button","secondary-btn","حفظ الصلاحيات");save.type="button";
       save.addEventListener("click",async()=>{
@@ -2240,7 +2359,8 @@
         if(!selected.length){alert("يجب اختيار صلاحية واحدة على الأقل. لإيقاف الحساب استخدم زر إيقاف الحساب.");return;}
         if(!confirm("حفظ الصلاحيات المحددة لهذا المسؤول؟"))return;
         save.disabled=true;
-        const {data:answer,error:saveError}=await client.functions.invoke("manage-school-staff",{body:{action:"permissions",username:item.username,permissions:selected}});
+        const attendance_classes=[...classSelect.selectedOptions].map(option=>option.value);
+        const {data:answer,error:saveError}=await client.functions.invoke("manage-school-staff",{body:{action:"permissions",username:item.username,permissions:selected,attendance_classes:selected.includes("attendance")?attendance_classes:[]}});
         save.disabled=false;
         if(saveError){alert(answer?.error||saveError.message);return;}
         alert(answer?.message||"تم حفظ الصلاحيات.");
