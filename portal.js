@@ -178,7 +178,7 @@
       studentIds=(links||[]).map(link=>link.student_id);
     }
     if(!studentIds.length){target.textContent=currentProfile.role==="guardian"?"لا توجد حسابات طلاب مرتبطة ومعتمدة لعرض الحضور.":"لا يوجد سجل حضور لحسابك حتى الآن.";return;}
-    const {data,error}=await client.from("school_attendance").select("attendance_date,status,notes").in("student_id",studentIds).order("attendance_date",{ascending:false}).limit(60);
+    const {data,error}=await client.from("school_attendance").select("attendance_date,status,notes").eq("approval_status","approved").in("student_id",studentIds).order("attendance_date",{ascending:false}).limit(60);
     if(error){target.textContent="تعذر تحميل سجل الحضور.";return;}
     if(!data?.length){target.textContent="لا يوجد سجل حضور لحسابك حتى الآن.";return;}
     data.forEach(item=>{const row=document.createElement("article");row.className="portal-message-card";const b=document.createElement("b");b.textContent=item.attendance_date;const p=document.createElement("p");p.textContent=({present:"حاضر",absent:"غائب",late:"متأخر",excused:"غياب بعذر"}[item.status]||item.status)+(item.notes?" • "+item.notes:"");row.append(b,p);target.append(row);});
