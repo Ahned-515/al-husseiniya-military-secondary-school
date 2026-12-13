@@ -76,7 +76,14 @@ document.addEventListener("DOMContentLoaded",async()=>{
    empty(grids.supervisors,"لم تُضف أسماء المشرفين بعد. يمكن إضافتهم من لوحة الإدارة.");
    empty(grids.leadership,"سيظهر الأمين والأمين المساعد بعد نشر بياناتهما.");
    empty(grids.committees,"لم تُنشر بيانات اللجان بعد.");
-   Object.entries(groups).forEach(([key,items])=>{if(items.length){grids[key].replaceChildren(...items.map(renderMember));}});
+   if(groups.supervisors.length)grids.supervisors.replaceChildren(...groups.supervisors.map(renderMember));
+   if(groups.leadership.length)grids.leadership.replaceChildren(...groups.leadership.map(renderMember));
+   if(groups.committees.length){
+     const byCommittee=new Map();
+     groups.committees.forEach(item=>{const label=item.committee||"لجنة غير محددة";if(!byCommittee.has(label))byCommittee.set(label,[]);byCommittee.get(label).push(item);});
+     grids.committees.replaceChildren();
+     byCommittee.forEach((items,label)=>{const group=node("section","union-committee-group");group.append(node("h4","",label));const cards=node("div","union-public-grid");cards.append(...items.map(renderMember));group.append(cards);grids.committees.append(group);});
+   }
  }
  const [postResult,mediaResult]=await Promise.all([
   db.from("school_union_posts").select("post_type,title,body,created_at").eq("is_published",true).order("created_at",{ascending:false}).limit(40),
