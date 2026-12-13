@@ -2330,7 +2330,7 @@
     const data=allAccounts.filter(item=>!item.is_main_admin);
     box.replaceChildren();
     if(!data.length){box.textContent="لا توجد حسابات مساعدة حتى الآن.";return;}
-    const permissionLabels={news:"الأخبار والإعلانات",gallery:"معرض الصور",teachers:"القيادات وهيئة التدريس",union:"اتحاد الطلاب",stats:"الإحصائيات",content:"محتوى الموقع",timetable:"الجداول الدراسية",events:"الامتحانات والفعاليات",library:"المكتبة التعليمية",notifications:"مركز الإشعارات",messages:"الشكاوى والمقترحات"};
+    const permissionLabels={news:"الأخبار والإعلانات",gallery:"معرض الصور",teachers:"القيادات وهيئة التدريس",union:"اتحاد الطلاب",stats:"الإحصائيات",content:"محتوى الموقع",timetable:"الجداول الدراسية",events:"الامتحانات والفعاليات",library:"المكتبة التعليمية",notifications:"مركز الإشعارات",messages:"الشكاوى والمقترحات",attendance:"الحضور والغياب"};
     let attendanceClassOptions=[];
     try{const classResponse=await client.functions.invoke("manage-school-attendance",{body:{action:"classes"}});attendanceClassOptions=classResponse.data?.classes||[];}catch{}
 
