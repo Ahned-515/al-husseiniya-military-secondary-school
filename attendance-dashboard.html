@@ -1,0 +1,68 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex,nofollow">
+<meta name="theme-color" content="#102b46">
+<title>معاينة لوحة الغياب | مدرسة الحسينية الثانوية العسكرية</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="attendance-dashboard.css">
+</head>
+<body>
+<header class="app-header">
+  <a class="school-brand" href="index.html"><span class="brand-mark">هـ</span><span><b>مدرسة الحسينية الثانوية العسكرية</b><small>انضباط • وطن • علم</small></span></a>
+  <div class="header-actions"><span class="year-pill">2026 / 2027</span><a class="back-link" href="admin.html">العودة للإدارة</a></div>
+</header>
+<div class="preview-banner"><b>وضع المعاينة التصميمية</b><span>هذه واجهة تجريبية للعرض فقط؛ لا تسجل حضورًا ولا تتصل ببيانات الطلاب أو قاعدة البيانات.</span></div>
+<main class="dashboard">
+  <section class="welcome">
+    <div><span class="eyebrow">نظام إدارة الحضور والغياب</span><h1>لوحة مسؤول الغياب</h1><p>متابعة تسجيل الكشوف اليومية للفصول الدراسية وتسليمها للإدارة.</p></div>
+    <div class="welcome-icon" aria-hidden="true">📋</div>
+  </section>
+  <section class="status-strip">
+    <div><span class="status-dot"></span><div><small>حالة النظام في المعاينة</small><b>مغلق خارج موعد التسجيل</b></div></div>
+    <div><small>موعد فتح التسجيل</small><b>7:15 صباحًا</b></div>
+    <div><small>موعد الإغلاق</small><b>8:30 صباحًا</b></div>
+    <div><small>الموعد القادم</small><b>حسب يوم الدراسة</b></div>
+  </section>
+  <section class="metrics" aria-label="ملخص الكشوف">
+    <article class="metric"><span class="metric-icon">🏫</span><div><small>إجمالي الفصول</small><strong>25</strong></div></article>
+    <article class="metric"><span class="metric-icon">✅</span><div><small>تم التسليم</small><strong>0</strong></div></article>
+    <article class="metric"><span class="metric-icon">✍️</span><div><small>جارٍ التسجيل</small><strong>0</strong></div></article>
+    <article class="metric"><span class="metric-icon">⏳</span><div><small>لم يبدأ / لم يُسلّم</small><strong>25</strong></div></article>
+  </section>
+  <section class="panel">
+    <div class="section-heading"><div><span class="eyebrow">متابعة الفصول</span><h2>كشوف الغياب اليومية</h2><p>كل فصل له كشف مستقل. ستظهر الحالة الفعلية بعد ربط النظام واعتماد قوائم الطلاب.</p></div><span class="progress-pill">0 من 25 تم تسليمها</span></div>
+    <div class="progress-track"><span></span></div>
+    <div class="grade-heading"><span>الصف الأول الثانوي</span><small>12 فصلًا</small></div>
+    <div class="class-grid" id="firstGrade"></div>
+    <div class="grade-heading second"><span>الصف الثاني الثانوي</span><small>13 فصلًا</small></div>
+    <div class="class-grid" id="secondGrade"></div>
+  </section>
+  <section class="lower-grid">
+    <article class="panel quick-panel"><div class="section-heading"><div><span class="eyebrow">الوصول السريع</span><h2>أقسام لوحة الغياب</h2></div></div>
+      <div class="quick-links">
+        <div><i>📋</i><span><b>الغياب اليومي</b><small>تسجيل ومتابعة الكشوف</small></span></div>
+        <div><i>👨‍🎓</i><span><b>سجلات الطلاب</b><small>سجل الحضور والغياب</small></span></div>
+        <div><i>📊</i><span><b>الإحصائيات</b><small>مؤشرات الفصول والصفوف</small></span></div>
+        <div><i>📑</i><span><b>التقارير والأرشيف</b><small>تقارير يومية وأسبوعية وشهرية</small></span></div>
+        <div><i>✏️</i><span><b>طلبات التصحيح</b><small>متابعة الطلبات</small></span></div>
+        <div><i>💬</i><span><b>مراسلة المدير</b><small>التواصل الإداري الداخلي</small></span></div>
+      </div>
+    </article>
+    <article class="panel notices-panel"><div class="section-heading"><div><span class="eyebrow">التنبيهات</span><h2>مركز التنبيهات</h2></div><span class="notice-count">0</span></div>
+      <div class="empty-notice"><span>🔔</span><b>لا توجد تنبيهات في المعاينة</b><small>ستظهر هنا تنبيهات مواعيد التسجيل والكشوف غير المسلّمة بعد تفعيل النظام.</small></div>
+    </article>
+  </section>
+  <footer class="dashboard-footer">واجهة معاينة فقط — لا تحتوي على بيانات طلاب فعلية ولا تنفذ إجراءات إدارية.</footer>
+</main>
+<script>
+const makeClass=(name)=>'<article class="class-card"><div class="class-symbol">📘</div><div class="class-info"><b>فصل '+name+'</b><small>لم يبدأ التسجيل</small></div><span class="class-state">لم يبدأ</span></article>';
+document.getElementById('firstGrade').innerHTML=Array.from({length:12},(_,i)=>makeClass('1/'+(i+1))).join('');
+document.getElementById('secondGrade').innerHTML=Array.from({length:13},(_,i)=>makeClass('2/'+(i+1))).join('');
+</script>
+</body>
+</html>
