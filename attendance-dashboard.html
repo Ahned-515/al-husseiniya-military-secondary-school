@@ -60,7 +60,7 @@
   <footer class="dashboard-footer">واجهة معاينة فقط — لا تحتوي على بيانات طلاب فعلية ولا تنفذ إجراءات إدارية.</footer>
 </main>
 <script>
-const makeClass=(name)=>'<article class="class-card"><div class="class-symbol">📘</div><div class="class-info"><b>فصل '+name+'</b><small>لم يبدأ التسجيل</small></div><span class="class-state">لم يبدأ</span></article>';
+const makeClass=(name)=>'<a class="class-card" href="attendance-class-demo.html?class='+encodeURIComponent(name)+'" style="text-decoration:none;color:inherit"><div class="class-symbol">📘</div><div class="class-info"><b>فصل '+name+'</b><small>افتح الكشف التجريبي</small></div><span class="class-state">تجربة</span></a>';
 document.getElementById('firstGrade').innerHTML=Array.from({length:12},(_,i)=>makeClass('1/'+(i+1))).join('');
 document.getElementById('secondGrade').innerHTML=Array.from({length:13},(_,i)=>makeClass('2/'+(i+1))).join('');
 </script>
