@@ -10,7 +10,7 @@
 <link rel="stylesheet" href="portal.css?v=20261212-support-v1">
 </head>
 <body><div class="school-topline"><div class="school-topline-inner"><span>جمهورية مصر العربية</span><i></i><span>محافظة الشرقية</span><i></i><span>الإدارة التعليمية بالحسينية</span><b>العام الدراسي 2026 / 2027</b></div></div>
-<header class="portal-header"><a class="portal-brand" href="index.html"><span>هـ</span><div>مدرسة الحسينية الثانوية العسكرية<small>بوابة الطالب وولي الأمر والمعلم</small></div></a><div class="portal-header-actions"><a href="forum.html" class="back-link">المنتدى الطلابي</a><a href="index.html" class="back-link">العودة للموقع ←</a></div></header>
+<header class="portal-header"><a class="portal-brand" href="index.html"><span>هـ</span><div>مدرسة الحسينية الثانوية العسكرية<small>بوابة الطالب وولي الأمر والمعلم</small></div></a><div class="portal-header-actions"><a href="notifications-demo.html" class="back-link">🔔 مركز الإشعارات</a><a href="forum.html" class="back-link">المنتدى الطلابي</a><a href="index.html" class="back-link">العودة للموقع ←</a></div></header>
 <main class="portal-wrap">
 <section id="authArea" class="auth-grid">
 <div class="portal-intro"><span class="eyebrow">خدمات إلكترونية آمنة</span><h1>بوابتك المدرسية<br><em>في مكان واحد</em></h1><p>تابع نتائجك، وتواصل مع إدارة المدرسة، واستفد من الخدمات المتاحة لحسابك بعد اعتماد التسجيل.</p><ul><li>متابعة النتائج الدراسية</li><li>إرسال الشكاوى والمقترحات بسرية</li><li>ربط حساب ولي الأمر بأبنائه</li></ul></div>
@@ -28,7 +28,7 @@
 </section>
 <section id="dashboardArea" hidden>
 <div class="dashboard-heading"><div><span class="eyebrow">بوابة الخدمات</span><h1 id="welcomeName">أهلًا بك</h1><p id="profileSummary"></p></div><button id="portalLogout" class="secondary-btn" type="button">تسجيل الخروج</button></div>
-<section class="portal-panel" id="complaintNotificationsPanel"><h2>🔔 تنبيهات الشكاوى والمقترحات</h2><p>ستظهر هنا تحديثات الإدارة والردود على رسائلك.</p><div id="portalComplaintNotifications" class="portal-data"><p>جارٍ تحميل التنبيهات…</p></div></section>
+<section class="portal-panel" id="complaintNotificationsPanel"><h2>🔔 تنبيهات الشكاوى والمقترحات</h2><p><a href="notifications-demo.html">فتح مركز الإشعارات الكامل ←</a></p><p>ستظهر هنا تحديثات الإدارة والردود على رسائلك.</p><div id="portalComplaintNotifications" class="portal-data"><p>جارٍ تحميل التنبيهات…</p></div></section>
 <div id="pendingNotice" class="notice-card" hidden><b>طلبك قيد المراجعة</b><p>تم إنشاء حسابك بنجاح. ستتاح الخدمات بعد اعتماد الحساب من إدارة المدرسة.</p></div>
 <div id="approvedDashboard" hidden>
 <section id="guardianLinkPanel" class="portal-panel" hidden><h2>ربط حساب ولي الأمر بالطالب</h2><p>أدخل اسم الطالب ورقم جلوسه كما هما مسجلان لدى المدرسة. سيصل الطلب للإدارة للمراجعة.</p><form id="guardianLinkForm" class="portal-form"><label for="linkedStudentName">اسم الطالب بالكامل</label><input id="linkedStudentName" required minlength="4"><label for="linkedStudentSeat">رقم الجلوس</label><input id="linkedStudentSeat" required inputmode="numeric"><label for="relationship">صلة القرابة</label><select id="relationship"><option>الأب</option><option>الأم</option><option>ولي أمر</option></select><button class="primary-btn" type="submit">إرسال طلب الربط</button><div id="guardianLinkStatus" class="portal-status" role="status"></div></form><div id="guardianLinksList"></div></section>
