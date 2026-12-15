@@ -1436,7 +1436,7 @@
     };
     gradeSelect.addEventListener("change",()=>{updateClassOptions();rosterBox.replaceChildren();});
     if(grades.length){gradeSelect.value=grades[0];updateClassOptions();}
-    else status.textContent="لا توجد فصول بها طلاب معتمدون ومسموح لحسابك بمتابعتها. اطلب من المسؤول الرئيسي تحديد الفصول.";
+    else status.textContent="لا توجد فصول في كشف الطلاب المستقل أو لا توجد فصول مسموح بها لحسابك. اطلب من المسؤول الرئيسي مراجعة الصلاحيات.";
     const renderRoster=async()=>{
       const grade=gradeSelect.value,className=classSelect.value,date=dateInput.value;
       if(!grade||!className||!date){status.textContent="اختر الصف والفصل والتاريخ أولًا.";return;}
@@ -1448,7 +1448,7 @@
         ]);
         const students=Array.isArray(rosterResult.students)?rosterResult.students:[];
         const records=Array.isArray(recordsResult.records)?recordsResult.records:[];
-        if(!students.length){status.textContent="لا يوجد طلاب معتمدون في هذا الفصل.";return;}
+        if(!students.length){status.textContent="لا توجد أسماء مسجلة في كشف هذا الفصل حتى الآن.";return;}
         const recordMap=new Map(records.map(item=>[item.student_id,item]));
         const approved=records.some(item=>item.approval_status==="approved");
         const pending=records.filter(item=>item.approval_status==="pending");
@@ -1460,7 +1460,7 @@
         const controlsByStudent=new Map();
         students.forEach(student=>{
           const existing=recordMap.get(student.id),row=el("article","attendance-student-row"),identity=el("div","attendance-student-identity");
-          identity.append(el("b","",student.display_name||"طالب بدون اسم"),el("small","","رقم الجلوس: "+(student.seat_number||"—")));
+          identity.append(el("b","",student.display_name||"طالب بدون اسم"),el("small","","الترتيب في الكشف: "+(student.roster_order||"—")));
           const state=document.createElement("select");state.className="attendance-status-select";
           statusOptions.forEach(([value,label])=>state.add(new Option(label,value)));
           state.value=existing?.status||"present";
