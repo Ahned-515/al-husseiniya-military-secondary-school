@@ -136,6 +136,12 @@ Deno.serve(async (req: Request) => {
   }
 
   if (action === "save_batch") {
+    const cairoTime = new Intl.DateTimeFormat("en-GB", { timeZone: "Africa/Cairo", hour: "2-digit", minute: "2-digit", hourCycle: "h23" }).format(new Date());
+    const [hour, minute] = cairoTime.split(":").map(Number);
+    const currentMinute = hour * 60 + minute;
+    if (currentMinute < 7 * 60 + 15 || currentMinute >= 8 * 60 + 30) {
+      return reply({ error: "وقت تسجيل الحضور من 7:15 صباحًا حتى 8:30 صباحًا فقط بتوقيت القاهرة." }, 403);
+    }
     if (!Array.isArray(body.entries) || body.entries.length !== studentIds.length) {
       return reply({ error: "يجب تسجيل حالة كل طالب في الفصل قبل حفظ الكشف." }, 400);
     }
@@ -206,6 +212,9 @@ Deno.serve(async (req: Request) => {
   }
 
   if (action === "approve_batch") {
+    const { data: pendingSnapshot, error: snapshotError } = await admin.from("school_attendance")
+      .select("roster_student_id,status,notes").in("roster_student_id", studentIds).eq("attendance_date", attendanceDate).eq("approval_status", "pending");
+    if (snapshotError) return reply({ error: "تعذر تحميل نسخة الكشف قبل الاعتماد." }, 503);
     const { data: approvedRows, error: approveError } = await admin.from("school_attendance")
       .update({ approval_status: "approved", approved_by: actor.id, approved_at: new Date().toISOString(), reviewed_by: actor.id, reviewed_at: new Date().toISOString() })
       .in("roster_student_id", studentIds).eq("attendance_date", attendanceDate)
@@ -213,7 +222,7 @@ Deno.serve(async (req: Request) => {
       .select("id");
     if (approveError) return reply({ error: "تعذر اعتماد الكشف." }, 503);
     if (!approvedRows?.length) return reply({ error: "لا توجد سجلات معلقة للاعتماد في هذا الفصل وهذا التاريخ." }, 404);
-    const { error: auditError } = await admin.from("school_attendance_audit").insert({ grade, class_name: className, attendance_date: attendanceDate, action: "approved", reason: "", actor_id: actor.id, actor_role: "admin", records: approvedRows });
+    const { error: auditError } = await admin.from("school_attendance_audit").insert({ grade, class_name: className, attendance_date: attendanceDate, action: "approved", reason: "", actor_id: actor.id, actor_role: "admin", records: pendingSnapshot || [] });
     if (auditError) return reply({ error: "تم الاعتماد لكن تعذر تسجيل سجل المراجعة." }, 503);
     return reply({ message: "تم اعتماد كشف الحضور بنجاح.", approved_count: approvedRows.length });
   }
