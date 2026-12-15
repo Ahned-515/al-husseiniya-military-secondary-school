@@ -1450,6 +1450,7 @@
         const records=Array.isArray(recordsResult.records)?recordsResult.records:[];
         if(!students.length){status.textContent="لا توجد أسماء مسجلة في كشف هذا الفصل حتى الآن.";return;}
         const recordMap=new Map(records.map(item=>[item.student_id,item]));
+        const reviewReason=records.find(item=>item.review_reason)?.review_reason||"";
         const approved=records.some(item=>item.approval_status==="approved");
         const pending=records.filter(item=>item.approval_status==="pending");
         const rejected=records.filter(item=>item.approval_status==="rejected");
@@ -1490,8 +1491,17 @@
             catch(error){status.textContent=error.message;approve.disabled=false;}
           });
           footer.append(approve);
+          const returnBtn=el("button","delete-btn","إعادة الكشف للتصحيح");returnBtn.type="button";
+          returnBtn.addEventListener("click",async()=>{
+            const reason=prompt("اكتب سبب إعادة الكشف لمسؤول الغياب:");
+            if(reason===null||reason.trim().length<5)return alert("يجب كتابة سبب واضح لا يقل عن 5 أحرف.");
+            returnBtn.disabled=true;
+            try{const result=await attendanceRequest({action:"return_batch",grade,class_name:className,attendance_date:date,reason:reason.trim()});status.textContent=result.message||"تمت إعادة الكشف للتصحيح.";await renderRoster();}
+            catch(error){status.textContent=error.message;returnBtn.disabled=false;}
+          });
+          footer.append(returnBtn);
         }
-        if(rejected.length)footer.append(el("p","attendance-locked-note","يوجد "+rejected.length+" سجل مرفوض؛ راجع الإدارة لتصحيحه."));
+        if(rejected.length)footer.append(el("p","attendance-locked-note","أعاد المدير الكشف للتصحيح: "+(reviewReason||"راجع ملاحظات الإدارة")+". يمكنك تعديل الحالات ثم إعادة الإرسال."));
         rosterBox.append(footer);
         status.textContent=approved?"تم تحميل الكشف المعتمد.":pending.length?"تم تحميل كشف محفوظ بانتظار اعتماد الإدارة.":records.length?"تم تحميل السجلات الحالية. يمكنك تعديل الحالات ثم إعادة الحفظ.":"تم تحميل كشف الفصل. الحالات تبدأ افتراضيًا على «حاضر»؛ راجعها قبل الحفظ.";
       }catch(error){status.textContent=error.message;}
