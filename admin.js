@@ -1455,9 +1455,15 @@
         const pending=records.filter(item=>item.approval_status==="pending");
         const rejected=records.filter(item=>item.approval_status==="rejected");
         const locked=approved||pending.length>0;
-        const summary=el("div","attendance-summary");
-        summary.append(el("span","","عدد الطلاب: "+students.length),el("span","","مسجل: "+records.length),el("span","","بانتظار الاعتماد: "+pending.length),el("span","","معتمد: "+records.filter(item=>item.approval_status==="approved").length));
+        const summary=el("div","attendance-summary attendance-summary-color");
+        const approvedCount=records.filter(item=>item.approval_status==="approved").length;
+        const summaryItems=[["عدد الطلاب",students.length,"total"],["تم تسجيلهم",records.length,"recorded"],["بانتظار الاعتماد",pending.length,"pending"],["تم اعتمادهم",approvedCount,"approved"]];
+        summaryItems.forEach(([label,value,tone])=>{const card=el("div","attendance-stat attendance-stat-"+tone);card.append(el("small","",label),el("strong","",String(value)));summary.append(card);});
         rosterBox.append(summary);
+        const rosterTools=el("div","attendance-roster-tools");
+        const searchStudents=document.createElement("input");searchStudents.type="search";searchStudents.className="attendance-student-search";
+        searchStudents.placeholder="ابحث باسم الطالب داخل الفصل…";searchStudents.setAttribute("aria-label","البحث عن طالب في الكشف");
+        rosterTools.append(searchStudents);rosterBox.append(rosterTools);
         const list=el("div","attendance-student-list"),statusOptions=[["present","حاضر"],["late","متأخر"],["absent","غائب"],["excused","غياب بعذر"]];
         const controlsByStudent=new Map();
         students.forEach(student=>{
@@ -1466,10 +1472,12 @@
           const state=document.createElement("select");state.className="attendance-status-select";
           statusOptions.forEach(([value,label])=>state.add(new Option(label,value)));
           state.value=existing?.status||"present";
+          const paintState=()=>{state.dataset.state=state.value;row.dataset.attendanceState=state.value;};paintState();state.addEventListener("change",paintState);
           const notes=document.createElement("input");notes.className="attendance-notes-input";notes.type="text";notes.maxLength=500;notes.placeholder="ملاحظة اختيارية";notes.value=existing?.notes||"";
-          state.disabled=locked;notes.disabled=locked;row.append(identity,state,notes);list.append(row);controlsByStudent.set(student.id,{state,notes});
+          state.disabled=locked;notes.disabled=locked;row.append(identity,state,notes);list.append(row);controlsByStudent.set(student.id,{state,notes});row.dataset.studentName=(student.display_name||"").toLocaleLowerCase("ar");
         });
         rosterBox.append(list);
+        searchStudents.addEventListener("input",()=>{const query=searchStudents.value.trim().toLocaleLowerCase("ar");list.querySelectorAll(".attendance-student-row").forEach(row=>{row.hidden=query!==""&&!row.dataset.studentName.includes(query);});});
         const footer=el("div","attendance-submit-row");
         if(locked)footer.append(el("p","attendance-locked-note",approved?"هذا الكشف معتمد بالفعل ولا يمكن تعديله من شاشة التسجيل.":"تم إرسال الكشف إلى المدير وينتظر الاعتماد؛ تم قفل التعديل عليه."));
         else{
