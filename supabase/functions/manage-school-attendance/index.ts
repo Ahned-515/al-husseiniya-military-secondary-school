@@ -71,7 +71,7 @@ Deno.serve(async (req: Request) => {
   }
   if (action === "approve_batch" && !isMainAdmin) return reply({ error: "اعتماد كشوف الحضور متاح للمسؤول الرئيسي فقط." }, 403);
 
-  const { data: classRows, error: classError } = await admin.from("user_profiles")
+  const { data: classRows, error: classError } = await admin.from("school_student_roster")
     .select("grade,class_name")
     .eq("academic_year", "2026/2027")
     .limit(5000);
@@ -96,7 +96,7 @@ Deno.serve(async (req: Request) => {
   const key = classKey(grade, className);
   if (!grade || !className || !classMap.has(key)) return reply({ error: "هذا الفصل غير متاح لحسابك أو لا يحتوي على طلاب معتمدين." }, 403);
 
-  const { data: students, error: studentsError } = await admin.from("user_profiles")
+  const { data: students, error: studentsError } = await admin.from("school_student_roster")
     .select("id,student_name,roster_order,grade,class_name")
     .eq("academic_year", "2026/2027")
     .eq("grade", grade).eq("class_name", className)
@@ -120,7 +120,7 @@ Deno.serve(async (req: Request) => {
 
   if (action === "records") {
     const { data: rows, error: rowsError } = await admin.from("school_attendance")
-      .select("id,student_id,attendance_date,status,notes,approval_status,created_at,approved_at")
+      .select("id,student_id,roster_student_id,attendance_date,status,notes,approval_status,created_at,approved_at")
       .in("roster_student_id", studentIds).eq("attendance_date", attendanceDate)
       .order("created_at", { ascending: false });
     if (rowsError) return reply({ error: "تعذر تحميل سجل الحضور." }, 503);
