@@ -136,13 +136,7 @@ if ('IntersectionObserver' in window && !window.matchMedia('(prefers-reduced-mot
 // Load only approved public announcements from the school database.
 (async function loadPublishedSchoolNews() {
   const container = document.getElementById('newsList') || document.getElementById('homeNewsList');
-  if (!container || !window.supabase?.createClient ||
-      !window.SCHOOL_SUPABASE_URL || !window.SCHOOL_SUPABASE_ANON_KEY) return;
-
-  const client = window.supabase.createClient(
-    window.SCHOOL_SUPABASE_URL,
-    window.SCHOOL_SUPABASE_ANON_KEY
-  );
+  if (!container) return;
 
   const showMessage = (title, message) => {
     const box = document.createElement('div');
@@ -158,6 +152,30 @@ if ('IntersectionObserver' in window && !window.matchMedia('(prefers-reduced-mot
     box.append(icon, content);
     container.replaceChildren(box);
   };
+
+  if (!window.supabase?.createClient ||
+      !window.SCHOOL_SUPABASE_URL || !window.SCHOOL_SUPABASE_ANON_KEY) {
+    showMessage(
+      'الأخبار غير متاحة مؤقتًا',
+      'تعذر تهيئة خدمة الأخبار الآن. يرجى إعادة تحميل الصفحة بعد قليل.'
+    );
+    return;
+  }
+
+  let client;
+  try {
+    client = window.supabase.createClient(
+      window.SCHOOL_SUPABASE_URL,
+      window.SCHOOL_SUPABASE_ANON_KEY
+    );
+  } catch (initializationError) {
+    console.error('School news service could not be initialized:', initializationError);
+    showMessage(
+      'الأخبار غير متاحة مؤقتًا',
+      'حدثت مشكلة أثناء تشغيل خدمة الأخبار. يرجى المحاولة مرة أخرى لاحقًا.'
+    );
+    return;
+  }
 
   const { data, error } = await client
     .from('school_news')
