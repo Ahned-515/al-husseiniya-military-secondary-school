@@ -161,6 +161,9 @@ Deno.serve(async (req: Request) => {
     if ((existing || []).some((row) => row.approval_status === "approved")) {
       return reply({ error: "يوجد كشف معتمد لهذا اليوم. لا يمكن استبداله من شاشة التسجيل." }, 409);
     }
+    if ((existing || []).some((row) => row.approval_status === "pending")) {
+      return reply({ error: "تم إرسال هذا الكشف بالفعل وينتظر مراجعة المدير. تم قفل التعديل عليه." }, 409);
+    }
     const payload = [...submitted.values()].map((entry) => ({
       ...entry,
       student_id: null,
