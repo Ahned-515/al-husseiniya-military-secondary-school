@@ -1405,7 +1405,7 @@
     moduleForm.replaceChildren();
     moduleList.replaceChildren(el("div","empty-state","اختر الفصل والتاريخ ثم اضغط تحميل الكشف."));
     const title=el("h3","form-subtitle","كشف الحضور اليومي");
-    const intro=el("p","attendance-intro","حدد الفصل والتاريخ، ثم راجع حالة كل طالب قبل إرسال الكشف إلى الإدارة للاعتماد.");
+    const intro=el("p","attendance-intro","وقت تسجيل الحضور: من 7:15 صباحًا حتى 8:30 صباحًا. حدد الفصل والتاريخ، ثم راجع حالة كل طالب قبل إرسال الكشف إلى الإدارة للاعتماد.");
     const controls=el("div","attendance-controls");
     const gradeWrap=el("label","attendance-field","الصف الدراسي");
     const gradeSelect=document.createElement("select");gradeSelect.required=true;
