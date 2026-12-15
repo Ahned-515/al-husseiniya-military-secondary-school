@@ -67,3 +67,5 @@ footer{text-align:center;padding:25px;color:var(--muted);font-size:10px}footer s
 
 .portal-support-link{display:block;padding:8px 10px;border-radius:9px;background:#eff8f2;color:#176b3a;text-decoration:none;font-size:11px;font-weight:800;line-height:1.8}
 .portal-support-link:hover{background:#e2f2e7;text-decoration:underline}
+
+#studentIdentityPanel .portal-status{line-height:1.8}#studentIdentityPanel .primary-btn{margin-top:10px}
