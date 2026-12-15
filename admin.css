@@ -497,3 +497,41 @@ body.dark .overview-shortcut{background:#172a3c;color:var(--ink)}
 .staff-attendance-scope small{font-size:10px;color:var(--muted)}
 .staff-attendance-class-select{width:100%;min-height:100px;border:1px solid var(--line);border-radius:10px;padding:8px;background:var(--card);color:var(--ink);font:inherit}
 @media(max-width:650px){.attendance-controls{grid-template-columns:1fr}.attendance-student-row{grid-template-columns:1fr 1fr}.attendance-student-identity{grid-column:1/-1}.attendance-notes-input{grid-column:1/-1}.attendance-submit-row>*{width:100%}}
+
+
+/* Attendance dashboard visual refresh */
+#modulePanel:has(.attendance-manager-form){overflow:hidden;border:1px solid #dce6ef;background:linear-gradient(180deg,#f8fbff 0%,#fff 42%);box-shadow:0 18px 48px #102b4612}
+#modulePanel:has(.attendance-manager-form)>.panel-heading{padding:18px 20px;margin:-1px -1px 18px;background:linear-gradient(115deg,#102b46,#1b5273 72%,#267b82);color:#fff;border-radius:16px 16px 0 0}
+#modulePanel:has(.attendance-manager-form)>.panel-heading h2{color:#fff;font-size:22px}
+#modulePanel:has(.attendance-manager-form)>.panel-heading .eyebrow{color:#f0cf82}
+#modulePanel:has(.attendance-manager-form) .gallery-count{background:#ffffff20;color:#fff;border:1px solid #ffffff35;border-radius:30px;padding:7px 12px}
+.attendance-manager-form{padding:0 4px 12px}
+.attendance-manager-form>.form-subtitle{display:flex;align-items:center;gap:10px;color:#102b46;font-size:20px;font-weight:900;margin:8px 0 5px}
+.attendance-manager-form>.form-subtitle:before{content:"📋";display:grid;place-items:center;width:42px;height:42px;border-radius:13px;background:#e7f2fa;font-size:21px}
+.attendance-intro{padding:13px 16px;border:1px solid #d8e9f4;border-right:4px solid #2b8aa0;border-radius:12px;background:linear-gradient(100deg,#eff8fc,#f8fbff);color:#36566d}
+.attendance-controls{padding:15px;border:1px solid #e2eaf1;border-radius:15px;background:#fff;box-shadow:0 6px 20px #102b4608}
+.attendance-field select,.attendance-field input{border-color:#d5e0e9;background:#fbfdff}
+.attendance-field select:focus,.attendance-field input:focus,.attendance-student-search:focus{outline:3px solid #d9ecf4;border-color:#26859a}
+.attendance-summary-color{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px}
+.attendance-stat{display:grid;gap:4px;min-width:0;padding:13px 15px;border-radius:14px;border:1px solid transparent;box-shadow:0 5px 15px #102b4608}
+.attendance-stat small{font-size:11px;font-weight:800}.attendance-stat strong{font-size:25px;line-height:1.3}
+.attendance-stat-total{background:#edf4fb;border-color:#d6e5f3;color:#214e75}.attendance-stat-recorded{background:#eaf8f0;border-color:#ccebd8;color:#237047}
+.attendance-stat-pending{background:#fff6e5;border-color:#f4e2b7;color:#8a6218}.attendance-stat-approved{background:#f0edff;border-color:#ddd5ff;color:#59449b}
+.attendance-roster-tools{display:flex;gap:10px;margin:14px 0}
+.attendance-student-search{width:100%;min-height:44px;padding:10px 14px;border:1px solid #dbe4ec;border-radius:12px;background:#fff;font:inherit;font-size:14px}
+.attendance-student-row{border-color:#e0e8ef;background:linear-gradient(110deg,#fff,#fbfdff);transition:border-color .18s,box-shadow .18s}
+.attendance-student-row:hover{border-color:#b8d3e2;box-shadow:0 7px 18px #102b460c}.attendance-student-row[hidden]{display:none}
+.attendance-student-identity b{font-size:14px;color:#173a56}.attendance-student-identity small{color:#8192a2}
+.attendance-status-select{font-weight:800;border-width:1.5px}
+.attendance-status-select[data-state="present"]{background:#eaf8f0;border-color:#b9e4c9;color:#216b40}
+.attendance-status-select[data-state="absent"]{background:#fff0f0;border-color:#f0c4c4;color:#a33434}
+.attendance-status-select[data-state="late"]{background:#fff6e5;border-color:#f0d9a6;color:#8a6218}
+.attendance-status-select[data-state="excused"]{background:#f0edff;border-color:#d6cdfb;color:#5c4a9b}
+.attendance-notes-input{background:#f8fafc}
+.attendance-submit-row{padding:14px;border-radius:14px;background:#f2f6fa;border:1px solid #e1e9ef}
+.attendance-locked-note{padding:12px 14px;border-radius:11px;background:#fff6e5;border:1px solid #f0dfb8;color:#805d1b;line-height:1.8}
+.attendance-submit-row .primary-btn{background:linear-gradient(110deg,#176c54,#23966e);box-shadow:0 7px 17px #176c5426}
+.attendance-submit-row .secondary-btn{background:linear-gradient(110deg,#164b70,#247da0);color:#fff;border:0}
+.attendance-submit-row .delete-btn{background:#fff0f0;color:#a33434;border:1px solid #f0c4c4}
+.attendance-status{padding:11px 14px;border-radius:11px;background:#edf5fb;border:1px solid #d9e8f2;color:#245474;font-weight:800;line-height:1.8}
+@media(max-width:650px){.attendance-summary-color{grid-template-columns:repeat(2,minmax(0,1fr))}.attendance-stat{padding:11px}.attendance-stat strong{font-size:23px}#modulePanel:has(.attendance-manager-form)>.panel-heading{padding:15px;align-items:flex-start}.attendance-manager-form>.form-subtitle{font-size:18px}.attendance-student-row{padding:11px;border-radius:12px}}
