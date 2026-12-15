@@ -1453,6 +1453,7 @@
         const approved=records.some(item=>item.approval_status==="approved");
         const pending=records.filter(item=>item.approval_status==="pending");
         const rejected=records.filter(item=>item.approval_status==="rejected");
+        const locked=approved||pending.length>0;
         const summary=el("div","attendance-summary");
         summary.append(el("span","","عدد الطلاب: "+students.length),el("span","","مسجل: "+records.length),el("span","","بانتظار الاعتماد: "+pending.length),el("span","","معتمد: "+records.filter(item=>item.approval_status==="approved").length));
         rosterBox.append(summary);
@@ -1465,11 +1466,11 @@
           statusOptions.forEach(([value,label])=>state.add(new Option(label,value)));
           state.value=existing?.status||"present";
           const notes=document.createElement("input");notes.className="attendance-notes-input";notes.type="text";notes.maxLength=500;notes.placeholder="ملاحظة اختيارية";notes.value=existing?.notes||"";
-          state.disabled=approved;notes.disabled=approved;row.append(identity,state,notes);list.append(row);controlsByStudent.set(student.id,{state,notes});
+          state.disabled=locked;notes.disabled=locked;row.append(identity,state,notes);list.append(row);controlsByStudent.set(student.id,{state,notes});
         });
         rosterBox.append(list);
         const footer=el("div","attendance-submit-row");
-        if(approved)footer.append(el("p","attendance-locked-note","هذا الكشف معتمد بالفعل ولا يمكن تعديله من شاشة التسجيل."));
+        if(locked)footer.append(el("p","attendance-locked-note",approved?"هذا الكشف معتمد بالفعل ولا يمكن تعديله من شاشة التسجيل.":"تم إرسال الكشف إلى المدير وينتظر الاعتماد؛ تم قفل التعديل عليه."));
         else{
           const save=el("button","primary-btn","حفظ الكشف وإرساله للاعتماد");save.type="button";
           save.addEventListener("click",async()=>{
