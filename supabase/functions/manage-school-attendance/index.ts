@@ -73,8 +73,8 @@ Deno.serve(async (req: Request) => {
 
   const { data: classRows, error: classError } = await admin.from("user_profiles")
     .select("grade,class_name")
-    .eq("role", "student").eq("status", "approved")
-    .not("grade", "is", null).not("class_name", "is", null).limit(5000);
+    .eq("academic_year", "2026/2027")
+    .limit(5000);
   if (classError) return reply({ error: "تعذر تحميل الفصول الدراسية." }, 503);
 
   const classMap = new Map<string, { grade: string; class_name: string; key: string }>();
@@ -97,12 +97,19 @@ Deno.serve(async (req: Request) => {
   if (!grade || !className || !classMap.has(key)) return reply({ error: "هذا الفصل غير متاح لحسابك أو لا يحتوي على طلاب معتمدين." }, 403);
 
   const { data: students, error: studentsError } = await admin.from("user_profiles")
-    .select("id,display_name,seat_number,grade,class_name")
-    .eq("role", "student").eq("status", "approved")
+    .select("id,student_name,roster_order,grade,class_name")
+    .eq("academic_year", "2026/2027")
     .eq("grade", grade).eq("class_name", className)
-    .order("display_name").limit(500);
+    .order("roster_order").limit(500);
   if (studentsError) return reply({ error: "تعذر تحميل كشف الطلاب." }, 503);
-  const roster = students || [];
+  const roster = (students || []).map((student) => ({
+    id: student.id,
+    display_name: student.student_name,
+    seat_number: String(student.roster_order),
+    roster_order: student.roster_order,
+    grade: student.grade,
+    class_name: student.class_name
+  }));
   const studentIds = roster.map((student) => student.id);
 
   if (action === "roster") return reply({ students: roster });
@@ -114,15 +121,15 @@ Deno.serve(async (req: Request) => {
   if (action === "records") {
     const { data: rows, error: rowsError } = await admin.from("school_attendance")
       .select("id,student_id,attendance_date,status,notes,approval_status,created_at,approved_at")
-      .in("student_id", studentIds).eq("attendance_date", attendanceDate)
+      .in("roster_student_id", studentIds).eq("attendance_date", attendanceDate)
       .order("created_at", { ascending: false });
     if (rowsError) return reply({ error: "تعذر تحميل سجل الحضور." }, 503);
     const byId = new Map(roster.map((student) => [student.id, student]));
     return reply({
       records: (rows || []).map((row) => ({
         ...row,
-        student_name: byId.get(row.student_id)?.display_name || "طالب غير متاح",
-        seat_number: byId.get(row.student_id)?.seat_number || ""
+        student_name: byId.get(row.roster_student_id)?.display_name || "طالب غير متاح",
+        seat_number: byId.get(row.roster_student_id)?.seat_number || ""
       }))
     });
   }
@@ -132,14 +139,14 @@ Deno.serve(async (req: Request) => {
       return reply({ error: "يجب تسجيل حالة كل طالب في الفصل قبل حفظ الكشف." }, 400);
     }
     const validStatuses = new Set(["present", "late", "absent", "excused"]);
-    const submitted = new Map<string, { student_id: string; status: string; notes: string }>();
+    const submitted = new Map<string, { roster_student_id: string; status: string; notes: string }>();
     for (const entry of body.entries) {
       if (!entry || typeof entry.student_id !== "string" || !studentIds.includes(entry.student_id) ||
           !validStatuses.has(entry.status) || submitted.has(entry.student_id)) {
         return reply({ error: "توجد بيانات طالب أو حالة حضور غير صحيحة في الكشف." }, 400);
       }
       submitted.set(entry.student_id, {
-        student_id: entry.student_id,
+        roster_student_id: entry.student_id,
         status: entry.status,
         notes: String(entry.notes || "").trim().slice(0, 500)
       });
@@ -147,14 +154,15 @@ Deno.serve(async (req: Request) => {
     if (submitted.size !== studentIds.length) return reply({ error: "الكشف غير مكتمل؛ راجع جميع الطلاب." }, 400);
 
     const { data: existing, error: existingError } = await admin.from("school_attendance")
-      .select("student_id,approval_status")
-      .in("student_id", studentIds).eq("attendance_date", attendanceDate);
+      .select("roster_student_id,approval_status")
+      .in("roster_student_id", studentIds).eq("attendance_date", attendanceDate);
     if (existingError) return reply({ error: "تعذر التحقق من وجود كشف سابق." }, 503);
     if ((existing || []).some((row) => row.approval_status === "approved")) {
       return reply({ error: "يوجد كشف معتمد لهذا اليوم. لا يمكن استبداله من شاشة التسجيل." }, 409);
     }
     const payload = [...submitted.values()].map((entry) => ({
       ...entry,
+      student_id: null,
       attendance_date: attendanceDate,
       created_by: actor.id,
       approval_status: "pending",
@@ -162,7 +170,7 @@ Deno.serve(async (req: Request) => {
       approved_at: null
     }));
     const { error: saveError } = await admin.from("school_attendance")
-      .upsert(payload, { onConflict: "student_id,attendance_date" });
+      .upsert(payload, { onConflict: "roster_student_id,attendance_date" });
     if (saveError) return reply({ error: "تعذر حفظ كشف الحضور: " + saveError.message }, 503);
     return reply({ message: "تم حفظ الكشف وإرساله إلى الإدارة للمراجعة والاعتماد.", saved_count: payload.length });
   }
@@ -170,7 +178,7 @@ Deno.serve(async (req: Request) => {
   if (action === "approve_batch") {
     const { data: approvedRows, error: approveError } = await admin.from("school_attendance")
       .update({ approval_status: "approved", approved_by: actor.id, approved_at: new Date().toISOString() })
-      .in("student_id", studentIds).eq("attendance_date", attendanceDate)
+      .in("roster_student_id", studentIds).eq("attendance_date", attendanceDate)
       .eq("approval_status", "pending")
       .select("id");
     if (approveError) return reply({ error: "تعذر اعتماد الكشف." }, 503);
