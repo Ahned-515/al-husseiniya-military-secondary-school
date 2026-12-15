@@ -133,6 +133,8 @@
     }
     $("guardianLinkPanel").hidden=profile.role!=="guardian";
     $("teacherNotice").hidden=profile.role!=="teacher";
+    if(profile.role==="student")await loadStudentIdentityStatus();
+    else if($("studentIdentityPanel"))$("studentIdentityPanel").hidden=true;
     await Promise.all([loadResults(),loadComplaints(),loadAttendance(),loadServiceRequests(),loadComplaintNotifications()]);
     if(complaintNotificationTimer)clearInterval(complaintNotificationTimer);
     complaintNotificationTimer=setInterval(loadComplaintNotifications,60000);
@@ -168,6 +170,41 @@
     if(!data?.length){target.textContent="لا توجد نتائج منشورة مرتبطة بحسابك حتى الآن.";return;}
     data.forEach(item=>target.append(resultCard(item)));
   }
+
+  async function loadStudentIdentityStatus(){
+    const panel=$("studentIdentityPanel");
+    if(!panel||currentProfile?.role!=="student")return;
+    panel.hidden=false;
+    const status=$("studentIdentityStatus");
+    const button=$("requestStudentIdentityBtn");
+    button.hidden=true;
+    const {data,error}=await client.rpc("get_my_student_identity_status");
+    if(error){status.textContent="تعذر تحميل حالة ربط الهوية المدرسية.";return;}
+    if(data?.linked){
+      status.textContent="تم اعتماد هويتك المدرسية وربط حسابك بسجل المدرسة. سيظهر سجل الحضور المعتمد المرتبط بحسابك.";
+      return;
+    }
+    if(data?.request_status==="pending"){
+      status.textContent="تم إرسال طلب ربط هويتك إلى إدارة المدرسة، وهو قيد المراجعة. لن يظهر سجل الحضور قبل اعتماد الربط.";
+      return;
+    }
+    if(data?.request_status==="rejected"){
+      status.textContent="لم يتم اعتماد طلب الربط السابق. السبب: "+(data.review_reason||"يرجى مراجعة إدارة المدرسة.");
+      button.textContent="إعادة إرسال طلب الربط";
+    }else{
+      status.textContent="ارسل طلبًا لربط حسابك بسجلك المدرسي. ستراجع الإدارة الاسم والصف والفصل قبل إظهار أي بيانات.";
+      button.textContent="إرسال طلب ربط الهوية المدرسية";
+    }
+    button.hidden=false;
+  }
+  $("requestStudentIdentityBtn")?.addEventListener("click",async()=>{
+    const button=$("requestStudentIdentityBtn");
+    button.disabled=true;
+    const {data,error}=await client.rpc("submit_my_student_identity_request");
+    button.disabled=false;
+    if(error){$("studentIdentityStatus").textContent="تعذر إرسال الطلب: "+error.message;return;}
+    await loadStudentIdentityStatus();
+  });
   async function loadAttendance(){
     const target=$("portalAttendance");if(!target)return;target.replaceChildren();
     let studentIds=[];
