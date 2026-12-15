@@ -128,6 +128,7 @@ Deno.serve(async (req: Request) => {
     return reply({
       records: (rows || []).map((row) => ({
         ...row,
+        student_id: row.roster_student_id,
         student_name: byId.get(row.roster_student_id)?.display_name || "طالب غير متاح",
         seat_number: byId.get(row.roster_student_id)?.seat_number || ""
       }))
