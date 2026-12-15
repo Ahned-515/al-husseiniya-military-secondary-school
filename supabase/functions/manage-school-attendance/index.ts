@@ -28,7 +28,7 @@ Deno.serve(async (req: Request) => {
 
   let body: {
     action?: string; grade?: string; class_name?: string; attendance_date?: string;
-    entries?: { student_id: string; status: string; notes?: string }[];
+    entries?: { student_id: string; status: string; notes?: string }[]; reason?: string;
   };
   try { body = await req.json(); } catch { return reply({ error: "بيانات الطلب غير صحيحة." }, 400); }
 
@@ -66,10 +66,10 @@ Deno.serve(async (req: Request) => {
   }
 
   const action = String(body.action || "");
-  if (!["classes", "roster", "records", "save_batch", "approve_batch"].includes(action)) {
+  if (!["classes", "roster", "records", "save_batch", "approve_batch", "return_batch"].includes(action)) {
     return reply({ error: "الإجراء المطلوب غير مدعوم." }, 400);
   }
-  if (action === "approve_batch" && !isMainAdmin) return reply({ error: "اعتماد كشوف الحضور متاح للمسؤول الرئيسي فقط." }, 403);
+  if ((action === "approve_batch" || action === "return_batch") && !isMainAdmin) return reply({ error: "مراجعة واعتماد الكشوف متاحان للمدير فقط." }, 403);
 
   const { data: classRows, error: classError } = await admin.from("school_roster_classes")
     .select("grade,class_name")
@@ -120,7 +120,7 @@ Deno.serve(async (req: Request) => {
 
   if (action === "records") {
     const { data: rows, error: rowsError } = await admin.from("school_attendance")
-      .select("id,student_id,roster_student_id,attendance_date,status,notes,approval_status,created_at,approved_at")
+      .select("id,student_id,roster_student_id,attendance_date,status,notes,approval_status,created_at,approved_at,review_reason,reviewed_by,reviewed_at")
       .in("roster_student_id", studentIds).eq("attendance_date", attendanceDate)
       .order("created_at", { ascending: false });
     if (rowsError) return reply({ error: "تعذر تحميل سجل الحضور." }, 503);
@@ -164,6 +164,13 @@ Deno.serve(async (req: Request) => {
     if ((existing || []).some((row) => row.approval_status === "pending")) {
       return reply({ error: "تم إرسال هذا الكشف بالفعل وينتظر مراجعة المدير. تم قفل التعديل عليه." }, 409);
     }
+    const rejectedRows = (existing || []).filter((row) => row.approval_status === "rejected");
+    if (rejectedRows.length) {
+      const { data: prior, error: priorError } = await admin.from("school_attendance").select("roster_student_id,status,notes,review_reason").in("roster_student_id", studentIds).eq("attendance_date", attendanceDate);
+      if (priorError) return reply({ error: "تعذر حفظ سجل النسخة السابقة." }, 503);
+      const { error: auditError } = await admin.from("school_attendance_audit").insert({ grade, class_name: className, attendance_date: attendanceDate, action: "resubmitted", reason: "", actor_id: actor.id, actor_role: "school_staff", records: prior || [] });
+      if (auditError) return reply({ error: "تعذر تسجيل تاريخ التصحيح." }, 503);
+    }
     const payload = [...submitted.values()].map((entry) => ({
       ...entry,
       student_id: null,
@@ -171,7 +178,10 @@ Deno.serve(async (req: Request) => {
       created_by: actor.id,
       approval_status: "pending",
       approved_by: null,
-      approved_at: null
+      approved_at: null,
+      review_reason: null,
+      reviewed_by: null,
+      reviewed_at: null
     }));
     const { error: saveError } = await admin.from("school_attendance")
       .upsert(payload, { onConflict: "roster_student_id,attendance_date" });
@@ -179,14 +189,32 @@ Deno.serve(async (req: Request) => {
     return reply({ message: "تم حفظ الكشف وإرساله إلى الإدارة للمراجعة والاعتماد.", saved_count: payload.length });
   }
 
+  if (action === "return_batch") {
+    const reason = String(body.reason || "").trim().slice(0, 1000);
+    if (reason.length < 5) return reply({ error: "اكتب سبب الإعادة للتصحيح (5 أحرف على الأقل)." }, 400);
+    const { data: pendingRows, error: pendingError } = await admin.from("school_attendance")
+      .select("roster_student_id,status,notes").in("roster_student_id", studentIds).eq("attendance_date", attendanceDate).eq("approval_status", "pending");
+    if (pendingError) return reply({ error: "تعذر تحميل الكشف المعلق." }, 503);
+    if (!pendingRows?.length || pendingRows.length !== studentIds.length) return reply({ error: "لا يوجد كشف كامل معلق لإعادته للتصحيح." }, 409);
+    const { error: auditError } = await admin.from("school_attendance_audit").insert({ grade, class_name: className, attendance_date: attendanceDate, action: "returned_for_correction", reason, actor_id: actor.id, actor_role: "admin", records: pendingRows });
+    if (auditError) return reply({ error: "تعذر حفظ سجل المراجعة." }, 503);
+    const { data: returnedRows, error: returnError } = await admin.from("school_attendance")
+      .update({ approval_status: "rejected", review_reason: reason, reviewed_by: actor.id, reviewed_at: new Date().toISOString() })
+      .in("roster_student_id", studentIds).eq("attendance_date", attendanceDate).eq("approval_status", "pending").select("id");
+    if (returnError) return reply({ error: "تعذر إعادة الكشف للتصحيح." }, 503);
+    return reply({ message: "تمت إعادة الكشف لمسؤول الغياب مع تسجيل سبب التصحيح.", returned_count: returnedRows?.length || 0 });
+  }
+
   if (action === "approve_batch") {
     const { data: approvedRows, error: approveError } = await admin.from("school_attendance")
-      .update({ approval_status: "approved", approved_by: actor.id, approved_at: new Date().toISOString() })
+      .update({ approval_status: "approved", approved_by: actor.id, approved_at: new Date().toISOString(), reviewed_by: actor.id, reviewed_at: new Date().toISOString() })
       .in("roster_student_id", studentIds).eq("attendance_date", attendanceDate)
       .eq("approval_status", "pending")
       .select("id");
     if (approveError) return reply({ error: "تعذر اعتماد الكشف." }, 503);
     if (!approvedRows?.length) return reply({ error: "لا توجد سجلات معلقة للاعتماد في هذا الفصل وهذا التاريخ." }, 404);
+    const { error: auditError } = await admin.from("school_attendance_audit").insert({ grade, class_name: className, attendance_date: attendanceDate, action: "approved", reason: "", actor_id: actor.id, actor_role: "admin", records: approvedRows });
+    if (auditError) return reply({ error: "تم الاعتماد لكن تعذر تسجيل سجل المراجعة." }, 503);
     return reply({ message: "تم اعتماد كشف الحضور بنجاح.", approved_count: approvedRows.length });
   }
 
