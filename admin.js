@@ -1556,6 +1556,7 @@
     if (view === "forum") return loadForumModule();
     if (view === "sections") return loadSectionsModule();
     if (view === "resultFiles") return loadResultFilesModule();
+    if (view === "studentIdentity") return loadStudentIdentityModule();
     if (view === "users") return loadUsersModule();
     if (view === "messages") return loadMessagesModule();
     if (view === "developer") return loadDeveloperModule();
@@ -1745,6 +1746,117 @@
       moduleList.append(card);
     });
   }
+
+  async function loadStudentIdentityModule() {
+    if (!isMainAdmin) {
+      moduleList.replaceChildren(el("div","empty-state","ربط هويات الطلاب متاح للمدير الرئيسي فقط."));
+      return;
+    }
+    moduleForm.hidden = true;
+    moduleList.replaceChildren(el("div","empty-state","جارٍ تحميل طلبات ربط الهوية…"));
+    const {data:requests,error}=await client.rpc("admin_list_student_identity_requests");
+    if(error){
+      moduleList.replaceChildren(el("div","empty-state","تعذر تحميل طلبات ربط الهوية: "+error.message));
+      return;
+    }
+    const items=requests||[];
+    $("moduleCount").textContent=items.length+" طلب معلق";
+    moduleList.replaceChildren();
+    if(!items.length){
+      moduleList.append(el("div","empty-state","لا توجد طلبات ربط هوية معلقة حاليًا."));
+      return;
+    }
+    for(const request of items){
+      const card=el("article","module-card identity-request-card");
+      card.append(el("h3","",request.requested_name||"طلب ربط هوية"));
+      card.append(el("p","module-meta","الصف: "+request.grade+" • الفصل: "+request.class_name));
+      card.append(el("small","module-meta","تاريخ الطلب: "+new Date(request.created_at).toLocaleString("ar-EG")));
+      card.append(el("p","identity-review-warning","يجب مطابقة الاسم والفصل مع كشف المدرسة الأصلي يدويًا. لن يتم الربط تلقائيًا."));
+      const searchRow=el("div","identity-search-row");
+      const searchInput=el("input","identity-search-input");
+      searchInput.type="search";
+      searchInput.value=request.requested_name||"";
+      searchInput.maxLength=200;
+      searchInput.placeholder="ابحث في كشف الفصل";
+      const searchButton=el("button","secondary-btn","بحث");
+      searchButton.type="button";
+      searchRow.append(searchInput,searchButton);
+      card.append(searchRow);
+      const select=el("select","identity-candidate-select");
+      select.setAttribute("aria-label","اختر سجل الطالب المطابق");
+      const placeholder=document.createElement("option");
+      placeholder.value="";
+      placeholder.textContent="اختر سجل الطالب بعد المراجعة";
+      select.append(placeholder);
+      card.append(select);
+      const feedback=el("p","module-meta","اختر الاسم المطابق تمامًا من القائمة.");
+      card.append(feedback);
+      const actions=el("div","form-actions");
+      const approve=el("button","primary-btn","اعتماد الربط");
+      approve.type="button";
+      const reject=el("button","secondary-btn","رفض الطلب");
+      reject.type="button";
+      actions.append(approve,reject);
+      card.append(actions);
+      moduleList.append(card);
+
+      const searchCandidates=async()=>{
+        searchButton.disabled=true;
+        feedback.textContent="جارٍ البحث في كشف الفصل…";
+        select.replaceChildren();
+        const emptyOption=document.createElement("option");
+        emptyOption.value="";
+        emptyOption.textContent="اختر سجل الطالب بعد المراجعة";
+        select.append(emptyOption);
+        const {data:candidates,error:searchError}=await client.rpc("admin_search_student_roster",{
+          p_query:searchInput.value.trim(),
+          p_grade:request.grade,
+          p_class_name:request.class_name
+        });
+        searchButton.disabled=false;
+        if(searchError){feedback.textContent="تعذر البحث: "+searchError.message;return;}
+        if(!candidates?.length){feedback.textContent="لم تظهر نتائج. جرّب البحث بجزء من الاسم وتحقق من الصف والفصل.";return;}
+        candidates.forEach(candidate=>{
+          const option=document.createElement("option");
+          option.value=candidate.school_student_id;
+          option.textContent=candidate.student_name+" • "+candidate.grade+" • "+candidate.class_name+" • "+(candidate.identity_status==="confirmed"?"هوية معتمدة":"غير مرتبط");
+          select.append(option);
+        });
+        feedback.textContent="ظهرت "+candidates.length+" نتيجة. لا تعتمد إلا بعد المطابقة مع كشف المدرسة الأصلي.";
+      };
+      searchButton.addEventListener("click",searchCandidates);
+      await searchCandidates();
+      approve.addEventListener("click",async()=>{
+        if(!select.value)return alert("اختر سجل الطالب الصحيح أولًا.");
+        if(!confirm("هل تحققت من الاسم والصف والفصل بمراجعة كشف المدرسة الأصلي؟ سيتم ربط الحساب بالسجل المختار."))return;
+        approve.disabled=true;
+        const {data,error:reviewError}=await client.rpc("admin_review_student_identity_request",{
+          p_request_id:request.request_id,
+          p_school_student_id:select.value,
+          p_approve:true,
+          p_reason:null
+        });
+        approve.disabled=false;
+        if(reviewError||data?.success!==true){alert("تعذر اعتماد الربط: "+(reviewError?.message||"خطأ غير معروف"));return;}
+        await loadStudentIdentityModule();
+      });
+      reject.addEventListener("click",async()=>{
+        const reason=prompt("اكتب سبب رفض طلب ربط الهوية (5 أحرف على الأقل):");
+        if(!reason||reason.trim().length<5)return;
+        reject.disabled=true;
+        const {data,error:reviewError}=await client.rpc("admin_review_student_identity_request",{
+          p_request_id:request.request_id,
+          p_school_student_id:null,
+          p_approve:false,
+          p_reason:reason.trim()
+        });
+        reject.disabled=false;
+        if(reviewError||data?.success!==true){alert("تعذر رفض الطلب: "+(reviewError?.message||"خطأ غير معروف"));return;}
+        await loadStudentIdentityModule();
+      });
+    }
+  }
+
   async function loadUsersModule() {
     if (!isMainAdmin) {
       moduleList.replaceChildren(el("div","empty-state","إدارة حسابات المستخدمين متاحة للمدير الرئيسي فقط."));
@@ -2552,7 +2664,7 @@
       document.querySelectorAll(".side-link").forEach(item => item.classList.remove("active"));
       button.classList.add("active");
       const view = button.dataset.view;
-      const labels = {staffAccounts:"مراقبة وإدارة المسؤولين",activityLog:"غرفة المراقبة",overview:"لوحة الإدارة",notifications:"مركز الإشعارات",archive:"أرشيف الأنشطة العسكرية",attendance:"الحضور والغياب",honors:"لوحة شرف المتفوقين",homework:"الواجبات المدرسية",questions:"بنك الأسئلة",serviceRequests:"طلبات الخدمات",news:"الأخبار والإعلانات",gallery:"معرض الصور",content:"محتوى الموقع",timetable:"الجداول الدراسية",events:"الامتحانات والفعاليات",library:"المكتبة التعليمية",results:"نتائج الطلاب",resultFiles:"استيراد كشف الدرجات",forum:"إدارة المنتدى الطلابي",sections:"التحكم في ظهور الأقسام",teachers:"القيادات المدرسية",union:"اتحاد الطلاب",users:"المستخدمون",messages:"الشكاوى والمقترحات",developer:"قسم المطور",settings:"الإعدادات"};
+      const labels = {staffAccounts:"مراقبة وإدارة المسؤولين",activityLog:"غرفة المراقبة",overview:"لوحة الإدارة",notifications:"مركز الإشعارات",archive:"أرشيف الأنشطة العسكرية",attendance:"الحضور والغياب",honors:"لوحة شرف المتفوقين",homework:"الواجبات المدرسية",questions:"بنك الأسئلة",serviceRequests:"طلبات الخدمات",news:"الأخبار والإعلانات",gallery:"معرض الصور",content:"محتوى الموقع",timetable:"الجداول الدراسية",events:"الامتحانات والفعاليات",library:"المكتبة التعليمية",results:"نتائج الطلاب",resultFiles:"استيراد كشف الدرجات",forum:"إدارة المنتدى الطلابي",sections:"التحكم في ظهور الأقسام",teachers:"القيادات المدرسية",union:"اتحاد الطلاب",users:"المستخدمون",studentIdentity:"ربط هويات الطلاب",messages:"الشكاوى والمقترحات",developer:"قسم المطور",settings:"الإعدادات"};
       $("pageTitle").textContent = labels[view] || "لوحة الإدارة";
       modulePanel.hidden = true;
       $("staffAccountsPanel").hidden = view !== "staffAccounts";
