@@ -1,0 +1,24 @@
+# Local secrets and environment files
+.env
+.env.*
+!.env.example
+
+# Private student/parent data and exports
+private-data/
+private_data/
+exports/
+backups/
+*.csv
+*.xls
+*.xlsx
+*.dump
+*.sql.gz
+
+# Supabase local state
+supabase/.temp/
+supabase/.branches/
+
+# Dependencies and local tooling
+node_modules/
+.DS_Store
+Thumbs.db
