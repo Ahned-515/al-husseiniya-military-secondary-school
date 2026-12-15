@@ -71,7 +71,7 @@ Deno.serve(async (req: Request) => {
   }
   if (action === "approve_batch" && !isMainAdmin) return reply({ error: "اعتماد كشوف الحضور متاح للمسؤول الرئيسي فقط." }, 403);
 
-  const { data: classRows, error: classError } = await admin.from("school_student_roster")
+  const { data: classRows, error: classError } = await admin.from("school_roster_classes")
     .select("grade,class_name")
     .eq("academic_year", "2026/2027")
     .limit(5000);
