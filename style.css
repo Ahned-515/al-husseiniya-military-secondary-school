@@ -1778,3 +1778,12 @@ body.dark .union-members-section .union-member-card h3,body.dark .union-members-
  .union-members-section .union-public-grid,.union-members-section .union-committee-group .union-public-grid{grid-template-columns:1fr}
  .union-members-section .union-member-photo{width:128px;height:128px}
 }
+
+
+/* Footer legal links and developer credit */
+footer .footer-legal-links{display:flex;align-items:center;justify-content:center;flex-wrap:wrap;gap:14px}
+footer .footer-legal-links a{color:var(--gold2);font-size:12px;font-weight:800;transition:color .2s}
+footer .footer-legal-links a:hover{color:#fff;text-decoration:underline}
+footer .footer-credit{font-size:12px}
+footer .site-credit{display:inline-block;color:#f0d28d;font-weight:900;text-decoration:none;border-bottom:1px solid #d8b15e;padding:1px 3px;transition:color .2s,background .2s}
+footer .site-credit:hover{color:#102b46;background:#f0d28d;border-radius:5px}
