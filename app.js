@@ -332,7 +332,7 @@ if ('IntersectionObserver' in window && !window.matchMedia('(prefers-reduced-mot
   }
 
 
-  const settingsTarget = await db.from("school_settings").select("school_name,official_email,facebook_url,address,study_hours,principal_name,vice_principal_name,military_commander_name,description,logo_url,hero_image_url,manager_image_url,military_commander_image_url,director_general_name,director_general_image_url,directorate_female_deputy_name,directorate_female_deputy_image_url,directorate_male_deputy_name,directorate_male_deputy_image_url,vice_principal_image_url,developer_name,developer_title,developer_bio,developer_image_url,developer_website_url,developer_github_url").eq("id",true).maybeSingle();
+  const settingsTarget = await db.from("school_public_settings").select("school_name,official_email,facebook_url,address,study_hours,principal_name,vice_principal_name,military_commander_name,description,logo_url,hero_image_url,manager_image_url,military_commander_image_url,director_general_name,director_general_image_url,directorate_female_deputy_name,directorate_female_deputy_image_url,directorate_male_deputy_name,directorate_male_deputy_image_url,vice_principal_image_url,developer_name,developer_title,developer_bio,developer_image_url,developer_website_url,developer_github_url").eq("id",true).maybeSingle();
   if(settingsTarget.data){
     const s=settingsTarget.data;
     const emailLink=document.getElementById("schoolEmailLink");
