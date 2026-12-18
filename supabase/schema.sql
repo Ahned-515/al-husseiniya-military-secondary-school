@@ -357,7 +357,17 @@ create table if not exists public.school_settings (
 insert into public.school_settings(id) values(true) on conflict(id) do nothing;
 alter table public.school_settings enable row level security;
 revoke all on public.school_settings from anon, authenticated;
-grant select on public.school_settings to anon, authenticated;
+grant select (
+  id, school_name, principal_name, vice_principal_name, address, official_email,
+  facebook_url, study_hours, description, updated_at, logo_url, hero_image_url,
+  favicon_url, manager_image_url, military_commander_image_url, military_commander_name,
+  director_general_name, director_general_image_url, directorate_female_deputy_name,
+  directorate_female_deputy_image_url, directorate_male_deputy_name,
+  directorate_male_deputy_image_url, vice_principal_image_url,
+  developer_name, developer_title, developer_bio, developer_image_url,
+  developer_website_url, developer_github_url
+) on public.school_settings to anon;
+grant select, update on public.school_settings to authenticated;
 grant update on public.school_settings to authenticated;
 drop policy if exists "Public reads school settings" on public.school_settings;
 create policy "Public reads school settings" on public.school_settings for select to anon, authenticated using(true);
@@ -571,8 +581,11 @@ create table if not exists public.school_question_bank (
  topic text not null default '', options jsonb not null default '[]'::jsonb, answer text not null default '',
  explanation text not null default '', is_published boolean not null default false, created_at timestamptz not null default now());
 alter table public.school_question_bank enable row level security;
-revoke all on public.school_question_bank from anon,authenticated; grant select on public.school_question_bank to anon,authenticated; grant insert,update,delete on public.school_question_bank to authenticated;
-create policy "Public reads published questions" on public.school_question_bank for select to anon,authenticated using(is_published or ((select auth.jwt())->'app_metadata'->>'role')='admin');
+revoke all on public.school_question_bank from anon,authenticated;
+grant select,insert,update,delete on public.school_question_bank to authenticated;
+drop policy if exists "Public reads published questions" on public.school_question_bank;
+create policy "Admins read question bank only" on public.school_question_bank for select to authenticated
+using (((select auth.jwt())->'app_metadata'->>'role')='admin');
 create policy "Admins insert questions" on public.school_question_bank for insert to authenticated with check(((select auth.jwt())->'app_metadata'->>'role')='admin');
 create policy "Admins update questions" on public.school_question_bank for update to authenticated using(((select auth.jwt())->'app_metadata'->>'role')='admin') with check(((select auth.jwt())->'app_metadata'->>'role')='admin');
 create policy "Admins delete questions" on public.school_question_bank for delete to authenticated using(((select auth.jwt())->'app_metadata'->>'role')='admin');
