@@ -663,6 +663,10 @@ create policy "Public can read published gallery media files" on storage.objects
 
 
 -- Safe public settings view. Create after all optional settings columns have been added.
+
+
+
+-- Safe public settings view. Create after all optional settings columns have been added.
 create or replace view public.school_public_settings with (security_barrier=true) as
 select id,school_name,principal_name,vice_principal_name,address,official_email,facebook_url,
 study_hours,description,updated_at,logo_url,hero_image_url,favicon_url,manager_image_url,
