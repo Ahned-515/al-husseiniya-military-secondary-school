@@ -642,11 +642,8 @@ create policy "Students and linked guardians read attendance" on public.school_a
 drop policy if exists "Admins manage attendance" on public.school_attendance;
 create policy "Admins manage attendance" on public.school_attendance for all to authenticated using(((select auth.jwt())->'app_metadata'->>'role')='admin') with check(((select auth.jwt())->'app_metadata'->>'role')='admin');
 
--- Public-safe question view: answer keys remain private.
+-- Answer keys stay private. Public quiz delivery must use a separately reviewed safe endpoint.
 alter table public.school_question_bank add column if not exists difficulty text not null default 'medium' check(difficulty in ('easy','medium','hard'));
-create or replace view public.school_published_questions with (security_barrier=true) as select id,question,subject,grade,topic,difficulty,options,created_at from public.school_question_bank where is_published=true;
-revoke all on public.school_published_questions from public,anon,authenticated;
-grant select on public.school_published_questions to anon,authenticated;
 
 
 -- Student union media: allow administrators to publish photos and short videos.
@@ -667,14 +664,72 @@ create policy "Public can read published gallery media files" on storage.objects
 
 
 -- Safe public settings view. Create after all optional settings columns have been added.
-create or replace view public.school_public_settings with (security_barrier=true) as
+
+
+
+
+-- Public-safe settings mirror. Private phone and developer email are deliberately excluded.
+create table if not exists public.school_public_settings (
+ id boolean primary key default true check(id), school_name text not null, principal_name text not null,
+ vice_principal_name text not null, address text not null, official_email text not null,
+ facebook_url text not null, study_hours text not null, description text not null,
+ updated_at timestamptz not null, logo_url text not null, hero_image_url text not null,
+ favicon_url text not null, manager_image_url text not null, military_commander_image_url text not null,
+ military_commander_name text not null, director_general_name text not null,
+ director_general_image_url text not null, directorate_female_deputy_name text not null,
+ directorate_female_deputy_image_url text not null, directorate_male_deputy_name text not null,
+ directorate_male_deputy_image_url text not null, vice_principal_image_url text not null,
+ developer_name text, developer_title text, developer_bio text, developer_image_url text,
+ developer_website_url text, developer_github_url text
+);
+alter table public.school_public_settings enable row level security;
+revoke all on public.school_public_settings from public,anon,authenticated;
+grant select on public.school_public_settings to anon,authenticated;
+drop policy if exists "Public reads school public settings" on public.school_public_settings;
+create policy "Public reads school public settings" on public.school_public_settings
+for select to anon,authenticated using(true);
+insert into public.school_public_settings
 select id,school_name,principal_name,vice_principal_name,address,official_email,facebook_url,
 study_hours,description,updated_at,logo_url,hero_image_url,favicon_url,manager_image_url,
 military_commander_image_url,military_commander_name,director_general_name,director_general_image_url,
 directorate_female_deputy_name,directorate_female_deputy_image_url,directorate_male_deputy_name,
 directorate_male_deputy_image_url,vice_principal_image_url,developer_name,developer_title,
 developer_bio,developer_image_url,developer_website_url,developer_github_url
-from public.school_settings;
-revoke all on public.school_public_settings from public, anon, authenticated;
-grant select on public.school_public_settings to anon, authenticated;
+from public.school_settings on conflict(id) do nothing;
 
+create or replace function private.sync_public_school_settings()
+returns trigger language plpgsql security definer set search_path=''
+as $$
+begin
+ insert into public.school_public_settings values (
+  new.id,new.school_name,new.principal_name,new.vice_principal_name,new.address,new.official_email,
+  new.facebook_url,new.study_hours,new.description,new.updated_at,new.logo_url,new.hero_image_url,
+  new.favicon_url,new.manager_image_url,new.military_commander_image_url,new.military_commander_name,
+  new.director_general_name,new.director_general_image_url,new.directorate_female_deputy_name,
+  new.directorate_female_deputy_image_url,new.directorate_male_deputy_name,
+  new.directorate_male_deputy_image_url,new.vice_principal_image_url,new.developer_name,
+  new.developer_title,new.developer_bio,new.developer_image_url,new.developer_website_url,new.developer_github_url
+ ) on conflict(id) do update set
+  school_name=excluded.school_name,principal_name=excluded.principal_name,
+  vice_principal_name=excluded.vice_principal_name,address=excluded.address,
+  official_email=excluded.official_email,facebook_url=excluded.facebook_url,
+  study_hours=excluded.study_hours,description=excluded.description,updated_at=excluded.updated_at,
+  logo_url=excluded.logo_url,hero_image_url=excluded.hero_image_url,favicon_url=excluded.favicon_url,
+  manager_image_url=excluded.manager_image_url,military_commander_image_url=excluded.military_commander_image_url,
+  military_commander_name=excluded.military_commander_name,director_general_name=excluded.director_general_name,
+  director_general_image_url=excluded.director_general_image_url,
+  directorate_female_deputy_name=excluded.directorate_female_deputy_name,
+  directorate_female_deputy_image_url=excluded.directorate_female_deputy_image_url,
+  directorate_male_deputy_name=excluded.directorate_male_deputy_name,
+  directorate_male_deputy_image_url=excluded.directorate_male_deputy_image_url,
+  vice_principal_image_url=excluded.vice_principal_image_url,developer_name=excluded.developer_name,
+  developer_title=excluded.developer_title,developer_bio=excluded.developer_bio,
+  developer_image_url=excluded.developer_image_url,developer_website_url=excluded.developer_website_url,
+  developer_github_url=excluded.developer_github_url;
+ return new;
+end;
+$$;
+revoke all on function private.sync_public_school_settings() from public,anon,authenticated;
+drop trigger if exists sync_public_school_settings_after_change on public.school_settings;
+create trigger sync_public_school_settings_after_change after insert or update on public.school_settings
+for each row execute function private.sync_public_school_settings();
