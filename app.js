@@ -332,7 +332,7 @@ if ('IntersectionObserver' in window && !window.matchMedia('(prefers-reduced-mot
   }
 
 
-  const settingsTarget = await db.from("school_settings").select("school_name,official_email,whatsapp,facebook_url,address,study_hours,principal_name,vice_principal_name,military_commander_name,description,logo_url,hero_image_url,manager_image_url,military_commander_image_url,director_general_name,director_general_image_url,directorate_female_deputy_name,directorate_female_deputy_image_url,directorate_male_deputy_name,directorate_male_deputy_image_url,vice_principal_image_url,developer_name,developer_title,developer_bio,developer_image_url,developer_website_url,developer_github_url,developer_email").eq("id",true).maybeSingle();
+  const settingsTarget = await db.from("school_settings").select("school_name,official_email,facebook_url,address,study_hours,principal_name,vice_principal_name,military_commander_name,description,logo_url,hero_image_url,manager_image_url,military_commander_image_url,director_general_name,director_general_image_url,directorate_female_deputy_name,directorate_female_deputy_image_url,directorate_male_deputy_name,directorate_male_deputy_image_url,vice_principal_image_url,developer_name,developer_title,developer_bio,developer_image_url,developer_website_url,developer_github_url").eq("id",true).maybeSingle();
   if(settingsTarget.data){
     const s=settingsTarget.data;
     const emailLink=document.getElementById("schoolEmailLink");
@@ -341,7 +341,7 @@ if ('IntersectionObserver' in window && !window.matchMedia('(prefers-reduced-mot
     const waText=document.getElementById("schoolWhatsappText");
     const fbLink=document.getElementById("schoolFacebookLink");
     if(emailLink&&s.official_email){emailLink.href="mailto:"+s.official_email;if(emailText)emailText.textContent=s.official_email;}
-    if(waLink&&s.whatsapp){const digits=s.whatsapp.replace(/\D/g,"");waLink.href="https://wa.me/20"+digits.replace(/^0/,"");if(waText)waText.textContent=s.whatsapp;}
+    if(waLink){waLink.hidden=true;}
     if(fbLink&&s.facebook_url)fbLink.href=s.facebook_url;
     if(s.school_name){document.title=s.school_name;const brandText=document.querySelector(".brand > span:last-child");if(brandText?.firstChild)brandText.firstChild.nodeValue=s.school_name;}
     if(s.logo_url){
