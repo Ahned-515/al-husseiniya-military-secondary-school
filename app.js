@@ -629,11 +629,35 @@ if ('IntersectionObserver' in window && !window.matchMedia('(prefers-reduced-mot
     if(link){const a=document.createElement("a");a.href=link.href;a.textContent=link.label;a.className="assistant-link";messages.append(a);}
     messages.scrollTop=messages.scrollHeight;
   }
-  function answer(question){
+  async function answer(question){
     const q=question.toLocaleLowerCase("ar");
     const found=answers.find(item=>item.keys.some(key=>q.includes(key)));
-    if(found)addMessage(found.text,"bot",{href:found.href,label:found.label});
-    else addMessage("لم أجد إجابة مؤكدة لهذا السؤال في معلومات المدرسة المنشورة. يمكنك التواصل مع المدرسة من قسم التواصل للحصول على رد رسمي.","bot",{href:"contact.html",label:"تواصل مع المدرسة"});
+    const pending=document.createElement("p");
+    pending.className="assistant-bot";
+    pending.textContent="جارٍ إعداد الإجابة...";
+    messages.append(pending);
+    messages.scrollTop=messages.scrollHeight;
+    try{
+      const response=await fetch("https://husseiniya-school-assistant.ahmed-hamada-telep.workers.dev/api/chat",{
+        method:"POST",
+        headers:{"Content-Type":"application/json"},
+        body:JSON.stringify({message:question})
+      });
+      if(!response.ok)throw new Error("Assistant request failed");
+      const data=await response.json();
+      if(!data||typeof data.answer!=="string"||!data.answer.trim())throw new Error("Empty assistant response");
+      pending.textContent=data.answer.trim();
+    }catch(error){
+      pending.textContent=found?found.text:"لم أتمكن من الوصول إلى المساعد الذكي الآن. يمكنك التواصل مع المدرسة للحصول على رد رسمي.";
+      const href=found?found.href:"contact.html";
+      const label=found?found.label:"تواصل مع المدرسة";
+      const link=document.createElement("a");
+      link.href=href;
+      link.textContent=label;
+      link.className="assistant-link";
+      messages.append(link);
+    }
+    messages.scrollTop=messages.scrollHeight;
   }
   toggle.addEventListener("click",()=>{panel.hidden=!panel.hidden;toggle.setAttribute("aria-expanded",String(!panel.hidden));if(!panel.hidden)input.focus();});
   document.getElementById("assistantClose")?.addEventListener("click",()=>{panel.hidden=true;toggle.setAttribute("aria-expanded","false");});
