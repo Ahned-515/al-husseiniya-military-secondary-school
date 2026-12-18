@@ -358,21 +358,9 @@ insert into public.school_settings(id) values(true) on conflict(id) do nothing;
 alter table public.school_settings enable row level security;
 revoke all on public.school_settings from anon, authenticated;
 grant select, update on public.school_settings to authenticated;
-grant update on public.school_settings to authenticated;
-drop policy if exists "Public reads school settings" on public.school_settings;
 drop policy if exists "Public reads school settings" on public.school_settings;
 create policy "Admins read school settings" on public.school_settings for select to authenticated
 using (((select auth.jwt())->'app_metadata'->>'role')='admin');
-create or replace view public.school_public_settings with (security_barrier=true) as
-select id,school_name,principal_name,vice_principal_name,address,official_email,facebook_url,
-study_hours,description,updated_at,logo_url,hero_image_url,favicon_url,manager_image_url,
-military_commander_image_url,military_commander_name,director_general_name,director_general_image_url,
-directorate_female_deputy_name,directorate_female_deputy_image_url,directorate_male_deputy_name,
-directorate_male_deputy_image_url,vice_principal_image_url,developer_name,developer_title,
-developer_bio,developer_image_url,developer_website_url,developer_github_url
-from public.school_settings;
-revoke all on public.school_public_settings from public, anon, authenticated;
-grant select on public.school_public_settings to anon, authenticated;
 drop policy if exists "Admins update school settings" on public.school_settings;
 create policy "Admins update school settings" on public.school_settings
 for update to authenticated using (((select auth.jwt())->'app_metadata'->>'role')='admin')
@@ -445,7 +433,7 @@ with check (((select auth.jwt())->'app_metadata'->>'role')='admin');
 -- Explicitly expose the public news and gallery tables only with RLS-protected grants.
 revoke all on public.school_news from anon, authenticated;
 revoke select on public.school_news from anon;
-grant select (id,title,body,is_published,created_at,updated_at) on public.school_news to anon;
+grant select (id,title,body,is_published,created_at,updated_at) on public.school_news to anon, authenticated;
 grant insert, update, delete on public.school_news to authenticated;
 revoke all on public.school_gallery from anon, authenticated;
 grant select on public.school_gallery to anon, authenticated;
@@ -672,3 +660,17 @@ create policy "Public can read published gallery media files" on storage.objects
     select 1 from public.school_gallery g where g.storage_path = name and g.is_published = true
   )
 );
+
+
+-- Safe public settings view. Create after all optional settings columns have been added.
+create or replace view public.school_public_settings with (security_barrier=true) as
+select id,school_name,principal_name,vice_principal_name,address,official_email,facebook_url,
+study_hours,description,updated_at,logo_url,hero_image_url,favicon_url,manager_image_url,
+military_commander_image_url,military_commander_name,director_general_name,director_general_image_url,
+directorate_female_deputy_name,directorate_female_deputy_image_url,directorate_male_deputy_name,
+directorate_male_deputy_image_url,vice_principal_image_url,developer_name,developer_title,
+developer_bio,developer_image_url,developer_website_url,developer_github_url
+from public.school_settings;
+revoke all on public.school_public_settings from public, anon, authenticated;
+grant select on public.school_public_settings to anon, authenticated;
+
