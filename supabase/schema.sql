@@ -733,3 +733,34 @@ revoke all on function private.sync_public_school_settings() from public,anon,au
 drop trigger if exists sync_public_school_settings_after_change on public.school_settings;
 create trigger sync_public_school_settings_after_change after insert or update on public.school_settings
 for each row execute function private.sync_public_school_settings();
+
+
+-- Rate limits for username-based sign-in endpoints. Only hashed identifiers are stored.
+create table if not exists public.school_username_login_attempts (
+  ip_hash text not null, identifier_hash text not null, created_at timestamptz not null default now()
+);
+create index if not exists school_username_login_attempts_ip_time_idx on public.school_username_login_attempts(ip_hash,created_at desc);
+create index if not exists school_username_login_attempts_identifier_time_idx on public.school_username_login_attempts(identifier_hash,created_at desc);
+alter table public.school_username_login_attempts enable row level security;
+revoke all on public.school_username_login_attempts from public,anon,authenticated;
+grant select,insert,delete on public.school_username_login_attempts to service_role;
+create or replace function public.reserve_school_username_login_attempt(p_ip_hash text,p_identifier_hash text)
+returns table(allowed boolean,ip_attempts integer,identifier_attempts integer)
+language plpgsql security definer set search_path=''
+as $$
+declare v_ip integer; v_identifier integer;
+begin
+  if p_ip_hash is null or p_ip_hash !~ '^[0-9a-f]{64}$' or p_identifier_hash is null or p_identifier_hash !~ '^[0-9a-f]{64}$' then
+    raise exception 'invalid login rate-limit key';
+  end if;
+  perform pg_catalog.pg_advisory_xact_lock(pg_catalog.hashtextextended('ip:'||p_ip_hash,0));
+  perform pg_catalog.pg_advisory_xact_lock(pg_catalog.hashtextextended('id:'||p_identifier_hash,0));
+  select count(*)::integer into v_ip from public.school_username_login_attempts where ip_hash=p_ip_hash and created_at>=pg_catalog.now()-interval '15 minutes';
+  select count(*)::integer into v_identifier from public.school_username_login_attempts where identifier_hash=p_identifier_hash and created_at>=pg_catalog.now()-interval '15 minutes';
+  if v_ip>=20 or v_identifier>=8 then return query select false,v_ip,v_identifier; return; end if;
+  insert into public.school_username_login_attempts(ip_hash,identifier_hash) values(p_ip_hash,p_identifier_hash);
+  return query select true,v_ip+1,v_identifier+1;
+end;
+$$;
+revoke all on function public.reserve_school_username_login_attempt(text,text) from public,anon,authenticated;
+grant execute on function public.reserve_school_username_login_attempt(text,text) to service_role;
