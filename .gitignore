@@ -22,3 +22,17 @@ supabase/.branches/
 node_modules/
 .DS_Store
 Thumbs.db
+
+# Additional local secrets and exports
+*.pem
+*.key
+*.p12
+*.pfx
+*student*.csv
+*roster*.csv
+*attendance*.csv
+*results*.csv
+*guardian*.csv
+*parents*.csv
+*.backup
+*.bak
