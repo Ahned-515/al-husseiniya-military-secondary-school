@@ -699,3 +699,25 @@ body.dark .forum-dm-compose textarea{border-color:#365166;background:#102235;col
  .forum-dm-compose .forum-primary-btn{min-width:56px;padding:8px}
 }
 @media(prefers-reduced-motion:reduce){.forum-dm-panel *{scroll-behavior:auto!important;transition:none!important}}
+
+/* School community quick access hub */
+.community-shortcuts{margin:18px 0 22px;padding:23px;border:1px solid #d7e7dd;border-radius:20px;background:linear-gradient(135deg,#fff 0%,#f3faf5 100%);box-shadow:0 8px 24px #173d2a0a}
+.community-shortcuts-heading{display:flex;align-items:center;justify-content:space-between;gap:14px;margin-bottom:16px}
+.community-shortcuts-heading .eyebrow{color:#168b58;font-size:10px;font-weight:900}
+.community-shortcuts-heading h2{margin:4px 0;color:#173d2c;font-size:20px;font-weight:900}
+.community-shortcuts-heading p{margin:0;color:#708176;font-size:11px;line-height:1.8}
+.community-shortcuts-badge{padding:8px 12px;border:1px solid #cfe5d6;border-radius:30px;background:#e9f6ed;color:#147347;font-size:10px;font-weight:900;white-space:nowrap}
+.community-shortcuts-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.community-shortcut{display:flex;align-items:center;gap:12px;min-width:0;padding:13px;border:1px solid #e0ebe4;border-radius:14px;background:#fff;color:#244936;text-decoration:none;transition:border-color .18s,background .18s,transform .18s}
+.community-shortcut:hover{transform:translateY(-2px);border-color:#a9d3b7;background:#f8fcf9}
+.community-shortcut-icon{display:grid;place-items:center;width:42px;height:42px;flex:0 0 42px;border-radius:13px;background:#eaf6ee;font-size:20px}
+.community-shortcut>span:nth-child(2){display:grid;gap:3px;min-width:0}
+.community-shortcut strong{font-size:12px;font-weight:900}
+.community-shortcut small{color:#819087;font-size:10px;line-height:1.6}
+.community-shortcut>b{margin-right:auto;color:#168b58;font-size:17px}
+body.dark .community-shortcuts{border-color:#2b4b3b;background:linear-gradient(135deg,#152a3d,#183529)}
+body.dark .community-shortcuts-heading h2,body.dark .community-shortcut{color:#e5f1e8}
+body.dark .community-shortcuts-heading p,body.dark .community-shortcut small{color:#b4c8ba}
+body.dark .community-shortcut{border-color:#345343;background:#193426}
+body.dark .community-shortcut-icon,body.dark .community-shortcuts-badge{border-color:#42694f;background:#244632;color:#c5f0d1}
+@media(max-width:650px){.community-shortcuts{padding:16px;border-radius:16px}.community-shortcuts-heading{align-items:flex-start}.community-shortcuts-heading h2{font-size:17px}.community-shortcuts-badge{display:none}.community-shortcuts-grid{grid-template-columns:1fr;gap:8px}.community-shortcut{padding:11px}.community-shortcut-icon{width:39px;height:39px;flex-basis:39px}}
