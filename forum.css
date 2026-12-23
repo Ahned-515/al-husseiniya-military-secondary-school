@@ -545,3 +545,80 @@ body:has(.forum-page){background:linear-gradient(135deg,#eef2f6 0%,#f8f7f3 52%,#
 body.dark:has(.forum-page){background:radial-gradient(circle at 8% 5%,#17354b,transparent 28%),radial-gradient(circle at 92% 14%,#3a3323,transparent 25%),#0d1c2b}
 body.dark .forum-category-tabs button.active{background:linear-gradient(115deg,#244a68,#315d7b);border-color:#8b7448}
 body.dark .forum-post-category{border-color:#665a3b;background:#3b382d;color:#f0d58f}
+
+
+/* Forum layout system - final visual hierarchy and responsive cleanup */
+.forum-page{width:min(1180px,94%);margin:28px auto 64px}
+.forum-hero{display:flex;align-items:center;justify-content:space-between;gap:24px;min-height:190px;padding:clamp(22px,4vw,38px);border-radius:26px}
+.forum-hero-actions{display:flex;gap:9px;flex-wrap:wrap;margin-top:18px}
+.forum-my-profile-btn,.forum-inbox-btn{display:inline-flex;align-items:center;gap:8px;min-height:40px;padding:9px 14px;border:1px solid #ffffff55;border-radius:12px;background:#ffffff16;color:#fff;font:800 11px Cairo;cursor:pointer}
+.forum-my-profile-btn:hover,.forum-inbox-btn:hover{background:#ffffff28;border-color:#f0d58c}
+.forum-inbox-btn span{display:inline-grid;place-items:center;min-width:20px;height:20px;padding:0 5px;border-radius:20px;background:#f2d895;color:#173d5b}
+#forumWorkspace.forum-layout{display:grid;grid-template-columns:minmax(0,1fr) 285px;gap:20px;align-items:start;margin-top:22px}
+#forumWorkspace>.forum-main{grid-column:1;grid-row:1;display:flex;flex-direction:column;gap:14px;min-width:0}
+#forumWorkspace>.forum-side{grid-column:2;grid-row:1;display:flex;flex-direction:column;gap:14px;min-width:0;position:sticky;top:14px}
+#forumWorkspace .forum-panel{border-radius:18px;padding:19px}
+#forumWorkspace .forum-composer{order:0;margin:0}
+#forumWorkspace .forum-feed-heading{order:1;margin:4px 0 0}
+#forumWorkspace .forum-search-panel{order:2;margin:0;padding:15px 18px;border:1px solid #e0e8ee;border-radius:16px;background:#fff;box-shadow:0 7px 20px #102b4608}
+#forumWorkspace .forum-pinned-section{order:3}
+#forumWorkspace #forumMessages{order:4}
+#forumWorkspace .forum-category-tabs{gap:6px}
+#forumWorkspace .forum-category-tabs button{border-radius:10px}
+#forumWorkspace .forum-feed-heading h2{font-size:20px}
+#forumWorkspace .forum-post{padding:19px;border-radius:17px}
+#forumWorkspace .forum-post-head{padding-bottom:10px;border-bottom:1px solid #edf0f2}
+#forumWorkspace .forum-author{font-size:13px}
+#forumWorkspace .forum-date{font-size:10px}
+#forumWorkspace .forum-post-body{font-size:13px;line-height:2.05}
+#forumWorkspace .forum-post-actions{gap:7px}
+#forumWorkspace .forum-notifications{max-height:390px}
+#forumWorkspace .forum-search-panel label{display:block;margin-bottom:8px;color:#173d5b;font-size:12px;font-weight:900}
+#forumWorkspace .forum-search-control{display:flex;align-items:center;gap:8px}
+#forumWorkspace .forum-search-control input{width:100%;min-width:0;min-height:42px;padding:9px 13px;border:1px solid #dce5ec;border-radius:11px;background:#f8fafb;color:#19324a;font:500 12px Cairo}
+#forumWorkspace .forum-search-control button{width:38px;height:38px;border:1px solid #e1e8ed;border-radius:10px;background:#fff;color:#526b7d;font-size:20px;cursor:pointer}
+#forumWorkspace .forum-search-panel small{display:block;margin-top:7px;color:#84919b;font-size:10px}
+#forumWorkspace .forum-groups-panel .forum-panel-title{margin-bottom:12px}
+#forumWorkspace .forum-community-guide{background:linear-gradient(145deg,#fff,#f7f9fb)}
+#forumWorkspace .forum-admin-reports{border-top:4px solid #b98d43}
+#forumWorkspace .forum-pinned-section{margin:0}
+#forumWorkspace .forum-pinned-heading{margin-bottom:10px}
+#forumWorkspace .forum-muted{padding:18px;text-align:center}
+body.dark #forumWorkspace .forum-search-panel{border-color:#2b4356;background:#152a3d}
+body.dark #forumWorkspace .forum-search-panel label{color:#e5edf4}
+body.dark #forumWorkspace .forum-search-control input{border-color:#385166;background:#102235;color:#e6edf3}
+body.dark #forumWorkspace .forum-search-control button{border-color:#385166;background:#1c3549;color:#dce7ee}
+body.dark #forumWorkspace .forum-post-head{border-color:#30495d}
+@media(max-width:980px){
+ #forumWorkspace.forum-layout{grid-template-columns:minmax(0,1fr)}
+ #forumWorkspace>.forum-main{grid-column:1;grid-row:2}
+ #forumWorkspace>.forum-side{grid-column:1;grid-row:1;position:static;display:grid;grid-template-columns:minmax(0,1fr)}
+ #forumWorkspace>.forum-side>.forum-groups-panel{order:0}
+ #forumWorkspace>.forum-side>.forum-rules{order:1}
+ #forumWorkspace>.forum-side>.forum-notifications{order:2}
+ #forumWorkspace>.forum-side>.forum-admin-reports{order:3}
+ #forumWorkspace .forum-groups-panel .forum-category-tabs{display:flex;overflow-x:auto;max-width:100%;padding-bottom:5px}
+ #forumWorkspace .forum-groups-panel .forum-category-tabs button{flex:0 0 auto;width:auto;white-space:nowrap}
+}
+@media(max-width:640px){
+ .forum-page{width:calc(100% - 22px);margin:14px auto 42px}
+ .forum-hero{align-items:flex-start;min-height:0;padding:21px 17px;border-radius:19px}
+ .forum-hero-mark{width:54px;height:54px;flex-basis:54px;font-size:30px}
+ .forum-hero-actions{display:grid;grid-template-columns:1fr 1fr}
+ .forum-my-profile-btn,.forum-inbox-btn{justify-content:center;padding:8px 7px;font-size:10px}
+ #forumWorkspace.forum-layout{gap:12px;margin-top:14px}
+ #forumWorkspace>.forum-main{gap:11px}
+ #forumWorkspace .forum-panel{padding:14px;border-radius:15px}
+ #forumWorkspace .forum-composer textarea{min-height:108px}
+ #forumWorkspace .forum-feed-heading{gap:9px}
+ #forumWorkspace .forum-feed-tools{display:grid;grid-template-columns:1fr 1fr;width:100%}
+ #forumWorkspace .forum-feed-tabs{grid-column:1/-1}
+ #forumWorkspace .forum-sort-control{justify-content:space-between}
+ #forumWorkspace #forumRefresh{width:100%}
+ #forumWorkspace .forum-post{padding:15px 13px}
+ #forumWorkspace .forum-post-actions .forum-action{font-size:10px}
+ #forumWorkspace .forum-notifications{max-height:300px}
+}
+@media(prefers-reduced-motion:reduce){
+ #forumWorkspace *{scroll-behavior:auto!important;transition:none!important;animation:none!important}
+}
