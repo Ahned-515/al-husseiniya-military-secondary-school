@@ -1,0 +1,7 @@
+title = "School website Gitleaks configuration"
+
+[[allowlists]]
+description = "Supabase publishable browser key is intentionally public; access is controlled by database RLS."
+regexTarget = "line"
+paths = ['''supabase-config\.js$''']
+regexes = ['''SCHOOL_SUPABASE_ANON_KEY''']
