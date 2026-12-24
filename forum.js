@@ -71,7 +71,7 @@ const isMainAdmin=user.app_metadata?.role==="admin";
  const notifyButton=$("forumNotifyPermission");if(notifyButton)notifyButton.hidden=true;
  const setActiveNav=id=>["forumNavHome","forumNavMessages","forumNavSettings"].forEach(key=>$(key).classList.toggle("active",key===id));
  const showHome=()=>{$("forumHomeView").hidden=false;$("forumMessagesView").hidden=true;$("forumSettingsView").hidden=true;workspace.classList.remove("forum-settings-active");setActiveNav("forumNavHome");loadForumDashboard();window.scrollTo({top:0,behavior:"smooth"});};
- const showMessages=()=>{$("forumHomeView").hidden=true;$("forumMessagesView").hidden=false;$("forumSettingsView").hidden=true;workspace.classList.remove("forum-settings-active");setActiveNav("forumNavMessages");};
+ const showMessages=()=>{$("forumHomeView").hidden=true;$("forumMessagesView").hidden=false;$("forumSettingsView").hidden=true;workspace.classList.remove("forum-settings-active");setActiveNav("forumNavMessages");loadMessages();window.scrollTo({top:0,behavior:"smooth"});};
  const showSettings=()=>{$("forumHomeView").hidden=true;$("forumMessagesView").hidden=true;$("forumSettingsView").hidden=false;workspace.classList.add("forum-settings-active");setActiveNav("forumNavSettings");window.scrollTo({top:0,behavior:"smooth"});};
  $("forumNavHome").addEventListener("click",showHome);
  $("forumNavMessages").addEventListener("click",showMessages);
