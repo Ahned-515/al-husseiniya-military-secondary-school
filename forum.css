@@ -938,3 +938,11 @@ body.dark .forum-action.active{border-color:#9b783c;background:#44371f;color:#ff
  .forum-sort-control{gap:8px}
  .forum-post-actions .forum-action{padding:6px 8px}
 }
+
+/* === Secure class-group interface === */
+.forum-compose-selects{display:grid;grid-template-columns:1fr 1.2fr;gap:12px;align-items:start}
+.forum-class-group-field,.forum-class-filter{display:flex;flex-direction:column;gap:7px;font-size:.86rem;font-weight:800;color:var(--muted)}
+.forum-class-group-field select,.forum-class-filter select{width:100%;min-width:0;border:1px solid var(--line);border-radius:12px;background:var(--surface);color:var(--text);padding:11px 12px;font:inherit}
+.forum-class-group-field small{font-size:.75rem;font-weight:500;line-height:1.6}
+.forum-post-class-group{display:inline-flex;align-items:center;width:max-content;max-width:100%;margin:4px 0 8px;padding:5px 10px;border:1px solid rgba(35,119,180,.22);border-radius:999px;background:rgba(35,119,180,.08);color:var(--primary);font-size:.76rem;font-weight:800}
+@media(max-width:720px){.forum-compose-selects{grid-template-columns:1fr}.forum-class-filter{width:100%}.forum-class-filter select{width:100%}}
