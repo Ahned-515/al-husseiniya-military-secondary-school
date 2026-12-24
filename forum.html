@@ -5,7 +5,7 @@
 <meta name="theme-color" content="#102b46">
 <meta name="description" content="منتدى طلاب مدرسة الحسينية الثانوية العسكرية للتواصل وتبادل المعرفة في بيئة مدرسية آمنة.">
 <link rel="stylesheet" href="style.css?v=20261211-forum-v1">
-<link rel="stylesheet" href="forum.css?v=20261224-whatsapp-layout-v1">
+<link rel="stylesheet" href="forum.css?v=20261224-account-sidebar-v1">
 <link rel="manifest" href="school.webmanifest"><link rel="icon" href="school-icon.svg" type="image/svg+xml">
 <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
 <title>المنتدى الطلابي | مدرسة الحسينية الثانوية العسكرية</title>
@@ -25,12 +25,20 @@
 
 <section id="forumGate" class="forum-panel forum-gate"><div class="forum-loading">جارٍ التحقق من حسابك وإعدادات المنتدى…</div></section>
 <section id="forumWorkspace" class="forum-layout" hidden>
-<aside class="forum-side"><div class="forum-panel forum-groups-panel"><div class="forum-panel-title"><div><span class="eyebrow">استكشف المجتمع</span><h2>مساحات المنتدى</h2></div><span class="forum-groups-icon">◉</span></div><div class="forum-category-tabs" id="forumCategoryTabs" aria-label="أقسام المنتدى"><button type="button" class="active" data-category="all">الكل</button><button type="button" data-category="general">المناقشات العامة</button><button type="button" data-category="academic">المواد الدراسية</button><button type="button" data-category="questions">الأسئلة والاستفسارات</button><button type="button" data-category="suggestions">الاقتراحات</button><button type="button" data-category="activities">الأنشطة المدرسية</button></div><div id="forumAdminGroups" class="forum-admin-groups" hidden><h3>إدارة المجموعات والأقسام</h3><div id="forumGroupManagerList"></div></div></div>
+<aside class="forum-side">
+<div class="forum-panel forum-navigation-panel">
+ <div class="forum-panel-title"><div><span class="eyebrow">مساحة حسابك</span><h2>القائمة الرئيسية</h2></div><span class="forum-groups-icon">☰</span></div>
+ <nav class="forum-main-nav" aria-label="القائمة الرئيسية">
+  <button type="button" class="active" id="forumNavMessages"><span class="forum-nav-icon">💬</span><span><strong>الرسائل</strong><small>مشاهدة المشاركات وإرسالها</small></span></button>
+  <button type="button" id="forumNavSettings"><span class="forum-nav-icon">⚙️</span><span><strong>الإعدادات</strong><small>الملف الشخصي والحساب</small></span></button>
+ </nav>
+</div>
+<div class="forum-panel forum-groups-panel"><div class="forum-panel-title"><div><span class="eyebrow">استكشف المجتمع</span><h2>مساحات المنتدى</h2></div><span class="forum-groups-icon">◉</span></div><div class="forum-category-tabs" id="forumCategoryTabs" aria-label="أقسام المنتدى"><button type="button" class="active" data-category="all">الكل</button><button type="button" data-category="general">المناقشات العامة</button><button type="button" data-category="academic">المواد الدراسية</button><button type="button" data-category="questions">الأسئلة والاستفسارات</button><button type="button" data-category="suggestions">الاقتراحات</button><button type="button" data-category="activities">الأنشطة المدرسية</button></div><div id="forumAdminGroups" class="forum-admin-groups" hidden><h3>إدارة المجموعات والأقسام</h3><div id="forumGroupManagerList"></div></div></div>
 <div class="forum-panel forum-rules forum-community-guide"><span class="eyebrow">مجتمع واحد</span><h2>أهلًا بكل أفراد المدرسة</h2><div class="forum-community-roles"><p>🎓 <strong>الطلاب</strong><small>شاركوا الأسئلة والأنشطة والأفكار.</small></p><p>👩‍🏫 <strong>المعلمون</strong><small>قدموا الإرشاد والإجابات التعليمية.</small></p><p>👨‍👩‍👧 <strong>أولياء الأمور</strong><small>تابعوا المستجدات وشاركوا باحترام.</small></p></div><p class="forum-community-foot">كل المشاركات تظهر في مجتمع المدرسة المشترك وفق صلاحيات العضوية.</p></div>
 <div class="forum-panel forum-admin-reports" id="forumAdminReports" hidden><div class="forum-panel-title"><div><span class="eyebrow">إدارة المجتمع</span><h2>بلاغات الأعضاء</h2></div><button type="button" id="forumReportsRefresh" class="forum-secondary-btn">تحديث</button></div><div id="forumReportsList"><p class="forum-muted">لا توجد بلاغات مفتوحة.</p></div><h3 class="forum-dm-reports-title">بلاغات الرسائل الخاصة</h3><div id="forumDmReportsList"><p class="forum-muted">لا توجد بلاغات مفتوحة.</p></div></div>
 <div class="forum-panel forum-notifications"><div class="forum-panel-title"><h2>مركز الإشعارات</h2><div class="forum-notification-tools"><span id="forumUnreadCount">0</span><button id="forumMarkAllRead" type="button" class="forum-mark-all-read" hidden>قراءة الكل</button></div></div><div id="forumNotificationList"><p class="forum-muted">لا توجد إشعارات جديدة.</p></div></div>
 </aside>
-<section class="forum-main">
+<section class="forum-main" id="forumMessagesView">
 <div class="forum-panel forum-composer" id="forumComposerWrap">
 <div class="forum-panel-title"><div><span class="eyebrow">شارك المجتمع</span><h2>ابدأ مشاركة جديدة</h2></div><span class="forum-online-dot">متصل</span></div>
 <form id="forumMessageForm"><div class="forum-compose-selects"><label class="forum-category-field">القسم<select id="forumMessageCategory" required><option value="general">المناقشات العامة</option><option value="academic">المواد الدراسية</option><option value="questions">الأسئلة والاستفسارات</option><option value="suggestions">الاقتراحات</option><option value="activities">الأنشطة المدرسية</option></select></label><label class="forum-class-group-field">مساحة النشر<select id="forumMessageClassGroup"><option value="">المجتمع العام</option></select><small>اختر المجتمع العام أو فصلًا متاحًا لحسابك.</small></label></div><textarea id="forumMessageInput" maxlength="3000" rows="4" placeholder="اكتب رسالتك باحترام…"></textarea><div class="forum-attachment-tools"><input id="forumAttachmentInput" type="file" accept="image/jpeg,image/png,image/webp,image/gif,video/mp4,video/webm,audio/webm,audio/ogg,audio/mpeg,audio/wav,application/pdf,text/plain" hidden><button type="button" id="forumChooseAttachment" class="forum-tool-btn">📎 إرفاق ملف</button><button type="button" id="forumRecordStart" class="forum-tool-btn">🎙️ تسجيل صوت</button><button type="button" id="forumRecordStop" class="forum-tool-btn" disabled>⏹ إيقاف التسجيل</button><span id="forumRecordStatus" class="forum-record-status">يمكنك إرفاق صورة أو فيديو أو صوت أو PDF.</span></div><div id="forumAttachmentPreview" class="forum-attachment-preview" hidden></div><div class="forum-compose-footer"><small>تظهر رسالتك باسمك المسجل في حساب المدرسة.</small><button type="submit" class="forum-primary-btn">نشر المشاركة</button></div><div id="forumMessageStatus" class="forum-status" role="status"></div></form>
@@ -40,8 +48,14 @@
 <section class="forum-pinned-section" id="forumPinnedSection" hidden><div class="forum-pinned-heading"><span>📌 المشاركات المثبتة</span><small>إعلانات ومعلومات مهمة</small></div><div id="forumPinnedMessages"></div></section>
 <div id="forumMessages" class="forum-messages"><p class="forum-muted">جارٍ تحميل المشاركات…</p></div>
 </section>
+<section class="forum-settings-view" id="forumSettingsView" hidden>
+ <div class="forum-settings-heading"><span class="eyebrow">إدارة حسابك</span><h2>الإعدادات</h2><p>يمكنك مراجعة ملفك الشخصي وتعديل بياناته وإدارة جلسة الدخول.</p></div>
+ <button type="button" class="forum-settings-card" id="forumSettingsProfile"><span class="forum-settings-card-icon">👤</span><span><strong>ملفي الشخصي</strong><small>عرض الملف الشخصي وتعديل النبذة والصورة وإعدادات الرسائل</small></span><b>‹</b></button>
+ <button type="button" class="forum-settings-card forum-settings-logout" id="forumSettingsLogout"><span class="forum-settings-card-icon">↪</span><span><strong>تسجيل الخروج</strong><small>إنهاء جلسة حسابك على هذا الجهاز</small></span><b>‹</b></button>
+ <p class="forum-settings-note">تسجيل الخروج لا يحذف حسابك أو مشاركاتك.</p>
+</section>
 </section>
 </main>
 <footer>مدرسة الحسينية الثانوية العسكرية <span>•</span> منتدى الطلاب</footer>
-<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script><script src="supabase-config.js"></script><script src="visit-tracker.js?v=20261211-page-analytics"></script><script src="forum-notifications.js?v=20261211-forum-v1"></script><script src="forum.js?v=20261224-whatsapp-layout-v1"></script>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script><script src="supabase-config.js"></script><script src="visit-tracker.js?v=20261211-page-analytics"></script><script src="forum-notifications.js?v=20261211-forum-v1"></script><script src="forum.js?v=20261224-account-sidebar-v1"></script>
 </body></html>
