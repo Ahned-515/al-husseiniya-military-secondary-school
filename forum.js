@@ -11,20 +11,27 @@ function updateStatus(text,error=false){$("forumMessageStatus").textContent=text
 async function init(){
  const {data:sessionData}=await db.auth.getSession();user=sessionData.session?.user;
  if(!user){gateView("سجّل الدخول أولًا","المنتدى مخصص لأعضاء المدرسة المسجلين والمعتمدين فقط.",'<a class="auth-login-btn" href="portal.html?tab=login&next=forum.html">تسجيل الدخول</a><a class="auth-signup-btn" href="portal.html?tab=signup&next=forum.html">إنشاء حساب</a>');return;}
- const {data:p,error}=await db.from("user_profiles").select("id,display_name,role,status").eq("id",user.id).single();
- if(error||!p){gateView("تعذر التحقق من الحساب","تأكد من اكتمال التسجيل أو تواصل مع إدارة المدرسة.");return;}
+ // Load independent account checks together to avoid serial network waits.
+ const [profileResult,settingsResult,memberResult]=await Promise.all([
+  db.from("user_profiles").select("id,display_name,role,status").eq("id",user.id).maybeSingle(),
+  db.from("school_forum_settings").select("*").eq("id",1).maybeSingle(),
+  db.from("school_forum_members").select("*").eq("user_id",user.id).maybeSingle()
+ ]);
+ const p=profileResult.data;
+ if(profileResult.error||!p){gateView("تعذر التحقق من الحساب","تأكد من اكتمال التسجيل أو تواصل مع إدارة المدرسة.");return;}
  profile=p;
  if(p.status!=="approved"){gateView("الحساب قيد المراجعة","لن تتمكن من دخول المنتدى إلا بعد اعتماد حسابك من إدارة المدرسة.",'<a class="auth-login-btn" href="portal.html">العودة إلى بوابة الحساب</a>');return;}
  const allowedForumRoles=["student","teacher","guardian"];if(!allowedForumRoles.includes(p.role)&&user.app_metadata?.role!=="admin"){gateView("هذه المساحة لأعضاء مجتمع المدرسة","يسمح بالدخول للطلاب والمعلمين وأولياء الأمور المعتمدين فقط.");return;}
- const {data:s}=await db.from("school_forum_settings").select("*").eq("id",1).single();settings=s;
- if(!settings){gateView("تعذر تحميل إعدادات المنتدى","حاول تحديث الصفحة لاحقًا.");return;}
+ settings=settingsResult.data;
+ if(settingsResult.error||!settings){gateView("تعذر تحميل إعدادات المنتدى","حاول تحديث الصفحة لاحقًا.");return;}
  const forumTitle=$("forumTitle");if(forumTitle)forumTitle.textContent="مجتمع مدرسة الحسينية الثانوية العسكرية";
  if(!settings.is_open&&user.app_metadata?.role!=="admin"){gateView("المنتدى مغلق حاليًا","أوقفت إدارة المدرسة المنتدى مؤقتًا. تابع الإعلانات لمعرفة موعد إعادة فتحه.");return;}
  if(user.app_metadata?.role!=="admin"){
-  const {data:m}=await db.from("school_forum_members").select("*").eq("user_id",user.id).maybeSingle();member=m;
+  if(memberResult.error){gateView("تعذر التحقق من عضوية المنتدى","حدّث الصفحة وحاول مرة أخرى.");return;}
+  member=memberResult.data;
   if(!member){renderTermsGate();return;}
   if(member.is_banned){gateView("تم إيقاف عضويتك","تواصل مع إدارة المدرسة لمراجعة قرار الإيقاف.");return;}
- }
+ }else{member=memberResult.data;}
  if(!notificationOnboardingComplete()){renderNotificationGate();return;}
  await enterForumWorkspace();
 }
@@ -55,14 +62,13 @@ function renderNotificationGate(){
 }
 async function enterForumWorkspace(){
 const isMainAdmin=user.app_metadata?.role==="admin";
- await loadForumGroups();
- await loadForumClassGroups();
+ await Promise.all([loadForumGroups(),loadForumClassGroups(),loadDmUnread()]);
  $("forumComposerWrap").hidden=!isMainAdmin&&(!settings.posting_enabled||!member?.can_post);
  const notifyButton=$("forumNotifyPermission");if(notifyButton)notifyButton.hidden=true;
  $("forumMyProfile").addEventListener("click",()=>openMemberProfile({user_id:user.id,author_name:profile.display_name||"ملفي الشخصي"}));
  $("forumInboxButton").addEventListener("click",()=>openDirectMessages());
- await loadDmUnread();setInterval(loadDmUnread,30000);
- if(isMainAdmin){$("forumAdminReports").hidden=false;$("forumReportsRefresh").addEventListener("click",async()=>{await loadForumReports();await loadDirectMessageReports();});await loadForumReports();await loadDirectMessageReports();}
+ setInterval(loadDmUnread,30000);
+ if(isMainAdmin){$("forumAdminReports").hidden=false;$("forumReportsRefresh").addEventListener("click",async()=>{await Promise.all([loadForumReports(),loadDirectMessageReports()]);});await Promise.all([loadForumReports(),loadDirectMessageReports()]);}
  $("forumRefresh").addEventListener("click",loadMessages);
  const feedTabs=$("forumFeedTabs");feedTabs.addEventListener("click",event=>{const button=event.target.closest("[data-feed]");if(!button)return;activeFeed=button.dataset.feed;feedTabs.querySelectorAll("button").forEach(item=>item.classList.toggle("active",item===button));$("forumFeedTitle").textContent=activeFeed==="saved"?"المشاركات المحفوظة":"آخر المشاركات";loadMessages();});
  $("forumSortSelect").addEventListener("change",event=>{sortOrder=event.target.value;loadMessages();});
