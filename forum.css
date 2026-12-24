@@ -1066,3 +1066,21 @@ body.dark .forum-settings-logout{border-color:#694242;background:#352525;color:#
  .forum-settings-heading h2{font-size:19px}
  .forum-settings-card{padding:12px;gap:10px}
 }
+
+/* Settings behaves as a dedicated full-width page */
+#forumWorkspace.forum-settings-active{display:block;max-width:100%}
+#forumWorkspace.forum-settings-active>.forum-side{display:none!important}
+#forumWorkspace.forum-settings-active>.forum-main{display:none!important}
+#forumWorkspace.forum-settings-active>.forum-settings-view{display:block!important;width:min(850px,100%);min-height:430px;margin:0 auto;padding:clamp(18px,4vw,32px);border-radius:18px}
+#forumWorkspace:not(.forum-settings-active)>.forum-settings-view{display:none!important}
+.forum-main-nav button{position:relative;min-height:58px}
+.forum-main-nav button.active:after{content:"";position:absolute;right:0;top:10px;bottom:10px;width:3px;border-radius:5px;background:#168b58}
+.forum-main-nav button.active .forum-nav-icon{box-shadow:inset 0 0 0 1px #a9d9ba}
+.forum-settings-heading{display:flex;flex-direction:column;gap:5px}
+.forum-settings-heading:before{content:"⚙️";display:grid;place-items:center;width:48px;height:48px;margin-bottom:7px;border-radius:15px;background:#e8f5ed;font-size:23px}
+.forum-settings-card{min-height:78px}
+@media(max-width:760px){
+ #forumWorkspace.forum-settings-active{display:block}
+ #forumWorkspace.forum-settings-active>.forum-settings-view{width:100%;margin:0;padding:17px}
+}
+body.dark .forum-settings-heading:before{background:#203d2e}
