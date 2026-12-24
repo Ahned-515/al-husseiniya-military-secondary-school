@@ -62,13 +62,17 @@ function renderNotificationGate(){
 }
 async function enterForumWorkspace(){
 const isMainAdmin=user.app_metadata?.role==="admin";
- await Promise.all([loadForumGroups(),loadForumClassGroups(),loadDmUnread()]);
+ // Reveal the workspace as soon as the account and essential group data are verified.
+ gate.hidden=true;workspace.hidden=false;
+ await Promise.all([loadForumGroups(),loadForumClassGroups()]);
+ // Non-essential counters and admin reports must never block entry.
+ loadDmUnread().catch(error=>console.warn("DM counter unavailable",error));
  $("forumComposerWrap").hidden=!isMainAdmin&&(!settings.posting_enabled||!member?.can_post);
  const notifyButton=$("forumNotifyPermission");if(notifyButton)notifyButton.hidden=true;
  $("forumMyProfile").addEventListener("click",()=>openMemberProfile({user_id:user.id,author_name:profile.display_name||"ملفي الشخصي"}));
  $("forumInboxButton").addEventListener("click",()=>openDirectMessages());
  setInterval(loadDmUnread,30000);
- if(isMainAdmin){$("forumAdminReports").hidden=false;$("forumReportsRefresh").addEventListener("click",async()=>{await Promise.all([loadForumReports(),loadDirectMessageReports()]);});await Promise.all([loadForumReports(),loadDirectMessageReports()]);}
+ if(isMainAdmin){$("forumAdminReports").hidden=false;$("forumReportsRefresh").addEventListener("click",async()=>{await Promise.all([loadForumReports(),loadDirectMessageReports()]);});Promise.all([loadForumReports(),loadDirectMessageReports()]).catch(error=>console.warn("Admin reports unavailable",error));}
  $("forumRefresh").addEventListener("click",loadMessages);
  const feedTabs=$("forumFeedTabs");feedTabs.addEventListener("click",event=>{const button=event.target.closest("[data-feed]");if(!button)return;activeFeed=button.dataset.feed;feedTabs.querySelectorAll("button").forEach(item=>item.classList.toggle("active",item===button));$("forumFeedTitle").textContent=activeFeed==="saved"?"المشاركات المحفوظة":"آخر المشاركات";loadMessages();});
  $("forumSortSelect").addEventListener("change",event=>{sortOrder=event.target.value;loadMessages();});
@@ -86,7 +90,7 @@ const isMainAdmin=user.app_metadata?.role==="admin";
  $("forumMessageForm").addEventListener("submit",async event=>{event.preventDefault();let body=$("forumMessageInput").value.trim();if(!body&&!selectedAttachment){updateStatus("اكتب رسالة أو أرفق ملفًا أولًا.",true);return;}const button=event.currentTarget.querySelector('button[type="submit"]');button.disabled=true;updateStatus("جارٍ تجهيز المشاركة…");let attachment=null;if(selectedAttachment){const file=selectedAttachment;const ext=(file.name.split(".").pop()||"bin").toLowerCase().replace(/[^a-z0-9]/g,"");const path=user.id+"/"+crypto.randomUUID()+"."+ext;const {error:uploadError}=await db.storage.from("school-forum-media").upload(path,file,{cacheControl:"3600",upsert:false,contentType:file.type});if(uploadError){button.disabled=false;updateStatus("تعذر رفع المرفق: "+uploadError.message,true);return;}const type=file.type.startsWith("image/")?"image":file.type.startsWith("video/")?"video":file.type.startsWith("audio/")?"audio": "file";attachment={attachment_path:path,attachment_name:file.name,attachment_mime:file.type,attachment_size:file.size,message_type:type};if(type==="audio"&&file.name.startsWith("رسالة-صوتية"))attachment.message_type="voice";if(!body)body=type==="voice"?"رسالة صوتية":"مرفق: "+file.name;}
  const category=$("forumMessageCategory").value;const classGroupId=$("forumMessageClassGroup")?.value||null;const payload={user_id:user.id,body,parent_id:null,category,class_group_id:classGroupId,...(attachment||{})};const {data:savedMessage,error}=await db.from("school_forum_messages").insert(payload).select("id").single();button.disabled=false;if(error||!savedMessage?.id){if(attachment)await db.storage.from("school-forum-media").remove([attachment.attachment_path]);updateStatus("لم يتم حفظ المشاركة. "+(error?.message||"حاول مرة أخرى."),true);return;}event.currentTarget.reset();selectedAttachment=null;showAttachment();recordStatus.textContent="يمكنك إرفاق صورة أو فيديو أو صوت أو PDF.";updateStatus("تم نشر مشاركتك بنجاح.");await loadMessages();});
 
- await Promise.all([loadMessages(),loadNotifications()]);
+ Promise.all([loadMessages(),loadNotifications()]).catch(error=>console.warn("Forum initial content load failed",error));
  channel=db.channel("school-forum-live").on("postgres_changes",{event:"*",schema:"public",table:"school_forum_messages"},()=>loadMessages()).on("postgres_changes",{event:"*",schema:"public",table:"school_forum_reactions"},()=>loadMessages()).on("postgres_changes",{event:"UPDATE",schema:"public",table:"school_forum_settings",filter:"id=eq.1"},()=>location.reload()).on("postgres_changes",{event:"UPDATE",schema:"public",table:"school_forum_members",filter:"user_id=eq."+user.id},()=>location.reload()).subscribe();
  notificationChannel=db.channel("school-forum-notifications-"+user.id).on("postgres_changes",{event:"INSERT",schema:"public",table:"school_forum_notifications",filter:"recipient_id=eq."+user.id},payload=>{loadNotifications();}).subscribe();
 }
