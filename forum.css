@@ -1494,3 +1494,58 @@ body:has(.forum-page){background:#f5f9f6!important;color:#294b43}
  .forum-community-item{background:#fff!important}
  .forum-community-item.active{background:#eaf6ee!important}
 }
+
+
+/* School identity palette: ivory, navy and restrained gold */
+:root{
+ --forum-bg:#f6f7f9;--forum-paper:#fff;--forum-ink:#24384b;
+ --forum-muted:#718092;--forum-line:#e5e9ee;--forum-teal:#315c78;
+ --forum-green:#edf2f6;--forum-gold:#c9a65e;
+ --wa-green:#315c78;--wa-green-dark:#24465f;--wa-soft:#edf2f6;
+ --wa-bg:#f6f7f9;--wa-border:#e5e9ee;
+}
+body:has(.forum-page){background:#f3f5f7!important;color:#263b50!important}
+.forum-hero{background:linear-gradient(115deg,#17334d,#244e6b 68%,#376b7b)!important;border:1px solid #c8ad70!important;color:#fff!important;box-shadow:0 10px 26px #18354b18!important}
+.forum-hero h1{color:#fff!important}.forum-hero p{color:#e2eaf0!important}
+.forum-hero .eyebrow{color:#f2dfb4!important;border-color:#d9c18b88!important;background:#ffffff12!important}
+.forum-hero-mark{color:#f0d89e!important;border-color:#d9c18b!important;background:#ffffff12!important;box-shadow:none!important}
+.forum-layout{background:#fff!important;border-color:#e2e7ec!important;box-shadow:0 8px 28px #1d34470c!important}
+.forum-side{background:#f8f9fb!important;border-color:#e3e8ed!important}
+.forum-home-view,.forum-main,.forum-settings-view{background:#f6f8fa!important}
+.forum-community-item{background:transparent!important}
+.forum-community-item:hover{background:#f0f4f7!important}
+.forum-community-item.active{background:#eaf0f5!important;border-right-color:#c5a45f!important}
+.forum-community-avatar,.forum-nav-icon,.forum-groups-icon{background:#eaf0f5!important;color:#315c78!important}
+.forum-community-copy,.forum-main-nav strong{color:#2e465d!important}
+.forum-community-preview{color:#81909d!important}
+.forum-primary-btn{background:#315c78!important;border-color:#315c78!important;color:#fff!important;box-shadow:none!important}
+.forum-primary-btn:hover{background:#24465f!important}
+.forum-category-tabs button.active,.forum-main-nav button.active{background:#eaf0f5!important;border-color:#d8e1e9!important;color:#244e6b!important;box-shadow:none!important}
+.forum-post,.forum-panel,.forum-home-heading,.forum-home-stats article,.forum-search-panel,.forum-settings-card{background:#fff!important;border-color:#e5e9ee!important;box-shadow:0 2px 10px #263b5008!important}
+.forum-post:before{background:#c9a65e!important}
+.forum-post-body{color:#465a6c!important}
+.forum-author,.forum-feed-heading h2,.forum-home-heading h2,.forum-settings-heading h2{color:#263f56!important}
+.forum-post-category{background:#f7f2e8!important;border-color:#eadfc7!important;color:#876d3b!important}
+.forum-post-actions .forum-action{background:#f7f9fb!important;color:#627588!important;border-color:#e5eaf0!important}
+.forum-post-actions .forum-action.active{background:#f7f1e5!important;color:#876d3b!important;border-color:#e8d9b8!important}
+.forum-composer textarea,.forum-search-control input,.forum-class-group-field select{background:#fbfcfd!important;border-color:#e2e8ee!important;color:#2d465d!important}
+.forum-notifications,.forum-rules{background:#fff!important}
+.forum-notification-item{color:#5f7284!important}
+.forum-home-stats article strong{background:#edf2f6!important;color:#315c78!important}
+.forum-home-shortcut-list button{background:#f6f8fa!important;color:#38536a!important;border-color:#e6ebef!important}
+.forum-online-dot{background:#edf5ef!important;color:#43805d!important}
+@media(max-width:900px){
+ .forum-community-item{background:#fff!important}
+ .forum-community-item.active{background:#eaf0f5!important}
+}
+@media(prefers-color-scheme:dark){
+ body:has(.forum-page){background:#f3f5f7!important;color:#263b50!important}
+ body:has(.forum-page) .topbar{background:#fff!important;color:#263b50!important}
+ .forum-layout{background:#fff!important}
+ .forum-side{background:#f8f9fb!important}
+ .forum-home-view,.forum-main,.forum-settings-view{background:#f6f8fa!important}
+ .forum-post,.forum-panel,.forum-home-heading,.forum-home-stats article,.forum-search-panel,.forum-settings-card{background:#fff!important;color:#263b50!important;border-color:#e5e9ee!important}
+ .forum-community-copy,.forum-author,.forum-home-heading h2,.forum-feed-heading h2,.forum-settings-heading h2{color:#263f56!important}
+ .forum-community-preview{color:#81909d!important}
+ .forum-composer textarea,.forum-search-control input,.forum-class-group-field select{background:#fbfcfd!important;color:#2d465d!important}
+}
