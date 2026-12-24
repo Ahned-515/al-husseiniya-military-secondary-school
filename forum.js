@@ -481,15 +481,16 @@ async function openDirectMessages(initialConversationId=null,otherUserId=null,ot
   const send=node("button","forum-primary-btn","إرسال");send.type="submit";form.append(input,send);
   chat.append(chatHead,messagesBox,safety,form);
   const refresh=async()=>{
-   const {data:messages,error}=await db.from("school_forum_direct_messages").select("id,sender_id,recipient_id,sender_name,body,created_at,read_at").eq("conversation_id",convo.id).order("created_at",{ascending:true}).limit(100);
+   const {data:messages,error}=await db.from("school_forum_direct_messages").select("id,sender_id,recipient_id,sender_name,body,created_at,read_at").eq("conversation_id",convo.id).order("created_at",{ascending:false}).limit(100);
    if(error){messagesBox.replaceChildren(node("p","forum-muted","تعذر تحميل المحادثة."));return;}
-   messagesBox.replaceChildren(...(messages||[]).map(msg=>{
+   const orderedMessages=[...(messages||[])].reverse();
+   messagesBox.replaceChildren(...orderedMessages.map(msg=>{
     const mine=msg.sender_id===user.id;const bubble=node("article","forum-dm-bubble"+(mine?" mine":""));
     bubble.append(node("strong","",mine?"أنت":msg.sender_name),node("p","",msg.body),node("small","",fmt(msg.created_at)));
     if(!mine){const report=node("button","forum-dm-report-btn","⚑ إبلاغ");report.type="button";report.addEventListener("click",async()=>{const reasons=["harassment","bullying","inappropriate","privacy","spam","other"];const labels=["مضايقة","تنمر","محتوى غير مناسب","كشف بيانات خاصة","رسائل مزعجة","سبب آخر"];const choice=prompt("اختر سبب البلاغ:\n"+labels.map((x,i)=>(i+1)+". "+x).join("\n"));if(choice===null)return;const idx=Number(choice)-1;if(!Number.isInteger(idx)||idx<0||idx>=reasons.length){alert("اختيار غير صحيح.");return;}const details=(prompt("تفاصيل إضافية (اختياري):")||"").slice(0,500);const {error:reportError}=await db.from("school_forum_dm_reports").insert({message_id:msg.id,reporter_id:user.id,reason:reasons[idx],details});alert(reportError?(reportError.code==="23505"?"سبق الإبلاغ عن هذه الرسالة.":"تعذر إرسال البلاغ."):"تم إرسال البلاغ لإدارة المدرسة.");});bubble.append(report);}
     return bubble;
    }));
-   const unread=(messages||[]).filter(m=>m.recipient_id===user.id&&!m.read_at).map(m=>m.id);
+   const unread=orderedMessages.filter(m=>m.recipient_id===user.id&&!m.read_at).map(m=>m.id);
    if(unread.length)await db.from("school_forum_direct_messages").update({read_at:new Date().toISOString()}).in("id",unread).eq("recipient_id",user.id);
    messagesBox.scrollTop=messagesBox.scrollHeight;await loadDmUnread();
   };
@@ -498,19 +499,14 @@ async function openDirectMessages(initialConversationId=null,otherUserId=null,ot
   await refresh();dmRefreshTimer=setInterval(()=>{refresh();renderInbox();},15000);
  };
  const renderInbox=async()=>{
-  const [a,b]=await Promise.all([
-   db.from("school_forum_conversations").select("id,participant_a,participant_b,participant_a_name,participant_b_name,last_message_at").eq("participant_a",user.id).order("last_message_at",{ascending:false}).limit(40),
-   db.from("school_forum_conversations").select("id,participant_a,participant_b,participant_a_name,participant_b_name,last_message_at").eq("participant_b",user.id).order("last_message_at",{ascending:false}).limit(40)
-  ]);
-  if(a.error||b.error){inboxList.replaceChildren(node("p","forum-muted","تعذر تحميل المحادثات."));return;}
-  const convos=[...(a.data||[]),...(b.data||[])].sort((x,y)=>new Date(y.last_message_at)-new Date(x.last_message_at));
-  if(!convos.length){inboxList.replaceChildren(node("p","forum-muted","لا توجد محادثات بعد. افتح ملف عضو واختر إرسال رسالة خاصة."));return;}
-  const rows=await Promise.all(convos.map(async convo=>{
+  const {data:convos,error}=await db.rpc("get_school_forum_inbox");
+  if(error){inboxList.replaceChildren(node("p","forum-muted","تعذر تحميل المحادثات."));return;}
+  if(!convos?.length){inboxList.replaceChildren(node("p","forum-muted","لا توجد محادثات بعد. افتح ملف عضو واختر إرسال رسالة خاصة."));return;}
+  const rows=convos.map(convo=>{
    const otherId=convo.participant_a===user.id?convo.participant_b:convo.participant_a;
    const otherName=convo.participant_a===user.id?convo.participant_b_name:convo.participant_a_name;
-   const {data:last}=await db.from("school_forum_direct_messages").select("body").eq("conversation_id",convo.id).order("created_at",{ascending:false}).limit(1).maybeSingle();
-   return {convo,otherId,otherName,last:last?.body||"ابدأ المحادثة"};
-  }));
+   return {convo,otherId,otherName,last:convo.last_message_body||"ابدأ المحادثة"};
+  });
   inboxList.replaceChildren(...rows.map(row=>{const button=node("button","forum-dm-inbox-item");button.type="button";button.append(node("strong","",row.otherName),node("small","",row.last.length>60?row.last.slice(0,60)+"…":row.last),node("time","",fmt(row.convo.last_message_at)));button.addEventListener("click",()=>showChat(row.convo,row.otherId,row.otherName));return button;}));
  };
  await renderInbox();
