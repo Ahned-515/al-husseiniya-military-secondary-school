@@ -15,9 +15,10 @@
     document.querySelectorAll("[data-auth-tab]").forEach(button=>button.classList.toggle("active",button.dataset.authTab===tab));
     $("portalLoginForm").hidden=tab!=="login";
     $("portalSignupForm").hidden=tab!=="signup";
+    $("passwordRecoveryForm").hidden=tab!=="reset";
   }
   document.querySelectorAll("[data-auth-tab]").forEach(button=>button.addEventListener("click",()=>toggleAuthTab(button.dataset.authTab)));
-  if(requestedTab==="signup"||requestedTab==="login")toggleAuthTab(requestedTab);
+  if(requestedTab==="signup"||requestedTab==="login"||requestedTab==="reset")toggleAuthTab(requestedTab);
   $("signupRole").addEventListener("change",()=>{
     $("studentSignupFields").hidden=$("signupRole").value!=="student";
   });
@@ -25,6 +26,45 @@
     setStatus("authStatus","تعذر الاتصال بخدمة الحسابات. حاول تحديث الصفحة.",true);
     return;
   }
+  $("forgotPasswordBtn").addEventListener("click",async()=>{
+    const loginValue=$("loginIdentifier").value.trim();
+    let email=loginValue.includes("@")?loginValue.toLowerCase():$("signupEmail").value.trim().toLowerCase();
+    if(!email)email=prompt("اكتب البريد الإلكتروني المسجل في حسابك:");
+    if(!email||! /^[^\\s@]+@[^\\s@]+\\.[^\\s@]+$/.test(email)){
+      return setStatus("authStatus","اكتب بريدًا إلكترونيًا صحيحًا لاستلام رابط الاستعادة.",true);
+    }
+    const button=$("forgotPasswordBtn");button.disabled=true;
+    setStatus("authStatus","جارٍ إرسال طلب استعادة كلمة المرور…");
+    try{
+      const {error}=await client.auth.resetPasswordForEmail(email,{redirectTo:location.origin+location.pathname+"?tab=reset"});
+      if(error)throw error;
+      setStatus("authStatus","إذا كان البريد مسجلًا، فسيصلك رابط استعادة. افحص البريد الوارد وغير الهام.");
+    }catch(error){
+      setStatus("authStatus","تعذر إرسال رابط الاستعادة حاليًا. تأكد من إعداد رابط الموقع والبريد ثم حاول مرة أخرى.",true);
+    }finally{button.disabled=false;}
+  });
+  client.auth.onAuthStateChange((event)=>{
+    if(event==="PASSWORD_RECOVERY"){
+      toggleAuthTab("reset");
+      setStatus("authStatus","أدخل كلمة مرور جديدة لحسابك.");
+    }
+  });
+  $("passwordRecoveryForm").addEventListener("submit",async event=>{
+    event.preventDefault();
+    const password=$("recoveryPassword").value;
+    const confirmation=$("recoveryPasswordConfirm").value;
+    if(password.length<8)return setStatus("authStatus","كلمة المرور يجب ألا تقل عن 8 أحرف.",true);
+    if(password!==confirmation)return setStatus("authStatus","كلمتا المرور غير متطابقتين.",true);
+    const button=event.currentTarget.querySelector('button[type="submit"]');button.disabled=true;
+    const {error}=await client.auth.updateUser({password});
+    button.disabled=false;
+    if(error)return setStatus("authStatus","تعذر تحديث كلمة المرور. قد يكون رابط الاستعادة منتهي الصلاحية؛ اطلب رابطًا جديدًا.",true);
+    await client.auth.signOut();
+    event.currentTarget.reset();
+    toggleAuthTab("login");
+    history.replaceState({},document.title,location.pathname+"?tab=login");
+    setStatus("authStatus","تم تحديث كلمة المرور. يمكنك تسجيل الدخول الآن.");
+  });
   $("portalLoginForm").addEventListener("submit",async event=>{
     event.preventDefault();
     const button=event.currentTarget.querySelector("button[type=submit]");button.disabled=true;
