@@ -1622,3 +1622,17 @@ body:has(.forum-page) .topbar{background:#fff!important;color:#263b50!important}
  .forum-community-preview,.forum-community-list-head span{color:#8392a1!important}
  .forum-composer textarea,.forum-search-control input,.forum-class-group-field select,.forum-reply-form input{background:#fbfcfe!important;color:#304b63!important}
 }
+
+
+/* Flatten the forum sidebar and keep notifications in the main workspace */
+.forum-side>.forum-panel{
+ border:0!important;border-radius:0!important;box-shadow:none!important;
+ background:transparent!important;
+}
+.forum-side>.forum-navigation-panel{border-bottom:1px solid #e6ebf1!important;padding:12px 10px!important}
+.forum-side>.forum-groups-panel{padding:0!important}
+.forum-notifications-main{margin:0 0 16px!important;border-radius:14px!important}
+@media(max-width:900px){
+ .forum-side>.forum-navigation-panel{border-bottom:1px solid #e6ebf1!important}
+ .forum-notifications-main{margin:0 0 12px!important}
+}
