@@ -1089,3 +1089,42 @@ body.dark .forum-settings-heading:before{background:#203d2e}
 .forum-home-view{min-width:0;display:grid;gap:18px}.forum-home-view[hidden]{display:none}.forum-home-heading{display:flex;align-items:center;justify-content:space-between;gap:16px;padding:25px 27px;border:1px solid #dfe7ee;border-radius:20px;background:linear-gradient(120deg,#fff,#f1f8f8);box-shadow:0 10px 28px #102b460c}.forum-home-heading .eyebrow{color:#a27b35;font-size:10px;font-weight:900}.forum-home-heading h2{margin:5px 0;color:#193a53;font-size:22px}.forum-home-heading p{margin:0;color:#718194;font-size:12px;line-height:1.9}.forum-home-stats{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}.forum-home-stats article{display:grid;gap:5px;padding:18px;border:1px solid #e0e8ee;border-radius:16px;background:#fff;box-shadow:0 7px 20px #102b4608}.forum-home-stats strong{color:#1e6170;font-size:25px;font-weight:900}.forum-home-stats span{color:#718194;font-size:11px}.forum-home-grid{display:grid;grid-template-columns:minmax(210px,.8fr) minmax(0,1.4fr);gap:16px}.forum-home-shortcut-list{display:grid;grid-template-columns:1fr 1fr;gap:9px}.forum-home-shortcut-list button{min-height:46px;padding:9px 11px;border:1px solid #e0e8ee;border-radius:11px;background:#f8fafb;color:#31556e;text-align:right;font:800 11px Cairo;cursor:pointer}.forum-home-shortcut-list button:hover{border-color:#c69b4b;background:#fffaf0}.forum-home-latest-item{display:grid;width:100%;gap:5px;padding:12px 3px;border:0;border-bottom:1px solid #edf1f4;background:transparent;text-align:right;cursor:pointer}.forum-home-latest-item strong{color:#254b65;font:900 12px Cairo}.forum-home-latest-item span{color:#a27b35;font:800 10px Cairo}.forum-home-latest-item p{margin:0;color:#607487;font:500 11px/1.8 Cairo;overflow-wrap:anywhere}.forum-home-latest-item small{color:#8996a2;font:10px Cairo}.forum-home-latest-item:hover p{color:#1e6170}.forum-home-safety{margin:0;padding:12px 15px;border:1px solid #dce9e7;border-radius:12px;background:#f2f9f7;color:#52766f;font-size:11px;line-height:1.8}.forum-main-nav button.active{border-color:#c69b4b;background:linear-gradient(115deg,#173d5b,#286e7c);color:#fff}.forum-main-nav button.active small,.forum-main-nav button.active strong{color:#fff}
 @media(max-width:900px){.forum-home-grid{grid-template-columns:1fr}.forum-home-heading{align-items:flex-start;flex-direction:column}}
 @media(max-width:560px){.forum-home-stats{gap:7px}.forum-home-stats article{padding:12px 9px}.forum-home-stats strong{font-size:21px}.forum-home-stats span{font-size:9px}.forum-home-shortcut-list{grid-template-columns:1fr 1fr}.forum-home-heading{padding:19px}.forum-home-heading h2{font-size:18px}}
+
+
+/* Layout alignment: keep all forum views in the main content column */
+#forumWorkspace:not(.forum-settings-active)>.forum-home-view,
+#forumWorkspace:not(.forum-settings-active)>.forum-main{
+ grid-column:2;
+ grid-row:1;
+ width:100%;
+ min-width:0;
+}
+#forumWorkspace:not(.forum-settings-active)>.forum-settings-view{grid-column:2;grid-row:1}
+#forumWorkspace:not(.forum-settings-active)>.forum-home-view{align-self:start}
+#forumWorkspace>.forum-side{min-width:0}
+.forum-side>.forum-panel{min-width:0}
+.forum-home-view,.forum-main{animation:forumViewIn .22s ease both}
+@keyframes forumViewIn{from{opacity:.65;transform:translateY(5px)}to{opacity:1;transform:translateY(0)}}
+.forum-home-heading .forum-secondary-btn{flex:0 0 auto}
+.forum-home-shortcuts,.forum-home-latest{min-width:0}
+.forum-home-latest-item{overflow:hidden}
+.forum-home-latest-item p{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.forum-home-stats article{position:relative;overflow:hidden}
+.forum-home-stats article:before{content:"";position:absolute;inset:0 auto 0 0;width:3px;background:linear-gradient(#c69b4b,#2c8580)}
+body.dark .forum-home-heading,body.dark .forum-home-stats article,body.dark .forum-home-shortcuts,body.dark .forum-home-latest{border-color:#304b3c;background:#142a20;color:#e0eee5}
+body.dark .forum-home-heading h2,body.dark .forum-home-latest-item strong{color:#e0eee5}
+body.dark .forum-home-heading p,body.dark .forum-home-stats span,body.dark .forum-home-latest-item p{color:#b4c8bc}
+body.dark .forum-home-shortcut-list button{border-color:#315340;background:#1a3425;color:#d8e8dd}
+body.dark .forum-home-safety{border-color:#315340;background:#183629;color:#b8d9c4}
+@media(max-width:1100px){
+ #forumWorkspace:not(.forum-settings-active)>.forum-home-view,
+ #forumWorkspace:not(.forum-settings-active)>.forum-main{grid-column:auto;grid-row:auto}
+ #forumWorkspace:not(.forum-settings-active)>.forum-home-view{order:1;width:100%}
+ #forumWorkspace:not(.forum-settings-active)>.forum-main{order:1;width:100%}
+}
+@media(max-width:560px){
+ .forum-home-heading{gap:12px}
+ .forum-home-heading>.forum-secondary-btn{width:100%}
+ .forum-home-stats{grid-template-columns:repeat(3,minmax(0,1fr))}
+ .forum-home-shortcut-list button{min-height:44px;font-size:10px}
+}
