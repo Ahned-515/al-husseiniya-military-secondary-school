@@ -257,12 +257,43 @@ async function submitForumReport(message){
 async function loadForumClassGroups(){
  const filter=$("forumClassGroupFilter"),composer=$("forumMessageClassGroup");
  if(!filter||!composer)return;
- const {data,error}=await db.from("school_forum_class_groups").select("id,academic_year,grade,class_name,display_name,is_active").order("grade",{ascending:true}).order("class_name",{ascending:true});
+ const {data,error}=await db.from("school_forum_class_groups").select("id,academic_year,grade,class_name,display_name,is_active");
  if(error){console.warn("Class groups unavailable",error);filter.replaceChildren(new Option("كل المساحات","all"),new Option("المجتمع العام فقط","public"));composer.replaceChildren(new Option("المجتمع العام",""));return;}
- forumClassGroups=data||[];
+ const gradeLabel=value=>{
+  const raw=String(value??"").trim();
+  const n=Number(raw);
+  if(n===1||/أول|الاول|الأول|first/i.test(raw))return "الصف الأول الثانوي";
+  if(n===2||/ثان|الثاني|second/i.test(raw))return "الصف الثاني بكالوريا";
+  return raw||"فصول أخرى";
+ };
+ const digits=value=>String(value??"").replace(/[٠-٩]/g,d=>"٠١٢٣٤٥٦٧٨٩".indexOf(d));
+ const classNumber=value=>{
+  const match=digits(value).match(/\d+/);
+  return match?Number(match[0]):999;
+ };
+ const gradeRank=value=>{
+  const label=gradeLabel(value);
+  if(label.includes("الأول"))return 1;
+  if(label.includes("الثاني"))return 2;
+  return 9;
+ };
+ forumClassGroups=(data||[]).filter(g=>g.is_active!==false).sort((a,b)=>
+  gradeRank(a.grade)-gradeRank(b.grade) ||
+  classNumber(a.class_name)-classNumber(b.class_name) ||
+  String(a.display_name||"").localeCompare(String(b.display_name||""),"ar")
+ );
  const makeOption=(label,value)=>{const option=document.createElement("option");option.value=value;option.textContent=label;return option;};
- filter.replaceChildren(makeOption("كل المساحات المتاحة","all"),makeOption("المجتمع العام فقط","public"),...forumClassGroups.map(g=>makeOption(g.display_name,g.id)));
- composer.replaceChildren(makeOption("المجتمع العام",""),...forumClassGroups.map(g=>makeOption("🔒 "+g.display_name,g.id)));
+ const fillGrouped=(select,firstOptions,prefix="")=>{
+  select.replaceChildren(...firstOptions);
+  const grades=[...new Set(forumClassGroups.map(g=>gradeLabel(g.grade)))];
+  grades.forEach(label=>{
+   const group=document.createElement("optgroup");group.label=label;
+   forumClassGroups.filter(g=>gradeLabel(g.grade)===label).forEach(g=>group.append(makeOption(prefix+g.display_name,g.id)));
+   select.append(group);
+  });
+ };
+ fillGrouped(filter,[makeOption("كل المساحات المتاحة","all"),makeOption("المجتمع العام فقط","public")]);
+ fillGrouped(composer,[makeOption("المجتمع العام","")],"🔒 ");
  if(activeClassGroup!=="all"&&activeClassGroup!=="public"&&!forumClassGroups.some(g=>g.id===activeClassGroup))activeClassGroup="all";
  filter.value=activeClassGroup;
 }
