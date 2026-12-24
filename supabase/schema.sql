@@ -597,7 +597,11 @@ create table if not exists public.school_service_requests (
 alter table public.school_service_requests enable row level security;
 revoke all on public.school_service_requests from anon,authenticated; grant select,insert,update on public.school_service_requests to authenticated;
 create policy "Users read own service requests admins read all" on public.school_service_requests for select to authenticated using(user_id=(select auth.uid()) or ((select auth.jwt())->'app_metadata'->>'role')='admin');
-create policy "Users create own service requests" on public.school_service_requests for insert to authenticated with check(user_id=(select auth.uid()));
+drop policy if exists "Users create own service requests" on public.school_service_requests;
+create policy "Approved users create service requests" on public.school_service_requests for insert to authenticated with check(
+  user_id=(select auth.uid())
+  and exists (select 1 from public.user_profiles p where p.id=(select auth.uid()) and p.status='approved')
+);
 create policy "Admins update service requests" on public.school_service_requests for update to authenticated using(((select auth.jwt())->'app_metadata'->>'role')='admin') with check(((select auth.jwt())->'app_metadata'->>'role')='admin');
 
 -- Editable school branding images managed from the admin settings panel.
