@@ -90,7 +90,7 @@ const isMainAdmin=user.app_metadata?.role==="admin";
  const searchInput=$("forumSearchInput");searchInput.addEventListener("input",()=>{clearTimeout(searchTimer);searchTimer=setTimeout(loadMessages,300);});
  $("forumSearchClear").addEventListener("click",()=>{searchInput.value="";loadMessages();searchInput.focus();});
  $("forumCategoryTabs").addEventListener("click",event=>{const button=event.target.closest("[data-category]");if(!button)return;activeCategory=button.dataset.category;$("forumCategoryTabs").querySelectorAll("button").forEach(item=>item.classList.toggle("active",item===button));loadMessages();});
- const classFilter=$("forumClassGroupFilter");if(classFilter)classFilter.addEventListener("change",()=>{activeClassGroup=classFilter.value;loadMessages();});
+ const classFilter=$("forumClassGroupFilter");if(classFilter)classFilter.addEventListener("change",()=>{const value=classFilter.value;const selected=forumClassGroups.find(g=>g.id===value);selectForumCommunity(value,selected?.display_name||(value==="public"?"الإعلانات العامة":"المجتمع العام"));});
 
  const fileInput=$("forumAttachmentInput"),chooseFile=$("forumChooseAttachment"),recordStart=$("forumRecordStart"),recordStop=$("forumRecordStop"),recordStatus=$("forumRecordStatus"),preview=$("forumAttachmentPreview");
  const showAttachment=()=>{if(!selectedAttachment){preview.hidden=true;preview.replaceChildren();return;}preview.hidden=false;preview.replaceChildren(node("span","", "📎 "+selectedAttachment.name+" • "+Math.ceil(selectedAttachment.size/1024)+" KB"));const remove=node("button","","إزالة");remove.type="button";remove.addEventListener("click",()=>{selectedAttachment=null;fileInput.value="";showAttachment();});preview.append(remove);};
