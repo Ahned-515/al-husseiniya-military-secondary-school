@@ -282,6 +282,23 @@ async function submitForumReport(message){
  if(error){alert(error.code==="23505"?"سبق أن أرسلت بلاغًا عن هذه المشاركة.":"تعذر إرسال البلاغ. حاول مرة أخرى.");return;}
  alert("تم إرسال البلاغ إلى إدارة المنتدى للمراجعة.");
 }
+function selectForumCommunity(groupId,label){
+ activeClassGroup=groupId;
+ const filter=$("forumClassGroupFilter");
+ if(filter)filter.value=groupId;
+ document.querySelectorAll(".forum-community-item").forEach(button=>button.classList.toggle("active",button.dataset.groupId===String(groupId)));
+ $("forumHomeView").hidden=true;
+ $("forumMessagesView").hidden=false;
+ $("forumSettingsView").hidden=true;
+ $("forumWorkspace").classList.remove("forum-settings-active");
+ $("forumNavMessages").classList.add("active");
+ $("forumNavHome").classList.remove("active");
+ $("forumNavSettings").classList.remove("active");
+ $("forumFeedTitle").textContent=label;
+ $("forumComposerWrap").dataset.communityName=label;
+ loadMessages();
+ window.scrollTo({top:0,behavior:"smooth"});
+}
 async function loadForumClassGroups(){
  const filter=$("forumClassGroupFilter"),composer=$("forumMessageClassGroup");
  if(!filter||!composer)return;
@@ -310,6 +327,33 @@ async function loadForumClassGroups(){
   classNumber(a.class_name)-classNumber(b.class_name) ||
   String(a.display_name||"").localeCompare(String(b.display_name||""),"ar")
  );
+ forumClassGroups=(data||[]).filter(g=>g.is_active!==false).sort((a,b)=>
+  gradeRank(a.grade)-gradeRank(b.grade) ||
+  classNumber(a.class_name)-classNumber(b.class_name) ||
+  String(a.display_name||"").localeCompare(String(b.display_name||""),"ar")
+ );
+ const communityList=$("forumCommunityList");
+ if(communityList){
+  const allButton=node("button","forum-community-item"+(activeClassGroup==="all"?" active":""));
+  allButton.type="button";allButton.dataset.groupId="all";
+  allButton.append(node("span","forum-community-avatar","🏫"),node("span","forum-community-copy", "المجتمع العام"),node("small","forum-community-preview","كل المساحات المتاحة"));
+  allButton.addEventListener("click",()=>selectForumCommunity("all","المجتمع العام"));
+  const publicButton=node("button","forum-community-item"+(activeClassGroup==="public"?" active":""));
+  publicButton.type="button";publicButton.dataset.groupId="public";
+  publicButton.append(node("span","forum-community-avatar","📢"),node("span","forum-community-copy","الإعلانات العامة"),node("small","forum-community-preview","المجتمع العام فقط"));
+  publicButton.addEventListener("click",()=>selectForumCommunity("public","الإعلانات العامة"));
+  const groupButtons=forumClassGroups.map(g=>{
+   const b=node("button","forum-community-item"+(activeClassGroup===g.id?" active":""));
+   b.type="button";b.dataset.groupId=g.id;
+   const avatar=node("span","forum-community-avatar","🎓");
+   const copy=node("span","forum-community-copy",g.display_name);
+   const sub=node("small","forum-community-preview",gradeLabel(g.grade));
+   b.append(avatar,copy,sub);
+   b.addEventListener("click",()=>selectForumCommunity(g.id,g.display_name));
+   return b;
+  });
+  communityList.replaceChildren(allButton,publicButton,...groupButtons);
+ }
  const makeOption=(label,value)=>{const option=document.createElement("option");option.value=value;option.textContent=label;return option;};
  const fillGrouped=(select,firstOptions,prefix="")=>{
   select.replaceChildren(...firstOptions);
