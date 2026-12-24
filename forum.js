@@ -69,7 +69,12 @@ const isMainAdmin=user.app_metadata?.role==="admin";
  loadDmUnread().catch(error=>console.warn("DM counter unavailable",error));
  $("forumComposerWrap").hidden=!isMainAdmin&&(!settings.posting_enabled||!member?.can_post);
  const notifyButton=$("forumNotifyPermission");if(notifyButton)notifyButton.hidden=true;
- $("forumMyProfile").addEventListener("click",()=>openMemberProfile({user_id:user.id,author_name:profile.display_name||"ملفي الشخصي"}));
+ const showMessages=()=>{ $("forumMessagesView").hidden=false;$("forumSettingsView").hidden=true;$("forumNavMessages").classList.add("active");$("forumNavSettings").classList.remove("active"); };
+ const showSettings=()=>{ $("forumMessagesView").hidden=true;$("forumSettingsView").hidden=false;$("forumNavSettings").classList.add("active");$("forumNavMessages").classList.remove("active"); };
+ $("forumNavMessages").addEventListener("click",showMessages);
+ $("forumNavSettings").addEventListener("click",showSettings);
+ $("forumSettingsProfile").addEventListener("click",()=>openMemberProfile({user_id:user.id,author_name:profile.display_name||"ملفي الشخصي"}));
+ $("forumSettingsLogout").addEventListener("click",async()=>{const button=$("forumSettingsLogout");if(!confirm("هل تريد تسجيل الخروج من حساب المنتدى؟"))return;button.disabled=true;button.querySelector("strong").textContent="جارٍ تسجيل الخروج…";const {error}=await db.auth.signOut();if(error){button.disabled=false;button.querySelector("strong").textContent="تسجيل الخروج";alert("تعذر تسجيل الخروج. حاول مرة أخرى.");return;}location.href="portal.html?tab=login&next=forum.html";});
  $("forumInboxButton").addEventListener("click",()=>openDirectMessages());
  setInterval(loadDmUnread,30000);
  if(isMainAdmin){$("forumAdminReports").hidden=false;$("forumReportsRefresh").addEventListener("click",async()=>{await Promise.all([loadForumReports(),loadDirectMessageReports()]);});Promise.all([loadForumReports(),loadDirectMessageReports()]).catch(error=>console.warn("Admin reports unavailable",error));}
