@@ -1,0 +1,4977 @@
+{
+  "title": "School Portal Live Database Catalog",
+  "generated_at": "2026-12-24",
+  "schema": "public",
+  "table_count": 58,
+  "note": "Structure metadata only. No user rows, passwords, API keys, service-role keys, or session tokens are included.",
+  "tables": [
+    {
+      "name": "school_news",
+      "rls_enabled": true,
+      "columns": [
+        {
+          "name": "id",
+          "type": "uuid",
+          "nullable": false,
+          "default": "gen_random_uuid()",
+          "check": null
+        },
+        {
+          "name": "title",
+          "type": "text",
+          "nullable": false,
+          "default": null,
+          "check": "char_length(title) >= 3 AND char_length(title) <= 160"
+        },
+        {
+          "name": "body",
+          "type": "text",
+          "nullable": false,
+          "default": null,
+          "check": "char_length(body) >= 1 AND char_length(body) <= 5000"
+        },
+        {
+          "name": "is_published",
+          "type": "boolean",
+          "nullable": false,
+          "default": "false",
+          "check": null
+        },
+        {
+          "name": "created_by",
+          "type": "uuid",
+          "nullable": true,
+          "default": null,
+          "check": null
+        },
+        {
+          "name": "created_at",
+          "type": "timestamp with time zone",
+          "nullable": false,
+          "default": "now()",
+          "check": null
+        },
+        {
+          "name": "updated_at",
+          "type": "timestamp with time zone",
+          "nullable": false,
+          "default": "now()",
+          "check": null
+        }
+      ],
+      "primary_keys": [
+        "id"
+      ],
+      "foreign_keys": [
+        {
+          "name": "school_news_created_by_fkey",
+          "columns": [
+            "created_by"
+          ],
+          "references_table": "auth.users",
+          "references_columns": [
+            "id"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "school_gallery",
+      "rls_enabled": true,
+      "columns": [
+        {
+          "name": "id",
+          "type": "uuid",
+          "nullable": false,
+          "default": "gen_random_uuid()",
+          "check": null
+        },
+        {
+          "name": "title",
+          "type": "text",
+          "nullable": false,
+          "default": null,
+          "check": "char_length(title) >= 1 AND char_length(title) <= 160"
+        },
+        {
+          "name": "caption",
+          "type": "text",
+          "nullable": false,
+          "default": "''::text",
+          "check": "char_length(caption) <= 1000"
+        },
+        {
+          "name": "storage_path",
+          "type": "text",
+          "nullable": false,
+          "default": null,
+          "check": null
+        },
+        {
+          "name": "is_published",
+          "type": "boolean",
+          "nullable": false,
+          "default": "false",
+          "check": null
+        },
+        {
+          "name": "created_by",
+          "type": "uuid",
+          "nullable": true,
+          "default": null,
+          "check": null
+        },
+        {
+          "name": "created_at",
+          "type": "timestamp with time zone",
+          "nullable": false,
+          "default": "now()",
+          "check": null
+        },
+        {
+          "name": "media_type",
+          "type": "text",
+          "nullable": false,
+          "default": "'image'::text",
+          "check": "media_type = ANY (ARRAY['image'::text, 'video'::text])"
+        }
+      ],
+      "primary_keys": [
+        "id"
+      ],
+      "foreign_keys": [
+        {
+          "name": "school_gallery_created_by_fkey",
+          "columns": [
+            "created_by"
+          ],
+          "references_table": "auth.users",
+          "references_columns": [
+            "id"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "user_profiles",
+      "rls_enabled": true,
+      "columns": [
+        {
+          "name": "id",
+          "type": "uuid",
+          "nullable": false,
+          "default": null,
+          "check": null
+        },
+        {
+          "name": "display_name",
+          "type": "text",
+          "nullable": false,
+          "default": "''::text",
+          "check": null
+        },
+        {
+          "name": "phone",
+          "type": "text",
+          "nullable": false,
+          "default": "''::text",
+          "check": null
+        },
+        {
+          "name": "role",
+          "type": "text",
+          "nullable": false,
+          "default": "'student'::text",
+          "check": "role = ANY (ARRAY['student'::text, 'guardian'::text, 'teacher'::text])"
+        },
+        {
+          "name": "status",
+          "type": "text",
+          "nullable": false,
+          "default": "'pending'::text",
+          "check": "status = ANY (ARRAY['pending'::text, 'approved'::text, 'rejected'::text])"
+        },
+        {
+          "name": "grade",
+          "type": "text",
+          "nullable": false,
+          "default": "''::text",
+          "check": null
+        },
+        {
+          "name": "class_name",
+          "type": "text",
+          "nullable": false,
+          "default": "''::text",
+          "check": null
+        },
+        {
+          "name": "seat_number",
+          "type": "text",
+          "nullable": false,
+          "default": "''::text",
+          "check": null
+        },
+        {
+          "name": "created_at",
+          "type": "timestamp with time zone",
+          "nullable": false,
+          "default": "now()",
+          "check": null
+        },
+        {
+          "name": "updated_at",
+          "type": "timestamp with time zone",
+          "nullable": false,
+          "default": "now()",
+          "check": null
+        },
+        {
+          "name": "is_site_admin",
+          "type": "boolean",
+          "nullable": false,
+          "default": "false",
+          "check": null
+        },
+        {
+          "name": "username",
+          "type": "text",
+          "nullable": true,
+          "default": null,
+          "check": "username IS NULL OR username ~ '^[a-zA-Z0-9._-]{3,24}$'::text"
+        }
+      ],
+      "primary_keys": [
+        "id"
+      ],
+      "foreign_keys": [
+        {
+          "name": "user_profiles_id_fkey",
+          "columns": [
+            "id"
+          ],
+          "references_table": "auth.users",
+          "references_columns": [
+            "id"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "guardian_student_links",
+      "rls_enabled": true,
+      "columns": [
+        {
+          "name": "id",
+          "type": "uuid",
+          "nullable": false,
+          "default": "gen_random_uuid()",
+          "check": null
+        },
+        {
+          "name": "guardian_id",
+          "type": "uuid",
+          "nullable": false,
+          "default": null,
+          "check": null
+        },
+        {
+          "name": "student_id",
+          "type": "uuid",
+          "nullable": false,
+          "default": null,
+          "check": null
+        },
+        {
+          "name": "status",
+          "type": "text",
+          "nullable": false,
+          "default": "'pending'::text",
+          "check": "status = ANY (ARRAY['pending'::text, 'approved'::text, 'rejected'::text])"
+        },
+        {
+          "name": "relationship",
+          "type": "text",
+          "nullable": false,
+          "default": "''::text",
+          "check": null
+        },
+        {
+          "name": "created_at",
+          "type": "timestamp with time zone",
+          "nullable": false,
+          "default": "now()",
+          "check": null
+        }
+      ],
+      "primary_keys": [
+        "id"
+      ],
+      "foreign_keys": [
+        {
+          "name": "guardian_student_links_guardian_id_fkey",
+          "columns": [
+            "guardian_id"
+          ],
+          "references_table": "auth.users",
+          "references_columns": [
+            "id"
+          ]
+        },
+        {
+          "name": "guardian_student_links_student_id_fkey",
+          "columns": [
+            "student_id"
+          ],
+          "references_table": "auth.users",
+          "references_columns": [
+            "id"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "school_complaints",
+      "rls_enabled": true,
+      "columns": [
+        {
+          "name": "id",
+          "type": "uuid",
+          "nullable": false,
+          "default": "gen_random_uuid()",
+          "check": null
+        },
+        {
+          "name": "submitted_by",
+          "type": "uuid",
+          "nullable": false,
+          "default": null,
+          "check": null
+        },
+        {
+          "name": "related_student_id",
+          "type": "uuid",
+          "nullable": true,
+          "default": null,
+          "check": null
+        },
+        {
+          "name": "category",
+          "type": "text",
+          "nullable": false,
+          "default": "'اقتراح'::text",
+          "check": "category = ANY (ARRAY['شكوى'::text, 'اقتراح'::text, 'استفسار'::text])"
+        },
+        {
+          "name": "subject",
+          "type": "text",
+          "nullable": false,
+          "default": null,
+          "check": "char_length(subject) >= 3 AND char_length(subject) <= 180"
+        },
+        {
+          "name": "message",
+          "type": "text",
+          "nullable": false,
+          "default": null,
+          "check": "char_length(message) >= 5 AND char_length(message) <= 5000"
+        },
+        {
+          "name": "status",
+          "type": "text",
+          "nullable": false,
+          "default": "'new'::text",
+          "check": "status = ANY (ARRAY['new'::text, 'in_progress'::text, 'resolved'::text, 'closed'::text])"
+        },
+        {
+          "name": "admin_reply",
+          "type": "text",
+          "nullable": false,
+          "default": "''::text",
+          "check": null
+        },
+        {
+          "name": "replied_by",
+          "type": "uuid",
+          "nullable": true,
+          "default": null,
+          "check": null
+        },
+        {
+          "name": "created_at",
+          "type": "timestamp with time zone",
+          "nullable": false,
+          "default": "now()",
+          "check": null
+        },
+        {
+          "name": "replied_at",
+          "type": "timestamp with time zone",
+          "nullable": true,
+          "default": null,
+          "check": null
+        }
+      ],
+      "primary_keys": [
+        "id"
+      ],
+      "foreign_keys": [
+        {
+          "name": "school_complaint_notifications_complaint_id_fkey",
+          "columns": [
+            "complaint_id"
+          ],
+          "references_table": "public.school_complaints",
+          "references_columns": [
+            "id"
+          ]
+        },
+        {
+          "name": "school_complaints_submitted_by_fkey",
+          "columns": [
+            "submitted_by"
+          ],
+          "references_table": "auth.users",
+          "references_columns": [
+            "id"
+          ]
+        },
+        {
+          "name": "school_complaints_related_student_id_fkey",
+          "columns": [
+            "related_student_id"
+          ],
+          "references_table": "auth.users",
+          "references_columns": [
+            "id"
+          ]
+        },
+        {
+          "name": "school_complaints_replied_by_fkey",
+          "columns": [
+            "replied_by"
+          ],
+          "references_table": "auth.users",
+          "references_columns": [
+            "id"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "school_timetable",
+      "rls_enabled": true,
+      "columns": [
+        {
+          "name": "id",
+          "type": "uuid",
+          "nullable": false,
+          "default": "gen_random_uuid()",
+          "check": null
+        },
+        {
+          "name": "stage",
+          "type": "text",
+          "nullable": false,
+          "default": "''::text",
+          "check": null
+        },
+        {
+          "name": "grade",
+          "type": "text",
+          "nullable": false,
+          "default": "''::text",
+          "check": null
+        },
+        {
+          "name": "class_name",
+          "type": "text",
+          "nullable": false,
+          "default": "''::text",
+          "check": null
+        },
+        {
+          "name": "weekday",
+          "type": "smallint",
+          "nullable": false,
+          "default": null,
+          "check": "weekday >= 0 AND weekday <= 6"
+        },
+        {
+          "name": "period_number",
+          "type": "smallint",
+          "nullable": false,
+          "default": null,
+          "check": "period_number >= 1 AND period_number <= 12"
+        },
+        {
+          "name": "subject",
+          "type": "text",
+          "nullable": false,
+          "default": null,
+          "check": null
+        },
+        {
+          "name": "teacher_name",
+          "type": "text",
+          "nullable": false,
+          "default": "''::text",
+          "check": null
+        },
+        {
+          "name": "starts_at",
+          "type": "time without time zone",
+          "nullable": true,
+          "default": null,
+          "check": null
+        },
+        {
+          "name": "ends_at",
+          "type": "time without time zone",
+          "nullable": true,
+          "default": null,
+          "check": null
+        },
+        {
+          "name": "is_published",
+          "type": "boolean",
+          "nullable": false,
+          "default": "false",
+          "check": null
+        },
+        {
+          "name": "created_at",
+          "type": "timestamp with time zone",
+          "nullable": false,
+          "default": "now()",
+          "check": null
+        }
+      ],
+      "primary_keys": [
+        "id"
+      ],
+      "foreign_keys": []
+    },
+    {
+      "name": "school_events",
+      "rls_enabled": true,
+      "columns": [
+        {
+          "name": "id",
+          "type": "uuid",
+          "nullable": false,
+          "default": "gen_random_uuid()",
+          "check": null
+        },
+        {
+          "name": "event_type",
+          "type": "text",
+          "nullable": false,
+          "default": "'activity'::text",
+          "check": "event_type = ANY (ARRAY['exam'::text, 'activity'::text, 'meeting'::text, 'holiday'::text, 'other'::text])"
+        },
+        {
+          "name": "title",
+          "type": "text",
+          "nullable": false,
+          "default": null,
+          "check": "char_length(title) >= 3 AND char_length(title) <= 180"
+        },
+        {
+          "name": "description",
+          "type": "text",
+          "nullable": false,
+          "default": "''::text",
+          "check": null
+        },
+        {
+          "name": "starts_at",
+          "type": "timestamp with time zone",
+          "nullable": true,
+          "default": null,
+          "check": null
+        },
+        {
+          "name": "ends_at",
+          "type": "timestamp with time zone",
+          "nullable": true,
+          "default": null,
+          "check": null
+        },
+        {
+          "name": "location",
+          "type": "text",
+          "nullable": false,
+          "default": "''::text",
+          "check": null
+        },
+        {
+          "name": "external_url",
+          "type": "text",
+          "nullable": false,
+          "default": "''::text",
+          "check": null
+        },
+        {
+          "name": "is_published",
+          "type": "boolean",
+          "nullable": false,
+          "default": "false",
+          "check": null
+        },
+        {
+          "name": "created_at",
+          "type": "timestamp with time zone",
+          "nullable": false,
+          "default": "now()",
+          "check": null
+        }
+      ],
+      "primary_keys": [
+        "id"
+      ],
+      "foreign_keys": []
+    },
+    {
+      "name": "school_library",
+      "rls_enabled": true,
+      "columns": [
+        {
+          "name": "id",
+          "type": "uuid",
+          "nullable": false,
+          "default": "gen_random_uuid()",
+          "check": null
+        },
+        {
+          "name": "title",
+          "type": "text",
+          "nullable": false,
+          "default": null,
+          "check": "char_length(title) >= 2 AND char_length(title) <= 180"
+        },
+        {
+          "name": "description",
+          "type": "text",
+          "nullable": false,
+          "default": "''::text",
+          "check": null
+        },
+        {
+          "name": "subject",
+          "type": "text",
+          "nullable": false,
+          "default": "''::text",
+          "check": null
+        },
+        {
+          "name": "stage",
+          "type": "text",
+          "nullable": false,
+          "default": "''::text",
+          "check": null
+        },
+        {
+          "name": "grade",
+          "type": "text",
+          "nullable": false,
+          "default": "''::text",
+          "check": null
+        },
+        {
+          "name": "track",
+          "type": "text",
+          "nullable": false,
+          "default": "''::text",
+          "check": null
+        },
+        {
+          "name": "resource_type",
+          "type": "text",
+          "nullable": false,
+          "default": "'link'::text",
+          "check": "resource_type = ANY (ARRAY['link'::text, 'pdf'::text, 'document'::text, 'video'::text])"
+        },
+        {
+          "name": "resource_url",
+          "type": "text",
+          "nullable": false,
+          "default": "''::text",
+          "check": "resource_url = ''::text OR resource_url ~ '^https?://'::text"
+        },
+        {
+          "name": "storage_path",
+          "type": "text",
+          "nullable": false,
+          "default": "''::text",
+          "check": null
+        },
+        {
+          "name": "is_published",
+          "type": "boolean",
+          "nullable": false,
+          "default": "false",
+          "check": null
+        },
+        {
+          "name": "created_at",
+          "type": "timestamp with time zone",
+          "nullable": false,
+          "default": "now()",
+          "check": null
+        }
+      ],
+      "primary_keys": [
+        "id"
+      ],
+      "foreign_keys": []
+    },
+    {
+      "name": "school_results",
+      "rls_enabled": true,
+      "columns": [
+        {
+          "name": "id",
+          "type": "uuid",
+          "nullable": false,
+          "default": "gen_random_uuid()",
+          "check": null
+        },
+        {
+          "name": "student_id",
+          "type": "uuid",
+          "nullable": true,
+          "default": null,
+          "check": null
+        },
+        {
+          "name": "academic_year",
+          "type": "text",
+          "nullable": false,
+          "default": "''::text",
+          "check": null
+        },
+        {
+          "name": "grade",
+          "type": "text",
+          "nullable": false,
+          "default": "''::text",
+          "check": null
+        },
+        {
+          "name": "seat_number",
+          "type": "text",
+          "nullable": false,
+          "default": "''::text",
+          "check": null
+        },
+        {
+          "name": "total",
+          "type": "numeric",
+          "nullable": true,
+          "default": null,
+          "check": "total IS NULL OR total >= 0::numeric"
+        },
+        {
+          "name": "max_total",
+          "type": "numeric",
+          "nullable": true,
+          "default": null,
+          "check": "max_total IS NULL OR max_total > 0::numeric"
+        },
+        {
+          "name": "details",
+          "type": "jsonb",
+          "nullable": false,
+          "default": "'{}'::jsonb",
+          "check": null
+        },
+        {
+          "name": "is_published",
+          "type": "boolean",
+          "nullable": false,
+          "default": "false",
+          "check": null
+        },
+        {
+          "name": "created_at",
+          "type": "timestamp with time zone",
+          "nullable": false,
+          "default": "now()",
+          "check": null
+        },
+        {
+          "name": "student_name",
+          "type": "text",
+          "nullable": false,
+          "default": "''::text",
+          "check": null
+        }
+      ],
+      "primary_keys": [
+        "id"
+      ],
+      "foreign_keys": [
+        {
+          "name": "school_results_student_id_fkey",
+          "columns": [
+            "student_id"
+          ],
+          "references_table": "auth.users",
+          "references_columns": [
+            "id"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "school_content",
+      "rls_enabled": true,
+      "columns": [
+        {
+          "name": "id",
+          "type": "uuid",
+          "nullable": false,
+          "default": "gen_random_uuid()",
+          "check": null
+        },
+        {
+          "name": "slug",
+          "type": "text",
+          "nullable": false,
+          "default": null,
+          "check": null
+        },
+        {
+          "name": "title",
+          "type": "text",
+          "nullable": false,
+          "default": null,
+          "check": null
+        },
+        {
+          "name": "body",
+          "type": "text",
+          "nullable": false,
+          "default": "''::text",
+          "check": null
+        },
+        {
+          "name": "sort_order",
+          "type": "integer",
+          "nullable": false,
+          "default": "0",
+          "check": null
+        },
+        {
+          "name": "is_published",
+          "type": "boolean",
+          "nullable": false,
+          "default": "false",
+          "check": null
+        },
+        {
+          "name": "updated_at",
+          "type": "timestamp with time zone",
+          "nullable": false,
+          "default": "now()",
+          "check": null
+        }
+      ],
+      "primary_keys": [
+        "id"
+      ],
+      "foreign_keys": []
+    },
+    {
+      "name": "school_settings",
+      "rls_enabled": true,
+      "columns": [
+        {
+          "name": "id",
+          "type": "boolean",
+          "nullable": false,
+          "default": "true",
+          "check": "id"
+        },
+        {
+          "name": "school_name",
+          "type": "text",
+          "nullable": false,
+          "default": "'مدرسة الحسينية الثانوية العسكرية'::text",
+          "check": null
+        },
+        {
+          "name": "principal_name",
+          "type": "text",
+          "nullable": false,
+          "default": "'الأستاذ محمد علي سلامة'::text",
+          "check": null
+        },
+        {
+          "name": "vice_principal_name",
+          "type": "text",
+          "nullable": false,
+          "default": "'الأستاذة نعيمة رزق'::text",
+          "check": null
+        },
+        {
+          "name": "address",
+          "type": "text",
+          "nullable": false,
+          "default": "'شارع المدارس، مدينة الحسينية، محافظة الشرقية'::text",
+          "check": null
+        },
+        {
+          "name": "official_email",
+          "type": "text",
+          "nullable": false,
+          "default": "'info.husseiniya.school@gmail.com'::text",
+          "check": null
+        },
+        {
+          "name": "whatsapp",
+          "type": "text",
+          "nullable": false,
+          "default": "'01505964788'::text",
+          "check": null
+        },
+        {
+          "name": "facebook_url",
+          "type": "text",
+          "nullable": false,
+          "default": "'https://www.facebook.com/groups/thanwyabanen/'::text",
+          "check": null
+        },
+        {
+          "name": "study_hours",
+          "type": "text",
+          "nullable": false,
+          "default": "'7 صباحًا إلى 2 ظهرًا'::text",
+          "check": null
+        },
+        {
+          "name": "description",
+          "type": "text",
+          "nullable": false,
+          "default": "''::text",
+          "check": null
+        },
+        {
+          "name": "updated_at",
+          "type": "timestamp with time zone",
+          "nullable": false,
+          "default": "now()",
+          "check": null
+        },
+        {
+          "name": "logo_url",
+          "type": "text",
+          "nullable": false,
+          "default": "''::text",
+          "check": null
+        },
+        {
+          "name": "hero_image_url",
+          "type": "text",
+          "nullable": false,
+          "default": "''::text",
+          "check": null
+        },
+        {
+          "name": "favicon_url",
+          "type": "text",
+          "nullable": false,
+          "default": "''::text",
+          "check": null
+        },
+        {
+          "name": "manager_image_url",
+          "type": "text",
+          "nullable": false,
+          "default": "''::text",
+          "check": null
+        },
+        {
+          "name": "military_commander_image_url",
+          "type": "text",
+          "nullable": false,
+          "default": "''::text",
+          "check": null
+        },
+        {
+          "name": "military_commander_name",
+          "type": "text",
+          "nullable": false,
+          "default": "''::text",
+          "check": null
+        },
+        {
+          "name": "director_general_name",
+          "type": "text",
+          "nullable": false,
+          "default": "'الأستاذ محمد درهوس'::text",
+          "check": null
+        },
+        {
+          "name": "director_general_image_url",
+          "type": "text",
+          "nullable": false,
+          "default": "''::text",
+          "check": null
+        },
+        {
+          "name": "directorate_female_deputy_name",
+          "type": "text",
+          "nullable": false,
+          "default": "'الدكتورة عُلا عيداروس'::text",
+          "check": null
+        },
+        {
+          "name": "directorate_female_deputy_image_url",
+          "type": "text",
+          "nullable": false,
+          "default": "''::text",
+          "check": null
+        },
+        {
+          "name": "directorate_male_deputy_name",
+          "type": "text",
+          "nullable": false,
+          "default": "''::text",
+          "check": null
+        },
+        {
+          "name": "directorate_male_deputy_image_url",
+          "type": "text",
+          "nullable": false,
+          "default": "''::text",
+          "check": null
+        },
+        {
+          "name": "vice_principal_image_url",
+          "type": "text",
+          "nullable": false,
+          "default": "''::text",
+          "check": null
+        },
+        {
+          "name": "developer_name",
+          "type": "text",
+          "nullable": true,
+          "default": "'أحمد حمادة الطحاوي'::text",
+          "check": null
+        },
+        {
+          "name": "developer_title",
+          "type": "text",
+          "nullable": true,
+          "default": "'مصمم ومطور الموقع'::text",
+          "check": null
+        },
+        {
+          "name": "developer_bio",
+          "type": "text",
+          "nullable": true,
+          "default": "'طالب ومطور ويب مهتم بتطوير المواقع والتقنيات الحديثة.'::text",
+          "check": null
+        },
+        {
+          "name": "developer_image_url",
+          "type": "text",
+          "nullable": true,
+          "default": "''::text",
+          "check": null
+        },
+        {
+          "name": "developer_website_url",
+          "type": "text",
+          "nullable": true,
+          "default": "'https://ahmed-eltahawy.pages.dev/'::text",
+          "check": null
+        },
+        {
+          "name": "developer_github_url",
+          "type": "text",
+          "nullable": true,
+          "default": "'https://github.com/a96106923-pixel'::text",
+          "check": null
+        },
+        {
+          "name": "developer_email",
+          "type": "text",
+          "nullable": true,
+          "default": "''::text",
+          "check": null
+        }
+      ],
+      "primary_keys": [
+        "id"
+      ],
+      "foreign_keys": []
+    },
+    {
+      "name": "school_result_lookup_attempts",
+      "rls_enabled": true,
+      "columns": [
+        {
+          "name": "ip_hash",
+          "type": "text",
+          "nullable": false,
+          "default": null,
+          "check": null
+        },
+        {
+          "name": "created_at",
+          "type": "timestamp with time zone",
+          "nullable": false,
+          "default": "now()",
+          "check": null
+        }
+      ],
+      "primary_keys": [],
+      "foreign_keys": []
+    },
+    {
+      "name": "school_teachers",
+      "rls_enabled": true,
+      "columns": [
+        {
+          "name": "id",
+          "type": "uuid",
+          "nullable": false,
+          "default": "gen_random_uuid()",
+          "check": null
+        },
+        {
+          "name": "display_name",
+          "type": "text",
+          "nullable": false,
+          "default": null,
+          "check": "char_length(display_name) >= 2 AND char_length(display_name) <= 160"
+        },
+        {
+          "name": "subject",
+          "type": "text",
+          "nullable": false,
+          "default": "''::text",
+          "check": null
+        },
+        {
+          "name": "bio",
+          "type": "text",
+          "nullable": false,
+          "default": "''::text",
+          "check": null
+        },
+        {
+          "name": "sort_order",
+          "type": "integer",
+          "nullable": false,
+          "default": "0",
+          "check": null
+        },
+        {
+          "name": "is_published",
+          "type": "boolean",
+          "nullable": false,
+          "default": "false",
+          "check": null
+        },
+        {
+          "name": "created_at",
+          "type": "timestamp with time zone",
+          "nullable": false,
+          "default": "now()",
+          "check": null
+        },
+        {
+          "name": "image_url",
+          "type": "text",
+          "nullable": false,
+          "default": "''::text",
+          "check": null
+        }
+      ],
+      "primary_keys": [
+        "id"
+      ],
+      "foreign_keys": []
+    },
+    {
+      "name": "school_student_union",
+      "rls_enabled": true,
+      "columns": [
+        {
+          "name": "id",
+          "type": "uuid",
+          "nullable": false,
+          "default": "gen_random_uuid()",
+          "check": null
+        },
+        {
+          "name": "member_name",
+          "type": "text",
+          "nullable": false,
+          "default": "''::text",
+          "check": null
+        },
+        {
+          "name": "committee",
+          "type": "text",
+          "nullable": false,
+          "default": "''::text",
+          "check": null
+        },
+        {
+          "name": "role_title",
+          "type": "text",
+          "nullable": false,
+          "default": "''::text",
+          "check": null
+        },
+        {
+          "name": "description",
+          "type": "text",
+          "nullable": false,
+          "default": "''::text",
+          "check": null
+        },
+        {
+          "name": "academic_year",
+          "type": "text",
+          "nullable": false,
+          "default": "''::text",
+          "check": null
+        },
+        {
+          "name": "is_published",
+          "type": "boolean",
+          "nullable": false,
+          "default": "false",
+          "check": null
+        },
+        {
+          "name": "created_at",
+          "type": "timestamp with time zone",
+          "nullable": false,
+          "default": "now()",
+          "check": null
+        },
+        {
+          "name": "image_url",
+          "type": "text",
+          "nullable": false,
+          "default": "''::text",
+          "check": null
+        }
+      ],
+      "primary_keys": [
+        "id"
+      ],
+      "foreign_keys": []
+    },
+    {
+      "name": "school_homework",
+      "rls_enabled": true,
+      "columns": [
+        {
+          "name": "id",
+          "type": "uuid",
+          "nullable": false,
+          "default": "gen_random_uuid()",
+          "check": null
+        },
+        {
+          "name": "title",
+          "type": "text",
+          "nullable": false,
+          "default": null,
+          "check": "char_length(title) >= 2 AND char_length(title) <= 180"
+        },
+        {
+          "name": "description",
+          "type": "text",
+          "nullable": false,
+          "default": "''::text",
+          "check": null
+        },
+        {
+          "name": "subject",
+          "type": "text",
+          "nullable": false,
+          "default": "''::text",
+          "check": null
+        },
+        {
+          "name": "grade",
+          "type": "text",
+          "nullable": false,
+          "default": "''::text",
+          "check": null
+        },
+        {
+          "name": "class_name",
+          "type": "text",
+          "nullable": false,
+          "default": "''::text",
+          "check": null
+        },
+        {
+          "name": "due_at",
+          "type": "timestamp with time zone",
+          "nullable": true,
+          "default": null,
+          "check": null
+        },
+        {
+          "name": "resource_url",
+          "type": "text",
+          "nullable": false,
+          "default": "''::text",
+          "check": "resource_url = ''::text OR resource_url ~ '^https?://'::text"
+        },
+        {
+          "name": "is_published",
+          "type": "boolean",
+          "nullable": false,
+          "default": "false",
+          "check": null
+        },
+        {
+          "name": "created_at",
+          "type": "timestamp with time zone",
+          "nullable": false,
+          "default": "now()",
+          "check": null
+        }
+      ],
+      "primary_keys": [
+        "id"
+      ],
+      "foreign_keys": []
+    },
+    {
+      "name": "school_question_bank",
+      "rls_enabled": true,
+      "columns": [
+        {
+          "name": "id",
+          "type": "uuid",
+          "nullable": false,
+          "default": "gen_random_uuid()",
+          "check": null
+        },
+        {
+          "name": "question",
+          "type": "text",
+          "nullable": false,
+          "default": null,
+          "check": "char_length(question) >= 5 AND char_length(question) <= 2000"
+        },
+        {
+          "name": "subject",
+          "type": "text",
+          "nullable": false,
+          "default": "''::text",
+          "check": null
+        },
+        {
+          "name": "grade",
+          "type": "text",
+          "nullable": false,
+          "default": "''::text",
+          "check": null
+        },
+        {
+          "name": "topic",
+          "type": "text",
+          "nullable": false,
+          "default": "''::text",
+          "check": null
+        },
+        {
+          "name": "options",
+          "type": "jsonb",
+          "nullable": false,
+          "default": "'[]'::jsonb",
+          "check": null
+        },
+        {
+          "name": "answer",
+          "type": "text",
+          "nullable": false,
+          "default": "''::text",
+          "check": null
+        },
+        {
+          "name": "explanation",
+          "type": "text",
+          "nullable": false,
+          "default": "''::text",
+          "check": null
+        },
+        {
+          "name": "is_published",
+          "type": "boolean",
+          "nullable": false,
+          "default": "false",
+          "check": null
+        },
+        {
+          "name": "created_at",
+          "type": "timestamp with time zone",
+          "nullable": false,
+          "default": "now()",
+          "check": null
+        },
+        {
+          "name": "difficulty",
+          "type": "text",
+          "nullable": false,
+          "default": "'medium'::text",
+          "check": "difficulty = ANY (ARRAY['easy'::text, 'medium'::text, 'hard'::text])"
+        }
+      ],
+      "primary_keys": [
+        "id"
+      ],
+      "foreign_keys": []
+    },
+    {
+      "name": "school_honors",
+      "rls_enabled": true,
+      "columns": [
+        {
+          "name": "id",
+          "type": "uuid",
+          "nullable": false,
+          "default": "gen_random_uuid()",
+          "check": null
+        },
+        {
+          "name": "student_name",
+          "type": "text",
+          "nullable": false,
+          "default": null,
+          "check": "char_length(student_name) >= 2 AND char_length(student_name) <= 160"
+        },
+        {
+          "name": "grade",
+          "type": "text",
+          "nullable": false,
+          "default": "''::text",
+          "check": null
+        },
+        {
+          "name": "achievement",
+          "type": "text",
+          "nullable": false,
+          "default": "''::text",
+          "check": null
+        },
+        {
+          "name": "academic_year",
+          "type": "text",
+          "nullable": false,
+          "default": "''::text",
+          "check": null
+        },
+        {
+          "name": "sort_order",
+          "type": "integer",
+          "nullable": false,
+          "default": "0",
+          "check": null
+        },
+        {
+          "name": "is_published",
+          "type": "boolean",
+          "nullable": false,
+          "default": "false",
+          "check": null
+        },
+        {
+          "name": "created_at",
+          "type": "timestamp with time zone",
+          "nullable": false,
+          "default": "now()",
+          "check": null
+        },
+        {
+          "name": "image_url",
+          "type": "text",
+          "nullable": true,
+          "default": null,
+          "check": null
+        }
+      ],
+      "primary_keys": [
+        "id"
+      ],
+      "foreign_keys": []
+    },
+    {
+      "name": "school_service_requests",
+      "rls_enabled": true,
+      "columns": [
+        {
+          "name": "id",
+          "type": "uuid",
+          "nullable": false,
+          "default": "gen_random_uuid()",
+          "check": null
+        },
+        {
+          "name": "user_id",
+          "type": "uuid",
+          "nullable": false,
+          "default": null,
+          "check": null
+        },
+        {
+          "name": "request_type",
+          "type": "text",
+          "nullable": false,
+          "default": null,
+          "check": "request_type = ANY (ARRAY['general'::text, 'document'::text, 'student'::text, 'technical'::text])"
+        },
+        {
+          "name": "subject",
+          "type": "text",
+          "nullable": false,
+          "default": null,
+          "check": "char_length(btrim(subject)) >= 2 AND char_length(btrim(subject)) <= 180"
+        },
+        {
+          "name": "details",
+          "type": "text",
+          "nullable": false,
+          "default": "''::text",
+          "check": "char_length(btrim(details)) >= 1 AND char_length(btrim(details)) <= 3000"
+        },
+        {
+          "name": "status",
+          "type": "text",
+          "nullable": false,
+          "default": "'pending'::text",
+          "check": "status = ANY (ARRAY['pending'::text, 'in_progress'::text, 'completed'::text, 'rejected'::text])"
+        },
+        {
+          "name": "admin_reply",
+          "type": "text",
+          "nullable": false,
+          "default": "''::text",
+          "check": null
+        },
+        {
+          "name": "created_at",
+          "type": "timestamp with time zone",
+          "nullable": false,
+          "default": "now()",
+          "check": null
+        },
+        {
+          "name": "updated_at",
+          "type": "timestamp with time zone",
+          "nullable": false,
+          "default": "now()",
+          "check": null
+        }
+      ],
+      "primary_keys": [
+        "id"
+      ],
+      "foreign_keys": [
+        {
+          "name": "school_service_requests_user_id_fkey",
+          "columns": [
+            "user_id"
+          ],
+          "references_table": "auth.users",
+          "references_columns": [
+            "id"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "school_notifications",
+      "rls_enabled": true,
+      "columns": [
+        {
+          "name": "id",
+          "type": "uuid",
+          "nullable": false,
+          "default": "gen_random_uuid()",
+          "check": null
+        },
+        {
+          "name": "title",
+          "type": "text",
+          "nullable": false,
+          "default": null,
+          "check": "char_length(title) >= 2 AND char_length(title) <= 180"
+        },
+        {
+          "name": "body",
+          "type": "text",
+          "nullable": false,
+          "default": "''::text",
+          "check": null
+        },
+        {
+          "name": "notification_type",
+          "type": "text",
+          "nullable": false,
+          "default": "'general'::text",
+          "check": "notification_type = ANY (ARRAY['general'::text, 'exam'::text, 'urgent'::text, 'activity'::text])"
+        },
+        {
+          "name": "is_published",
+          "type": "boolean",
+          "nullable": false,
+          "default": "false",
+          "check": null
+        },
+        {
+          "name": "created_at",
+          "type": "timestamp with time zone",
+          "nullable": false,
+          "default": "now()",
+          "check": null
+        }
+      ],
+      "primary_keys": [
+        "id"
+      ],
+      "foreign_keys": []
+    },
+    {
+      "name": "school_military_archive",
+      "rls_enabled": true,
+      "columns": [
+        {
+          "name": "id",
+          "type": "uuid",
+          "nullable": false,
+          "default": "gen_random_uuid()",
+          "check": null
+        },
+        {
+          "name": "title",
+          "type": "text",
+          "nullable": false,
+          "default": null,
+          "check": "char_length(title) >= 2 AND char_length(title) <= 180"
+        },
+        {
+          "name": "description",
+          "type": "text",
+          "nullable": false,
+          "default": "''::text",
+          "check": null
+        },
+        {
+          "name": "activity_date",
+          "type": "date",
+          "nullable": true,
+          "default": null,
+          "check": null
+        },
+        {
+          "name": "image_url",
+          "type": "text",
+          "nullable": false,
+          "default": "''::text",
+          "check": null
+        },
+        {
+          "name": "is_published",
+          "type": "boolean",
+          "nullable": false,
+          "default": "false",
+          "check": null
+        },
+        {
+          "name": "created_at",
+          "type": "timestamp with time zone",
+          "nullable": false,
+          "default": "now()",
+          "check": null
+        }
+      ],
+      "primary_keys": [
+        "id"
+      ],
+      "foreign_keys": []
+    },
+    {
+      "name": "school_attendance",
+      "rls_enabled": true,
+      "columns": [
+        {
+          "name": "id",
+          "type": "uuid",
+          "nullable": false,
+          "default": "gen_random_uuid()",
+          "check": null
+        },
+        {
+          "name": "student_id",
+          "type": "uuid",
+          "nullable": true,
+          "default": null,
+          "check": null
+        },
+        {
+          "name": "attendance_date",
+          "type": "date",
+          "nullable": false,
+          "default": "CURRENT_DATE",
+          "check": null
+        },
+        {
+          "name": "status",
+          "type": "text",
+          "nullable": false,
+          "default": null,
+          "check": "status = ANY (ARRAY['present'::text, 'absent'::text, 'late'::text, 'excused'::text])"
+        },
+        {
+          "name": "notes",
+          "type": "text",
+          "nullable": false,
+          "default": "''::text",
+          "check": null
+        },
+        {
+          "name": "created_by",
+          "type": "uuid",
+          "nullable": true,
+          "default": null,
+          "check": null
+        },
+        {
+          "name": "created_at",
+          "type": "timestamp with time zone",
+          "nullable": false,
+          "default": "now()",
+          "check": null
+        },
+        {
+          "name": "approval_status",
+          "type": "text",
+          "nullable": false,
+          "default": "'pending'::text",
+          "check": "approval_status = ANY (ARRAY['pending'::text, 'approved'::text, 'rejected'::text])"
+        },
+        {
+          "name": "approved_by",
+          "type": "uuid",
+          "nullable": true,
+          "default": null,
+          "check": null
+        },
+        {
+          "name": "approved_at",
+          "type": "timestamp with time zone",
+          "nullable": true,
+          "default": null,
+          "check": null
+        },
+        {
+          "name": "roster_student_id",
+          "type": "uuid",
+          "nullable": true,
+          "default": null,
+          "check": null
+        },
+        {
+          "name": "review_reason",
+          "type": "text",
+          "nullable": true,
+          "default": null,
+          "check": null
+        },
+        {
+          "name": "reviewed_by",
+          "type": "uuid",
+          "nullable": true,
+          "default": null,
+          "check": null
+        },
+        {
+          "name": "reviewed_at",
+          "type": "timestamp with time zone",
+          "nullable": true,
+          "default": null,
+          "check": null
+        }
+      ],
+      "primary_keys": [
+        "id"
+      ],
+      "foreign_keys": [
+        {
+          "name": "school_attendance_roster_student_id_fkey",
+          "columns": [
+            "roster_student_id"
+          ],
+          "references_table": "public.school_student_roster",
+          "references_columns": [
+            "id"
+          ]
+        },
+        {
+          "name": "school_attendance_student_id_fkey",
+          "columns": [
+            "student_id"
+          ],
+          "references_table": "auth.users",
+          "references_columns": [
+            "id"
+          ]
+        },
+        {
+          "name": "school_attendance_approved_by_fkey",
+          "columns": [
+            "approved_by"
+          ],
+          "references_table": "auth.users",
+          "references_columns": [
+            "id"
+          ]
+        },
+        {
+          "name": "school_attendance_created_by_fkey",
+          "columns": [
+            "created_by"
+          ],
+          "references_table": "auth.users",
+          "references_columns": [
+            "id"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "school_site_sections",
+      "rls_enabled": true,
+      "columns": [
+        {
+          "name": "section_key",
+          "type": "text",
+          "nullable": false,
+          "default": null,
+          "check": null
+        },
+        {
+          "name": "title",
+          "type": "text",
+          "nullable": false,
+          "default": null,
+          "check": null
+        },
+        {
+          "name": "page_path",
+          "type": "text",
+          "nullable": false,
+          "default": "'index.html'::text",
+          "check": null
+        },
+        {
+          "name": "is_visible",
+          "type": "boolean",
+          "nullable": false,
+          "default": "true",
+          "check": null
+        },
+        {
+          "name": "sort_order",
+          "type": "integer",
+          "nullable": false,
+          "default": "0",
+          "check": null
+        },
+        {
+          "name": "updated_at",
+          "type": "timestamp with time zone",
+          "nullable": false,
+          "default": "now()",
+          "check": null
+        }
+      ],
+      "primary_keys": [
+        "section_key"
+      ],
+      "foreign_keys": []
+    },
+    {
+      "name": "school_result_files",
+      "rls_enabled": true,
+      "columns": [
+        {
+          "name": "id",
+          "type": "uuid",
+          "nullable": false,
+          "default": "gen_random_uuid()",
+          "check": null
+        },
+        {
+          "name": "title",
+          "type": "text",
+          "nullable": false,
+          "default": null,
+          "check": "char_length(title) >= 2 AND char_length(title) <= 160"
+        },
+        {
+          "name": "academic_year",
+          "type": "text",
+          "nullable": false,
+          "default": "'2026/2027'::text",
+          "check": null
+        },
+        {
+          "name": "file_name",
+          "type": "text",
+          "nullable": false,
+          "default": null,
+          "check": null
+        },
+        {
+          "name": "storage_path",
+          "type": "text",
+          "nullable": false,
+          "default": null,
+          "check": null
+        },
+        {
+          "name": "public_url",
+          "type": "text",
+          "nullable": false,
+          "default": null,
+          "check": null
+        },
+        {
+          "name": "is_published",
+          "type": "boolean",
+          "nullable": false,
+          "default": "true",
+          "check": null
+        },
+        {
+          "name": "created_by",
+          "type": "uuid",
+          "nullable": true,
+          "default": null,
+          "check": null
+        },
+        {
+          "name": "created_at",
+          "type": "timestamp with time zone",
+          "nullable": false,
+          "default": "now()",
+          "check": null
+        }
+      ],
+      "primary_keys": [
+        "id"
+      ],
+      "foreign_keys": [
+        {
+          "name": "school_result_files_created_by_fkey",
+          "columns": [
+            "created_by"
+          ],
+          "references_table": "auth.users",
+          "references_columns": [
+            "id"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "school_result_batches",
+      "rls_enabled": true,
+      "columns": [
+        {
+          "name": "id",
+          "type": "uuid",
+          "nullable": false,
+          "default": "gen_random_uuid()",
+          "check": null
+        },
+        {
+          "name": "title",
+          "type": "text",
+          "nullable": false,
+          "default": null,
+          "check": "char_length(title) >= 2 AND char_length(title) <= 160"
+        },
+        {
+          "name": "academic_year",
+          "type": "text",
+          "nullable": false,
+          "default": "'2026/2027'::text",
+          "check": null
+        },
+        {
+          "name": "source_file_name",
+          "type": "text",
+          "nullable": false,
+          "default": null,
+          "check": null
+        },
+        {
+          "name": "record_count",
+          "type": "integer",
+          "nullable": false,
+          "default": "0",
+          "check": "record_count >= 0"
+        },
+        {
+          "name": "is_published",
+          "type": "boolean",
+          "nullable": false,
+          "default": "false",
+          "check": null
+        },
+        {
+          "name": "created_by",
+          "type": "uuid",
+          "nullable": true,
+          "default": null,
+          "check": null
+        },
+        {
+          "name": "created_at",
+          "type": "timestamp with time zone",
+          "nullable": false,
+          "default": "now()",
+          "check": null
+        }
+      ],
+      "primary_keys": [
+        "id"
+      ],
+      "foreign_keys": [
+        {
+          "name": "school_student_results_batch_id_fkey",
+          "columns": [
+            "batch_id"
+          ],
+          "references_table": "public.school_result_batches",
+          "references_columns": [
+            "id"
+          ]
+        },
+        {
+          "name": "school_result_batches_created_by_fkey",
+          "columns": [
+            "created_by"
+          ],
+          "references_table": "auth.users",
+          "references_columns": [
+            "id"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "school_student_results",
+      "rls_enabled": true,
+      "columns": [
+        {
+          "name": "id",
+          "type": "bigint",
+          "nullable": false,
+          "default": null,
+          "check": null
+        },
+        {
+          "name": "batch_id",
+          "type": "uuid",
+          "nullable": false,
+          "default": null,
+          "check": null
+        },
+        {
+          "name": "student_name",
+          "type": "text",
+          "nullable": false,
+          "default": null,
+          "check": null
+        },
+        {
+          "name": "normalized_name",
+          "type": "text",
+          "nullable": false,
+          "default": null,
+          "check": null
+        },
+        {
+          "name": "seat_number",
+          "type": "text",
+          "nullable": false,
+          "default": null,
+          "check": null
+        },
+        {
+          "name": "grades",
+          "type": "jsonb",
+          "nullable": false,
+          "default": "'{}'::jsonb",
+          "check": null
+        },
+        {
+          "name": "created_at",
+          "type": "timestamp with time zone",
+          "nullable": false,
+          "default": "now()",
+          "check": null
+        }
+      ],
+      "primary_keys": [
+        "id"
+      ],
+      "foreign_keys": [
+        {
+          "name": "school_student_results_batch_id_fkey",
+          "columns": [
+            "batch_id"
+          ],
+          "references_table": "public.school_result_batches",
+          "references_columns": [
+            "id"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "school_result_lookup_limits",
+      "rls_enabled": true,
+      "columns": [
+        {
+          "name": "client_key",
+          "type": "text",
+          "nullable": false,
+          "default": null,
+          "check": null
+        },
+        {
+          "name": "window_started_at",
+          "type": "timestamp with time zone",
+          "nullable": false,
+          "default": "now()",
+          "check": null
+        },
+        {
+          "name": "attempts",
+          "type": "integer",
+          "nullable": false,
+          "default": "0",
+          "check": null
+        }
+      ],
+      "primary_keys": [
+        "client_key"
+      ],
+      "foreign_keys": []
+    },
+    {
+      "name": "school_forum_settings",
+      "rls_enabled": true,
+      "columns": [
+        {
+          "name": "id",
+          "type": "integer",
+          "nullable": false,
+          "default": "1",
+          "check": "id = 1"
+        },
+        {
+          "name": "forum_name",
+          "type": "text",
+          "nullable": false,
+          "default": "'منتدى طلاب مدرسة الحسينية الثانوية العسكرية'::text",
+          "check": null
+        },
+        {
+          "name": "rules",
+          "type": "text",
+          "nullable": false,
+          "default": "'الالتزام بالاحترام المتبادل. يمنع الإساءة أو التنمر أو نشر البيانات الشخصية أو الروابط الضارة. يمنع المحتوى المخالف لقيم المدرسة. يحق للإدارة حذف المخالفات وإيقاف الحسابات.'::text",
+          "check": null
+        },
+        {
+          "name": "is_open",
+          "type": "boolean",
+          "nullable": false,
+          "default": "true",
+          "check": null
+        },
+        {
+          "name": "members_only",
+          "type": "boolean",
+          "nullable": false,
+          "default": "true",
+          "check": null
+        },
+        {
+          "name": "posting_enabled",
+          "type": "boolean",
+          "nullable": false,
+          "default": "true",
+          "check": null
+        },
+        {
+          "name": "replies_enabled",
+          "type": "boolean",
+          "nullable": false,
+          "default": "true",
+          "check": null
+        },
+        {
+          "name": "reactions_enabled",
+          "type": "boolean",
+          "nullable": false,
+          "default": "true",
+          "check": null
+        },
+        {
+          "name": "notifications_enabled",
+          "type": "boolean",
+          "nullable": false,
+          "default": "true",
+          "check": null
+        },
+        {
+          "name": "updated_at",
+          "type": "timestamp with time zone",
+          "nullable": false,
+          "default": "now()",
+          "check": null
+        },
+        {
+          "name": "updated_by",
+          "type": "uuid",
+          "nullable": true,
+          "default": null,
+          "check": null
+        }
+      ],
+      "primary_keys": [
+        "id"
+      ],
+      "foreign_keys": [
+        {
+          "name": "school_forum_settings_updated_by_fkey",
+          "columns": [
+            "updated_by"
+          ],
+          "references_table": "auth.users",
+          "references_columns": [
+            "id"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "school_forum_members",
+      "rls_enabled": true,
+      "columns": [
+        {
+          "name": "user_id",
+          "type": "uuid",
+          "nullable": false,
+          "default": null,
+          "check": null
+        },
+        {
+          "name": "accepted_rules_at",
+          "type": "timestamp with time zone",
+          "nullable": false,
+          "default": "now()",
+          "check": null
+        },
+        {
+          "name": "is_banned",
+          "type": "boolean",
+          "nullable": false,
+          "default": "false",
+          "check": null
+        },
+        {
+          "name": "can_post",
+          "type": "boolean",
+          "nullable": false,
+          "default": "true",
+          "check": null
+        },
+        {
+          "name": "can_reply",
+          "type": "boolean",
+          "nullable": false,
+          "default": "true",
+          "check": null
+        },
+        {
+          "name": "can_react",
+          "type": "boolean",
+          "nullable": false,
+          "default": "true",
+          "check": null
+        },
+        {
+          "name": "joined_at",
+          "type": "timestamp with time zone",
+          "nullable": false,
+          "default": "now()",
+          "check": null
+        }
+      ],
+      "primary_keys": [
+        "user_id"
+      ],
+      "foreign_keys": [
+        {
+          "name": "school_forum_members_user_id_fkey",
+          "columns": [
+            "user_id"
+          ],
+          "references_table": "auth.users",
+          "references_columns": [
+            "id"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "school_forum_messages",
+      "rls_enabled": true,
+      "columns": [
+        {
+          "name": "id",
+          "type": "uuid",
+          "nullable": false,
+          "default": "gen_random_uuid()",
+          "check": null
+        },
+        {
+          "name": "user_id",
+          "type": "uuid",
+          "nullable": false,
+          "default": null,
+          "check": null
+        },
+        {
+          "name": "parent_id",
+          "type": "uuid",
+          "nullable": true,
+          "default": null,
+          "check": null
+        },
+        {
+          "name": "body",
+          "type": "text",
+          "nullable": false,
+          "default": null,
+          "check": "char_length(TRIM(BOTH FROM body)) >= 1 AND char_length(TRIM(BOTH FROM body)) <= 3000"
+        },
+        {
+          "name": "created_at",
+          "type": "timestamp with time zone",
+          "nullable": false,
+          "default": "now()",
+          "check": null
+        },
+        {
+          "name": "author_name",
+          "type": "text",
+          "nullable": false,
+          "default": "'طالب'::text",
+          "check": null
+        },
+        {
+          "name": "category",
+          "type": "text",
+          "nullable": false,
+          "default": "'general'::text",
+          "check": "category = ANY (ARRAY['general'::text, 'academic'::text, 'questions'::text, 'suggestions'::text, 'activities'::text])"
+        },
+        {
+          "name": "attachment_path",
+          "type": "text",
+          "nullable": true,
+          "default": null,
+          "check": null
+        },
+        {
+          "name": "attachment_name",
+          "type": "text",
+          "nullable": true,
+          "default": null,
+          "check": null
+        },
+        {
+          "name": "attachment_mime",
+          "type": "text",
+          "nullable": true,
+          "default": null,
+          "check": null
+        },
+        {
+          "name": "attachment_size",
+          "type": "bigint",
+          "nullable": true,
+          "default": null,
+          "check": "attachment_size IS NULL OR attachment_size >= 1 AND attachment_size <= 52428800"
+        },
+        {
+          "name": "message_type",
+          "type": "text",
+          "nullable": false,
+          "default": "'text'::text",
+          "check": "message_type = ANY (ARRAY['text'::text, 'image'::text, 'video'::text, 'audio'::text, 'file'::text, 'voice'::text])"
+        },
+        {
+          "name": "class_group_id",
+          "type": "uuid",
+          "nullable": true,
+          "default": null,
+          "check": null
+        }
+      ],
+      "primary_keys": [
+        "id"
+      ],
+      "foreign_keys": [
+        {
+          "name": "school_forum_notifications_message_id_fkey",
+          "columns": [
+            "message_id"
+          ],
+          "references_table": "public.school_forum_messages",
+          "references_columns": [
+            "id"
+          ]
+        },
+        {
+          "name": "school_forum_pins_message_id_fkey",
+          "columns": [
+            "message_id"
+          ],
+          "references_table": "public.school_forum_messages",
+          "references_columns": [
+            "id"
+          ]
+        },
+        {
+          "name": "school_forum_reactions_message_id_fkey",
+          "columns": [
+            "message_id"
+          ],
+          "references_table": "public.school_forum_messages",
+          "references_columns": [
+            "id"
+          ]
+        },
+        {
+          "name": "school_forum_reports_message_id_fkey",
+          "columns": [
+            "message_id"
+          ],
+          "references_table": "public.school_forum_messages",
+          "references_columns": [
+            "id"
+          ]
+        },
+        {
+          "name": "school_forum_messages_class_group_id_fkey",
+          "columns": [
+            "class_group_id"
+          ],
+          "references_table": "public.school_forum_class_groups",
+          "references_columns": [
+            "id"
+          ]
+        },
+        {
+          "name": "school_forum_saved_messages_message_id_fkey",
+          "columns": [
+            "message_id"
+          ],
+          "references_table": "public.school_forum_messages",
+          "references_columns": [
+            "id"
+          ]
+        },
+        {
+          "name": "school_forum_messages_parent_id_fkey",
+          "columns": [
+            "parent_id"
+          ],
+          "references_table": "public.school_forum_messages",
+          "references_columns": [
+            "id"
+          ]
+        },
+        {
+          "name": "school_forum_messages_user_id_fkey",
+          "columns": [
+            "user_id"
+          ],
+          "references_table": "auth.users",
+          "references_columns": [
+            "id"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "school_forum_reactions",
+      "rls_enabled": true,
+      "columns": [
+        {
+          "name": "id",
+          "type": "bigint",
+          "nullable": false,
+          "default": null,
+          "check": null
+        },
+        {
+          "name": "message_id",
+          "type": "uuid",
+          "nullable": false,
+          "default": null,
+          "check": null
+        },
+        {
+          "name": "user_id",
+          "type": "uuid",
+          "nullable": false,
+          "default": null,
+          "check": null
+        },
+        {
+          "name": "reaction",
+          "type": "text",
+          "nullable": false,
+          "default": null,
+          "check": "reaction = ANY (ARRAY['like'::text, 'love'::text, 'support'::text, 'laugh'::text])"
+        },
+        {
+          "name": "created_at",
+          "type": "timestamp with time zone",
+          "nullable": false,
+          "default": "now()",
+          "check": null
+        }
+      ],
+      "primary_keys": [
+        "id"
+      ],
+      "foreign_keys": [
+        {
+          "name": "school_forum_reactions_user_id_fkey",
+          "columns": [
+            "user_id"
+          ],
+          "references_table": "auth.users",
+          "references_columns": [
+            "id"
+          ]
+        },
+        {
+          "name": "school_forum_reactions_message_id_fkey",
+          "columns": [
+            "message_id"
+          ],
+          "references_table": "public.school_forum_messages",
+          "references_columns": [
+            "id"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "school_forum_notifications",
+      "rls_enabled": true,
+      "columns": [
+        {
+          "name": "id",
+          "type": "bigint",
+          "nullable": false,
+          "default": null,
+          "check": null
+        },
+        {
+          "name": "recipient_id",
+          "type": "uuid",
+          "nullable": false,
+          "default": null,
+          "check": null
+        },
+        {
+          "name": "message_id",
+          "type": "uuid",
+          "nullable": true,
+          "default": null,
+          "check": null
+        },
+        {
+          "name": "actor_id",
+          "type": "uuid",
+          "nullable": true,
+          "default": null,
+          "check": null
+        },
+        {
+          "name": "notification_type",
+          "type": "text",
+          "nullable": false,
+          "default": "'new_message'::text",
+          "check": null
+        },
+        {
+          "name": "is_read",
+          "type": "boolean",
+          "nullable": false,
+          "default": "false",
+          "check": null
+        },
+        {
+          "name": "created_at",
+          "type": "timestamp with time zone",
+          "nullable": false,
+          "default": "now()",
+          "check": null
+        }
+      ],
+      "primary_keys": [
+        "id"
+      ],
+      "foreign_keys": [
+        {
+          "name": "school_forum_notifications_actor_id_fkey",
+          "columns": [
+            "actor_id"
+          ],
+          "references_table": "auth.users",
+          "references_columns": [
+            "id"
+          ]
+        },
+        {
+          "name": "school_forum_notifications_message_id_fkey",
+          "columns": [
+            "message_id"
+          ],
+          "references_table": "public.school_forum_messages",
+          "references_columns": [
+            "id"
+          ]
+        },
+        {
+          "name": "school_forum_notifications_recipient_id_fkey",
+          "columns": [
+            "recipient_id"
+          ],
+          "references_table": "auth.users",
+          "references_columns": [
+            "id"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "school_union_posts",
+      "rls_enabled": true,
+      "columns": [
+        {
+          "name": "id",
+          "type": "uuid",
+          "nullable": false,
+          "default": "gen_random_uuid()",
+          "check": null
+        },
+        {
+          "name": "post_type",
+          "type": "text",
+          "nullable": false,
+          "default": null,
+          "check": "post_type = ANY (ARRAY['news'::text, 'initiative'::text])"
+        },
+        {
+          "name": "title",
+          "type": "text",
+          "nullable": false,
+          "default": null,
+          "check": "char_length(title) >= 3 AND char_length(title) <= 160"
+        },
+        {
+          "name": "body",
+          "type": "text",
+          "nullable": false,
+          "default": null,
+          "check": "char_length(body) >= 1 AND char_length(body) <= 5000"
+        },
+        {
+          "name": "is_published",
+          "type": "boolean",
+          "nullable": false,
+          "default": "false",
+          "check": null
+        },
+        {
+          "name": "created_by",
+          "type": "uuid",
+          "nullable": true,
+          "default": null,
+          "check": null
+        },
+        {
+          "name": "created_at",
+          "type": "timestamp with time zone",
+          "nullable": false,
+          "default": "now()",
+          "check": null
+        }
+      ],
+      "primary_keys": [
+        "id"
+      ],
+      "foreign_keys": [
+        {
+          "name": "school_union_posts_created_by_fkey",
+          "columns": [
+            "created_by"
+          ],
+          "references_table": "auth.users",
+          "references_columns": [
+            "id"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "school_union_media",
+      "rls_enabled": true,
+      "columns": [
+        {
+          "name": "id",
+          "type": "uuid",
+          "nullable": false,
+          "default": "gen_random_uuid()",
+          "check": null
+        },
+        {
+          "name": "title",
+          "type": "text",
+          "nullable": false,
+          "default": null,
+          "check": "char_length(title) >= 1 AND char_length(title) <= 160"
+        },
+        {
+          "name": "caption",
+          "type": "text",
+          "nullable": false,
+          "default": "''::text",
+          "check": "char_length(caption) <= 1000"
+        },
+        {
+          "name": "media_type",
+          "type": "text",
+          "nullable": false,
+          "default": null,
+          "check": "media_type = ANY (ARRAY['image'::text, 'video'::text])"
+        },
+        {
+          "name": "storage_path",
+          "type": "text",
+          "nullable": false,
+          "default": null,
+          "check": null
+        },
+        {
+          "name": "is_published",
+          "type": "boolean",
+          "nullable": false,
+          "default": "false",
+          "check": null
+        },
+        {
+          "name": "created_by",
+          "type": "uuid",
+          "nullable": true,
+          "default": null,
+          "check": null
+        },
+        {
+          "name": "created_at",
+          "type": "timestamp with time zone",
+          "nullable": false,
+          "default": "now()",
+          "check": null
+        }
+      ],
+      "primary_keys": [
+        "id"
+      ],
+      "foreign_keys": [
+        {
+          "name": "school_union_media_created_by_fkey",
+          "columns": [
+            "created_by"
+          ],
+          "references_table": "auth.users",
+          "references_columns": [
+            "id"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "school_admin_accounts",
+      "rls_enabled": true,
+      "columns": [
+        {
+          "name": "user_id",
+          "type": "uuid",
+          "nullable": false,
+          "default": null,
+          "check": null
+        },
+        {
+          "name": "username",
+          "type": "text",
+          "nullable": false,
+          "default": null,
+          "check": "username ~ '^[a-z0-9_]{3,30}$'::text"
+        },
+        {
+          "name": "display_name",
+          "type": "text",
+          "nullable": false,
+          "default": null,
+          "check": null
+        },
+        {
+          "name": "permissions",
+          "type": "jsonb",
+          "nullable": false,
+          "default": "'{}'::jsonb",
+          "check": null
+        },
+        {
+          "name": "is_active",
+          "type": "boolean",
+          "nullable": false,
+          "default": "true",
+          "check": null
+        },
+        {
+          "name": "created_at",
+          "type": "timestamp with time zone",
+          "nullable": false,
+          "default": "now()",
+          "check": null
+        },
+        {
+          "name": "updated_at",
+          "type": "timestamp with time zone",
+          "nullable": false,
+          "default": "now()",
+          "check": null
+        }
+      ],
+      "primary_keys": [
+        "user_id"
+      ],
+      "foreign_keys": [
+        {
+          "name": "school_admin_accounts_user_id_fkey",
+          "columns": [
+            "user_id"
+          ],
+          "references_table": "auth.users",
+          "references_columns": [
+            "id"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "school_admin_activity",
+      "rls_enabled": true,
+      "columns": [
+        {
+          "name": "id",
+          "type": "bigint",
+          "nullable": false,
+          "default": null,
+          "check": null
+        },
+        {
+          "name": "actor_id",
+          "type": "uuid",
+          "nullable": true,
+          "default": null,
+          "check": null
+        },
+        {
+          "name": "actor_name",
+          "type": "text",
+          "nullable": false,
+          "default": "'غير معروف'::text",
+          "check": null
+        },
+        {
+          "name": "action",
+          "type": "text",
+          "nullable": false,
+          "default": null,
+          "check": null
+        },
+        {
+          "name": "section",
+          "type": "text",
+          "nullable": false,
+          "default": null,
+          "check": null
+        },
+        {
+          "name": "target_table",
+          "type": "text",
+          "nullable": true,
+          "default": null,
+          "check": null
+        },
+        {
+          "name": "target_id",
+          "type": "text",
+          "nullable": true,
+          "default": null,
+          "check": null
+        },
+        {
+          "name": "description",
+          "type": "text",
+          "nullable": false,
+          "default": "''::text",
+          "check": null
+        },
+        {
+          "name": "details",
+          "type": "jsonb",
+          "nullable": false,
+          "default": "'{}'::jsonb",
+          "check": null
+        },
+        {
+          "name": "created_at",
+          "type": "timestamp with time zone",
+          "nullable": false,
+          "default": "now()",
+          "check": null
+        }
+      ],
+      "primary_keys": [
+        "id"
+      ],
+      "foreign_keys": [
+        {
+          "name": "school_admin_activity_actor_id_fkey",
+          "columns": [
+            "actor_id"
+          ],
+          "references_table": "auth.users",
+          "references_columns": [
+            "id"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "school_complaint_notifications",
+      "rls_enabled": true,
+      "columns": [
+        {
+          "name": "id",
+          "type": "uuid",
+          "nullable": false,
+          "default": "gen_random_uuid()",
+          "check": null
+        },
+        {
+          "name": "recipient_user_id",
+          "type": "uuid",
+          "nullable": false,
+          "default": null,
+          "check": null
+        },
+        {
+          "name": "complaint_id",
+          "type": "uuid",
+          "nullable": false,
+          "default": null,
+          "check": null
+        },
+        {
+          "name": "title",
+          "type": "text",
+          "nullable": false,
+          "default": null,
+          "check": null
+        },
+        {
+          "name": "body",
+          "type": "text",
+          "nullable": false,
+          "default": "''::text",
+          "check": null
+        },
+        {
+          "name": "notification_type",
+          "type": "text",
+          "nullable": false,
+          "default": "'complaint_update'::text",
+          "check": null
+        },
+        {
+          "name": "read_at",
+          "type": "timestamp with time zone",
+          "nullable": true,
+          "default": null,
+          "check": null
+        },
+        {
+          "name": "created_at",
+          "type": "timestamp with time zone",
+          "nullable": false,
+          "default": "now()",
+          "check": null
+        }
+      ],
+      "primary_keys": [
+        "id"
+      ],
+      "foreign_keys": [
+        {
+          "name": "school_complaint_notifications_complaint_id_fkey",
+          "columns": [
+            "complaint_id"
+          ],
+          "references_table": "public.school_complaints",
+          "references_columns": [
+            "id"
+          ]
+        },
+        {
+          "name": "school_complaint_notifications_recipient_user_id_fkey",
+          "columns": [
+            "recipient_user_id"
+          ],
+          "references_table": "auth.users",
+          "references_columns": [
+            "id"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "school_page_visits",
+      "rls_enabled": true,
+      "columns": [
+        {
+          "name": "id",
+          "type": "bigint",
+          "nullable": false,
+          "default": null,
+          "check": null
+        },
+        {
+          "name": "page_key",
+          "type": "text",
+          "nullable": false,
+          "default": null,
+          "check": "page_key = ANY (ARRAY['index'::text, 'about'::text, 'activities'::text, 'calendar'::text, 'complaints'::text, 'contact'::text, 'faq'::text, 'forum'::text, 'gallery'::text, 'honors'::text, 'library'::text, 'news'::text, 'portal'::text, 'results'::text, 'services'::text, 'student-corner'::text, 'teachers'::text, 'timetable'::text])"
+        },
+        {
+          "name": "visitor_id",
+          "type": "uuid",
+          "nullable": false,
+          "default": null,
+          "check": null
+        },
+        {
+          "name": "visited_at",
+          "type": "timestamp with time zone",
+          "nullable": false,
+          "default": "now()",
+          "check": null
+        }
+      ],
+      "primary_keys": [
+        "id"
+      ],
+      "foreign_keys": []
+    },
+    {
+      "name": "school_admin_login_attempts",
+      "rls_enabled": true,
+      "columns": [
+        {
+          "name": "id",
+          "type": "bigint",
+          "nullable": false,
+          "default": null,
+          "check": null
+        },
+        {
+          "name": "identifier_hash",
+          "type": "text",
+          "nullable": false,
+          "default": null,
+          "check": "identifier_hash ~ '^[a-f0-9]{64}$'::text"
+        },
+        {
+          "name": "identifier_type",
+          "type": "text",
+          "nullable": false,
+          "default": null,
+          "check": "identifier_type = ANY (ARRAY['username'::text, 'email'::text])"
+        },
+        {
+          "name": "succeeded",
+          "type": "boolean",
+          "nullable": false,
+          "default": "false",
+          "check": null
+        },
+        {
+          "name": "failure_code",
+          "type": "text",
+          "nullable": true,
+          "default": null,
+          "check": null
+        },
+        {
+          "name": "attempted_at",
+          "type": "timestamp with time zone",
+          "nullable": false,
+          "default": "now()",
+          "check": null
+        }
+      ],
+      "primary_keys": [
+        "id"
+      ],
+      "foreign_keys": []
+    },
+    {
+      "name": "school_forum_pins",
+      "rls_enabled": true,
+      "columns": [
+        {
+          "name": "message_id",
+          "type": "uuid",
+          "nullable": false,
+          "default": null,
+          "check": null
+        },
+        {
+          "name": "pinned_by",
+          "type": "uuid",
+          "nullable": false,
+          "default": null,
+          "check": null
+        },
+        {
+          "name": "pinned_at",
+          "type": "timestamp with time zone",
+          "nullable": false,
+          "default": "now()",
+          "check": null
+        }
+      ],
+      "primary_keys": [
+        "message_id"
+      ],
+      "foreign_keys": [
+        {
+          "name": "school_forum_pins_message_id_fkey",
+          "columns": [
+            "message_id"
+          ],
+          "references_table": "public.school_forum_messages",
+          "references_columns": [
+            "id"
+          ]
+        },
+        {
+          "name": "school_forum_pins_pinned_by_fkey",
+          "columns": [
+            "pinned_by"
+          ],
+          "references_table": "auth.users",
+          "references_columns": [
+            "id"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "school_forum_public_profiles",
+      "rls_enabled": true,
+      "columns": [
+        {
+          "name": "user_id",
+          "type": "uuid",
+          "nullable": false,
+          "default": null,
+          "check": null
+        },
+        {
+          "name": "bio",
+          "type": "text",
+          "nullable": false,
+          "default": "''::text",
+          "check": "char_length(bio) <= 280"
+        },
+        {
+          "name": "avatar_path",
+          "type": "text",
+          "nullable": true,
+          "default": null,
+          "check": null
+        },
+        {
+          "name": "updated_at",
+          "type": "timestamp with time zone",
+          "nullable": false,
+          "default": "now()",
+          "check": null
+        },
+        {
+          "name": "allow_direct_messages",
+          "type": "boolean",
+          "nullable": false,
+          "default": "false",
+          "check": null
+        }
+      ],
+      "primary_keys": [
+        "user_id"
+      ],
+      "foreign_keys": [
+        {
+          "name": "school_forum_public_profiles_user_id_fkey",
+          "columns": [
+            "user_id"
+          ],
+          "references_table": "auth.users",
+          "references_columns": [
+            "id"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "school_forum_reports",
+      "rls_enabled": true,
+      "columns": [
+        {
+          "name": "id",
+          "type": "uuid",
+          "nullable": false,
+          "default": "gen_random_uuid()",
+          "check": null
+        },
+        {
+          "name": "message_id",
+          "type": "uuid",
+          "nullable": false,
+          "default": null,
+          "check": null
+        },
+        {
+          "name": "reporter_id",
+          "type": "uuid",
+          "nullable": false,
+          "default": null,
+          "check": null
+        },
+        {
+          "name": "reason",
+          "type": "text",
+          "nullable": false,
+          "default": null,
+          "check": "reason = ANY (ARRAY['spam'::text, 'abuse'::text, 'bullying'::text, 'inappropriate'::text, 'privacy'::text, 'other'::text])"
+        },
+        {
+          "name": "details",
+          "type": "text",
+          "nullable": false,
+          "default": "''::text",
+          "check": "char_length(details) <= 500"
+        },
+        {
+          "name": "status",
+          "type": "text",
+          "nullable": false,
+          "default": "'open'::text",
+          "check": "status = ANY (ARRAY['open'::text, 'reviewed'::text, 'dismissed'::text])"
+        },
+        {
+          "name": "created_at",
+          "type": "timestamp with time zone",
+          "nullable": false,
+          "default": "now()",
+          "check": null
+        },
+        {
+          "name": "reviewed_at",
+          "type": "timestamp with time zone",
+          "nullable": true,
+          "default": null,
+          "check": null
+        },
+        {
+          "name": "reviewed_by",
+          "type": "uuid",
+          "nullable": true,
+          "default": null,
+          "check": null
+        }
+      ],
+      "primary_keys": [
+        "id"
+      ],
+      "foreign_keys": [
+        {
+          "name": "school_forum_reports_message_id_fkey",
+          "columns": [
+            "message_id"
+          ],
+          "references_table": "public.school_forum_messages",
+          "references_columns": [
+            "id"
+          ]
+        },
+        {
+          "name": "school_forum_moderation_log_report_id_fkey",
+          "columns": [
+            "report_id"
+          ],
+          "references_table": "public.school_forum_reports",
+          "references_columns": [
+            "id"
+          ]
+        },
+        {
+          "name": "school_forum_reports_reporter_id_fkey",
+          "columns": [
+            "reporter_id"
+          ],
+          "references_table": "auth.users",
+          "references_columns": [
+            "id"
+          ]
+        },
+        {
+          "name": "school_forum_reports_reviewed_by_fkey",
+          "columns": [
+            "reviewed_by"
+          ],
+          "references_table": "auth.users",
+          "references_columns": [
+            "id"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "school_forum_moderation_log",
+      "rls_enabled": true,
+      "columns": [
+        {
+          "name": "id",
+          "type": "bigint",
+          "nullable": false,
+          "default": null,
+          "check": null
+        },
+        {
+          "name": "target_user_id",
+          "type": "uuid",
+          "nullable": true,
+          "default": null,
+          "check": null
+        },
+        {
+          "name": "message_id",
+          "type": "uuid",
+          "nullable": true,
+          "default": null,
+          "check": null
+        },
+        {
+          "name": "report_id",
+          "type": "uuid",
+          "nullable": true,
+          "default": null,
+          "check": null
+        },
+        {
+          "name": "action",
+          "type": "text",
+          "nullable": false,
+          "default": null,
+          "check": "action = ANY (ARRAY['warn'::text, 'mute'::text, 'unmute'::text, 'ban'::text, 'unban'::text, 'delete_message'::text, 'resolve_report'::text, 'dismiss_report'::text, 'resolve_dm_report'::text, 'dismiss_dm_report'::text])"
+        },
+        {
+          "name": "reason",
+          "type": "text",
+          "nullable": false,
+          "default": "''::text",
+          "check": "char_length(reason) <= 500"
+        },
+        {
+          "name": "performed_by",
+          "type": "uuid",
+          "nullable": false,
+          "default": null,
+          "check": null
+        },
+        {
+          "name": "created_at",
+          "type": "timestamp with time zone",
+          "nullable": false,
+          "default": "now()",
+          "check": null
+        },
+        {
+          "name": "dm_report_id",
+          "type": "uuid",
+          "nullable": true,
+          "default": null,
+          "check": null
+        }
+      ],
+      "primary_keys": [
+        "id"
+      ],
+      "foreign_keys": [
+        {
+          "name": "school_forum_moderation_log_target_user_id_fkey",
+          "columns": [
+            "target_user_id"
+          ],
+          "references_table": "auth.users",
+          "references_columns": [
+            "id"
+          ]
+        },
+        {
+          "name": "school_forum_moderation_log_report_id_fkey",
+          "columns": [
+            "report_id"
+          ],
+          "references_table": "public.school_forum_reports",
+          "references_columns": [
+            "id"
+          ]
+        },
+        {
+          "name": "school_forum_moderation_log_performed_by_fkey",
+          "columns": [
+            "performed_by"
+          ],
+          "references_table": "auth.users",
+          "references_columns": [
+            "id"
+          ]
+        },
+        {
+          "name": "school_forum_moderation_log_dm_report_id_fkey",
+          "columns": [
+            "dm_report_id"
+          ],
+          "references_table": "public.school_forum_dm_reports",
+          "references_columns": [
+            "id"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "school_forum_groups",
+      "rls_enabled": true,
+      "columns": [
+        {
+          "name": "category",
+          "type": "text",
+          "nullable": false,
+          "default": null,
+          "check": "category = ANY (ARRAY['general'::text, 'academic'::text, 'questions'::text, 'suggestions'::text, 'activities'::text])"
+        },
+        {
+          "name": "display_name",
+          "type": "text",
+          "nullable": false,
+          "default": null,
+          "check": "char_length(TRIM(BOTH FROM display_name)) >= 2 AND char_length(TRIM(BOTH FROM display_name)) <= 40"
+        },
+        {
+          "name": "description",
+          "type": "text",
+          "nullable": false,
+          "default": "''::text",
+          "check": "char_length(description) <= 180"
+        },
+        {
+          "name": "is_active",
+          "type": "boolean",
+          "nullable": false,
+          "default": "true",
+          "check": null
+        },
+        {
+          "name": "sort_order",
+          "type": "integer",
+          "nullable": false,
+          "default": "0",
+          "check": null
+        },
+        {
+          "name": "updated_at",
+          "type": "timestamp with time zone",
+          "nullable": false,
+          "default": "now()",
+          "check": null
+        }
+      ],
+      "primary_keys": [
+        "category"
+      ],
+      "foreign_keys": []
+    },
+    {
+      "name": "school_forum_dm_blocks",
+      "rls_enabled": true,
+      "columns": [
+        {
+          "name": "blocker_id",
+          "type": "uuid",
+          "nullable": false,
+          "default": null,
+          "check": null
+        },
+        {
+          "name": "blocked_user_id",
+          "type": "uuid",
+          "nullable": false,
+          "default": null,
+          "check": null
+        },
+        {
+          "name": "created_at",
+          "type": "timestamp with time zone",
+          "nullable": false,
+          "default": "now()",
+          "check": null
+        }
+      ],
+      "primary_keys": [
+        "blocker_id",
+        "blocked_user_id"
+      ],
+      "foreign_keys": [
+        {
+          "name": "school_forum_dm_blocks_blocked_user_id_fkey",
+          "columns": [
+            "blocked_user_id"
+          ],
+          "references_table": "auth.users",
+          "references_columns": [
+            "id"
+          ]
+        },
+        {
+          "name": "school_forum_dm_blocks_blocker_id_fkey",
+          "columns": [
+            "blocker_id"
+          ],
+          "references_table": "auth.users",
+          "references_columns": [
+            "id"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "school_forum_conversations",
+      "rls_enabled": true,
+      "columns": [
+        {
+          "name": "id",
+          "type": "uuid",
+          "nullable": false,
+          "default": "gen_random_uuid()",
+          "check": null
+        },
+        {
+          "name": "participant_a",
+          "type": "uuid",
+          "nullable": false,
+          "default": null,
+          "check": null
+        },
+        {
+          "name": "participant_b",
+          "type": "uuid",
+          "nullable": false,
+          "default": null,
+          "check": null
+        },
+        {
+          "name": "participant_a_name",
+          "type": "text",
+          "nullable": false,
+          "default": null,
+          "check": null
+        },
+        {
+          "name": "participant_b_name",
+          "type": "text",
+          "nullable": false,
+          "default": null,
+          "check": null
+        },
+        {
+          "name": "created_at",
+          "type": "timestamp with time zone",
+          "nullable": false,
+          "default": "now()",
+          "check": null
+        },
+        {
+          "name": "last_message_at",
+          "type": "timestamp with time zone",
+          "nullable": false,
+          "default": "now()",
+          "check": null
+        }
+      ],
+      "primary_keys": [
+        "id"
+      ],
+      "foreign_keys": [
+        {
+          "name": "school_forum_conversations_participant_b_fkey",
+          "columns": [
+            "participant_b"
+          ],
+          "references_table": "auth.users",
+          "references_columns": [
+            "id"
+          ]
+        },
+        {
+          "name": "school_forum_direct_messages_conversation_id_fkey",
+          "columns": [
+            "conversation_id"
+          ],
+          "references_table": "public.school_forum_conversations",
+          "references_columns": [
+            "id"
+          ]
+        },
+        {
+          "name": "school_forum_conversations_participant_a_fkey",
+          "columns": [
+            "participant_a"
+          ],
+          "references_table": "auth.users",
+          "references_columns": [
+            "id"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "school_forum_direct_messages",
+      "rls_enabled": true,
+      "columns": [
+        {
+          "name": "id",
+          "type": "uuid",
+          "nullable": false,
+          "default": "gen_random_uuid()",
+          "check": null
+        },
+        {
+          "name": "conversation_id",
+          "type": "uuid",
+          "nullable": false,
+          "default": null,
+          "check": null
+        },
+        {
+          "name": "sender_id",
+          "type": "uuid",
+          "nullable": false,
+          "default": null,
+          "check": null
+        },
+        {
+          "name": "recipient_id",
+          "type": "uuid",
+          "nullable": false,
+          "default": null,
+          "check": null
+        },
+        {
+          "name": "sender_name",
+          "type": "text",
+          "nullable": false,
+          "default": null,
+          "check": null
+        },
+        {
+          "name": "body",
+          "type": "text",
+          "nullable": false,
+          "default": null,
+          "check": "char_length(TRIM(BOTH FROM body)) >= 1 AND char_length(TRIM(BOTH FROM body)) <= 2000"
+        },
+        {
+          "name": "created_at",
+          "type": "timestamp with time zone",
+          "nullable": false,
+          "default": "now()",
+          "check": null
+        },
+        {
+          "name": "read_at",
+          "type": "timestamp with time zone",
+          "nullable": true,
+          "default": null,
+          "check": null
+        }
+      ],
+      "primary_keys": [
+        "id"
+      ],
+      "foreign_keys": [
+        {
+          "name": "school_forum_direct_messages_conversation_id_fkey",
+          "columns": [
+            "conversation_id"
+          ],
+          "references_table": "public.school_forum_conversations",
+          "references_columns": [
+            "id"
+          ]
+        },
+        {
+          "name": "school_forum_dm_reports_message_id_fkey",
+          "columns": [
+            "message_id"
+          ],
+          "references_table": "public.school_forum_direct_messages",
+          "references_columns": [
+            "id"
+          ]
+        },
+        {
+          "name": "school_forum_direct_messages_sender_id_fkey",
+          "columns": [
+            "sender_id"
+          ],
+          "references_table": "auth.users",
+          "references_columns": [
+            "id"
+          ]
+        },
+        {
+          "name": "school_forum_direct_messages_recipient_id_fkey",
+          "columns": [
+            "recipient_id"
+          ],
+          "references_table": "auth.users",
+          "references_columns": [
+            "id"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "school_forum_dm_reports",
+      "rls_enabled": true,
+      "columns": [
+        {
+          "name": "id",
+          "type": "uuid",
+          "nullable": false,
+          "default": "gen_random_uuid()",
+          "check": null
+        },
+        {
+          "name": "message_id",
+          "type": "uuid",
+          "nullable": false,
+          "default": null,
+          "check": null
+        },
+        {
+          "name": "reporter_id",
+          "type": "uuid",
+          "nullable": false,
+          "default": null,
+          "check": null
+        },
+        {
+          "name": "reason",
+          "type": "text",
+          "nullable": false,
+          "default": null,
+          "check": "reason = ANY (ARRAY['harassment'::text, 'bullying'::text, 'inappropriate'::text, 'privacy'::text, 'spam'::text, 'other'::text])"
+        },
+        {
+          "name": "details",
+          "type": "text",
+          "nullable": false,
+          "default": "''::text",
+          "check": "char_length(details) <= 500"
+        },
+        {
+          "name": "status",
+          "type": "text",
+          "nullable": false,
+          "default": "'open'::text",
+          "check": "status = ANY (ARRAY['open'::text, 'reviewed'::text, 'dismissed'::text])"
+        },
+        {
+          "name": "created_at",
+          "type": "timestamp with time zone",
+          "nullable": false,
+          "default": "now()",
+          "check": null
+        },
+        {
+          "name": "reviewed_at",
+          "type": "timestamp with time zone",
+          "nullable": true,
+          "default": null,
+          "check": null
+        },
+        {
+          "name": "reviewed_by",
+          "type": "uuid",
+          "nullable": true,
+          "default": null,
+          "check": null
+        }
+      ],
+      "primary_keys": [
+        "id"
+      ],
+      "foreign_keys": [
+        {
+          "name": "school_forum_dm_reports_reviewed_by_fkey",
+          "columns": [
+            "reviewed_by"
+          ],
+          "references_table": "auth.users",
+          "references_columns": [
+            "id"
+          ]
+        },
+        {
+          "name": "school_forum_dm_reports_reporter_id_fkey",
+          "columns": [
+            "reporter_id"
+          ],
+          "references_table": "auth.users",
+          "references_columns": [
+            "id"
+          ]
+        },
+        {
+          "name": "school_forum_dm_reports_message_id_fkey",
+          "columns": [
+            "message_id"
+          ],
+          "references_table": "public.school_forum_direct_messages",
+          "references_columns": [
+            "id"
+          ]
+        },
+        {
+          "name": "school_forum_moderation_log_dm_report_id_fkey",
+          "columns": [
+            "dm_report_id"
+          ],
+          "references_table": "public.school_forum_dm_reports",
+          "references_columns": [
+            "id"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "school_forum_saved_messages",
+      "rls_enabled": true,
+      "columns": [
+        {
+          "name": "id",
+          "type": "uuid",
+          "nullable": false,
+          "default": "gen_random_uuid()",
+          "check": null
+        },
+        {
+          "name": "user_id",
+          "type": "uuid",
+          "nullable": false,
+          "default": null,
+          "check": null
+        },
+        {
+          "name": "message_id",
+          "type": "uuid",
+          "nullable": false,
+          "default": null,
+          "check": null
+        },
+        {
+          "name": "created_at",
+          "type": "timestamp with time zone",
+          "nullable": false,
+          "default": "now()",
+          "check": null
+        }
+      ],
+      "primary_keys": [
+        "id"
+      ],
+      "foreign_keys": [
+        {
+          "name": "school_forum_saved_messages_message_id_fkey",
+          "columns": [
+            "message_id"
+          ],
+          "references_table": "public.school_forum_messages",
+          "references_columns": [
+            "id"
+          ]
+        },
+        {
+          "name": "school_forum_saved_messages_user_id_fkey",
+          "columns": [
+            "user_id"
+          ],
+          "references_table": "auth.users",
+          "references_columns": [
+            "id"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "school_student_roster",
+      "rls_enabled": true,
+      "columns": [
+        {
+          "name": "id",
+          "type": "uuid",
+          "nullable": false,
+          "default": "gen_random_uuid()",
+          "check": null
+        },
+        {
+          "name": "student_name",
+          "type": "text",
+          "nullable": false,
+          "default": null,
+          "check": "length(btrim(student_name)) >= 3 AND length(btrim(student_name)) <= 200"
+        },
+        {
+          "name": "normalized_name",
+          "type": "text",
+          "nullable": false,
+          "default": null,
+          "check": null
+        },
+        {
+          "name": "grade",
+          "type": "text",
+          "nullable": false,
+          "default": null,
+          "check": null
+        },
+        {
+          "name": "class_name",
+          "type": "text",
+          "nullable": false,
+          "default": null,
+          "check": null
+        },
+        {
+          "name": "roster_order",
+          "type": "integer",
+          "nullable": false,
+          "default": null,
+          "check": "roster_order > 0"
+        },
+        {
+          "name": "academic_year",
+          "type": "text",
+          "nullable": false,
+          "default": "'2026/2027'::text",
+          "check": null
+        },
+        {
+          "name": "source_document",
+          "type": "text",
+          "nullable": false,
+          "default": "'قوائم الفصول - الصف الأول - مرتبة.pdf'::text",
+          "check": null
+        },
+        {
+          "name": "verification_status",
+          "type": "text",
+          "nullable": false,
+          "default": "'pending_review'::text",
+          "check": "verification_status = ANY (ARRAY['pending_review'::text, 'verified'::text, 'needs_correction'::text])"
+        },
+        {
+          "name": "created_at",
+          "type": "timestamp with time zone",
+          "nullable": false,
+          "default": "now()",
+          "check": null
+        },
+        {
+          "name": "updated_at",
+          "type": "timestamp with time zone",
+          "nullable": false,
+          "default": "now()",
+          "check": null
+        },
+        {
+          "name": "school_student_id",
+          "type": "uuid",
+          "nullable": true,
+          "default": null,
+          "check": null
+        }
+      ],
+      "primary_keys": [
+        "id"
+      ],
+      "foreign_keys": [
+        {
+          "name": "school_attendance_roster_student_id_fkey",
+          "columns": [
+            "roster_student_id"
+          ],
+          "references_table": "public.school_student_roster",
+          "references_columns": [
+            "id"
+          ]
+        },
+        {
+          "name": "school_student_roster_school_student_id_fkey",
+          "columns": [
+            "school_student_id"
+          ],
+          "references_table": "public.school_students",
+          "references_columns": [
+            "id"
+          ]
+        },
+        {
+          "name": "school_student_enrollments_roster_student_id_fkey",
+          "columns": [
+            "roster_student_id"
+          ],
+          "references_table": "public.school_student_roster",
+          "references_columns": [
+            "id"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "school_roster_classes",
+      "rls_enabled": true,
+      "columns": [
+        {
+          "name": "id",
+          "type": "uuid",
+          "nullable": false,
+          "default": "gen_random_uuid()",
+          "check": null
+        },
+        {
+          "name": "academic_year",
+          "type": "text",
+          "nullable": false,
+          "default": "'2026/2027'::text",
+          "check": null
+        },
+        {
+          "name": "grade",
+          "type": "text",
+          "nullable": false,
+          "default": null,
+          "check": null
+        },
+        {
+          "name": "class_name",
+          "type": "text",
+          "nullable": false,
+          "default": null,
+          "check": null
+        },
+        {
+          "name": "created_at",
+          "type": "timestamp with time zone",
+          "nullable": false,
+          "default": "now()",
+          "check": null
+        }
+      ],
+      "primary_keys": [
+        "id"
+      ],
+      "foreign_keys": []
+    },
+    {
+      "name": "school_attendance_audit",
+      "rls_enabled": true,
+      "columns": [
+        {
+          "name": "id",
+          "type": "uuid",
+          "nullable": false,
+          "default": "gen_random_uuid()",
+          "check": null
+        },
+        {
+          "name": "grade",
+          "type": "text",
+          "nullable": false,
+          "default": null,
+          "check": null
+        },
+        {
+          "name": "class_name",
+          "type": "text",
+          "nullable": false,
+          "default": null,
+          "check": null
+        },
+        {
+          "name": "attendance_date",
+          "type": "date",
+          "nullable": false,
+          "default": null,
+          "check": null
+        },
+        {
+          "name": "action",
+          "type": "text",
+          "nullable": false,
+          "default": null,
+          "check": "action = ANY (ARRAY['returned_for_correction'::text, 'resubmitted'::text, 'approved'::text])"
+        },
+        {
+          "name": "reason",
+          "type": "text",
+          "nullable": false,
+          "default": "''::text",
+          "check": null
+        },
+        {
+          "name": "actor_id",
+          "type": "uuid",
+          "nullable": true,
+          "default": null,
+          "check": null
+        },
+        {
+          "name": "actor_role",
+          "type": "text",
+          "nullable": false,
+          "default": "'unknown'::text",
+          "check": null
+        },
+        {
+          "name": "records",
+          "type": "jsonb",
+          "nullable": false,
+          "default": "'[]'::jsonb",
+          "check": null
+        },
+        {
+          "name": "created_at",
+          "type": "timestamp with time zone",
+          "nullable": false,
+          "default": "now()",
+          "check": null
+        }
+      ],
+      "primary_keys": [
+        "id"
+      ],
+      "foreign_keys": []
+    },
+    {
+      "name": "school_students",
+      "rls_enabled": true,
+      "columns": [
+        {
+          "name": "id",
+          "type": "uuid",
+          "nullable": false,
+          "default": "gen_random_uuid()",
+          "check": null
+        },
+        {
+          "name": "identity_status",
+          "type": "text",
+          "nullable": false,
+          "default": "'provisional'::text",
+          "check": "identity_status = ANY (ARRAY['provisional'::text, 'confirmed'::text])"
+        },
+        {
+          "name": "created_at",
+          "type": "timestamp with time zone",
+          "nullable": false,
+          "default": "now()",
+          "check": null
+        },
+        {
+          "name": "confirmed_at",
+          "type": "timestamp with time zone",
+          "nullable": true,
+          "default": null,
+          "check": null
+        },
+        {
+          "name": "confirmed_by",
+          "type": "uuid",
+          "nullable": true,
+          "default": null,
+          "check": null
+        },
+        {
+          "name": "auth_user_id",
+          "type": "uuid",
+          "nullable": true,
+          "default": null,
+          "check": null
+        }
+      ],
+      "primary_keys": [
+        "id"
+      ],
+      "foreign_keys": [
+        {
+          "name": "school_student_enrollments_school_student_id_fkey",
+          "columns": [
+            "school_student_id"
+          ],
+          "references_table": "public.school_students",
+          "references_columns": [
+            "id"
+          ]
+        },
+        {
+          "name": "school_student_identity_requests_linked_school_student_id_fkey",
+          "columns": [
+            "linked_school_student_id"
+          ],
+          "references_table": "public.school_students",
+          "references_columns": [
+            "id"
+          ]
+        },
+        {
+          "name": "school_student_roster_school_student_id_fkey",
+          "columns": [
+            "school_student_id"
+          ],
+          "references_table": "public.school_students",
+          "references_columns": [
+            "id"
+          ]
+        },
+        {
+          "name": "school_students_auth_user_id_fkey",
+          "columns": [
+            "auth_user_id"
+          ],
+          "references_table": "auth.users",
+          "references_columns": [
+            "id"
+          ]
+        },
+        {
+          "name": "school_students_confirmed_by_fkey",
+          "columns": [
+            "confirmed_by"
+          ],
+          "references_table": "auth.users",
+          "references_columns": [
+            "id"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "school_student_enrollments",
+      "rls_enabled": true,
+      "columns": [
+        {
+          "name": "id",
+          "type": "uuid",
+          "nullable": false,
+          "default": "gen_random_uuid()",
+          "check": null
+        },
+        {
+          "name": "school_student_id",
+          "type": "uuid",
+          "nullable": false,
+          "default": null,
+          "check": null
+        },
+        {
+          "name": "roster_student_id",
+          "type": "uuid",
+          "nullable": false,
+          "default": null,
+          "check": null
+        },
+        {
+          "name": "academic_year",
+          "type": "text",
+          "nullable": false,
+          "default": null,
+          "check": null
+        },
+        {
+          "name": "grade",
+          "type": "text",
+          "nullable": false,
+          "default": null,
+          "check": null
+        },
+        {
+          "name": "class_name",
+          "type": "text",
+          "nullable": false,
+          "default": null,
+          "check": null
+        },
+        {
+          "name": "enrollment_status",
+          "type": "text",
+          "nullable": false,
+          "default": "'active'::text",
+          "check": "enrollment_status = ANY (ARRAY['active'::text, 'transferred'::text, 'completed'::text, 'withdrawn'::text])"
+        },
+        {
+          "name": "created_at",
+          "type": "timestamp with time zone",
+          "nullable": false,
+          "default": "now()",
+          "check": null
+        }
+      ],
+      "primary_keys": [
+        "id"
+      ],
+      "foreign_keys": [
+        {
+          "name": "school_student_enrollments_school_student_id_fkey",
+          "columns": [
+            "school_student_id"
+          ],
+          "references_table": "public.school_students",
+          "references_columns": [
+            "id"
+          ]
+        },
+        {
+          "name": "school_student_enrollments_roster_student_id_fkey",
+          "columns": [
+            "roster_student_id"
+          ],
+          "references_table": "public.school_student_roster",
+          "references_columns": [
+            "id"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "school_attendance_events",
+      "rls_enabled": true,
+      "columns": [
+        {
+          "name": "id",
+          "type": "uuid",
+          "nullable": false,
+          "default": "gen_random_uuid()",
+          "check": null
+        },
+        {
+          "name": "operation_key",
+          "type": "uuid",
+          "nullable": false,
+          "default": "gen_random_uuid()",
+          "check": null
+        },
+        {
+          "name": "event_type",
+          "type": "text",
+          "nullable": false,
+          "default": null,
+          "check": "event_type = ANY (ARRAY['submitted'::text, 'returned_for_correction'::text, 'resubmitted'::text, 'approved'::text, 'corrected'::text, 'cancelled'::text])"
+        },
+        {
+          "name": "grade",
+          "type": "text",
+          "nullable": false,
+          "default": null,
+          "check": null
+        },
+        {
+          "name": "class_name",
+          "type": "text",
+          "nullable": false,
+          "default": null,
+          "check": null
+        },
+        {
+          "name": "attendance_date",
+          "type": "date",
+          "nullable": false,
+          "default": null,
+          "check": null
+        },
+        {
+          "name": "actor_id",
+          "type": "uuid",
+          "nullable": true,
+          "default": null,
+          "check": null
+        },
+        {
+          "name": "actor_role",
+          "type": "text",
+          "nullable": false,
+          "default": "'unknown'::text",
+          "check": null
+        },
+        {
+          "name": "reason",
+          "type": "text",
+          "nullable": false,
+          "default": "''::text",
+          "check": null
+        },
+        {
+          "name": "payload",
+          "type": "jsonb",
+          "nullable": false,
+          "default": "'[]'::jsonb",
+          "check": null
+        },
+        {
+          "name": "previous_event_id",
+          "type": "uuid",
+          "nullable": true,
+          "default": null,
+          "check": null
+        },
+        {
+          "name": "created_at",
+          "type": "timestamp with time zone",
+          "nullable": false,
+          "default": "now()",
+          "check": null
+        }
+      ],
+      "primary_keys": [
+        "id"
+      ],
+      "foreign_keys": [
+        {
+          "name": "school_attendance_events_previous_event_id_fkey",
+          "columns": [
+            "previous_event_id"
+          ],
+          "references_table": "public.school_attendance_events",
+          "references_columns": [
+            "id"
+          ]
+        },
+        {
+          "name": "school_attendance_events_actor_id_fkey",
+          "columns": [
+            "actor_id"
+          ],
+          "references_table": "auth.users",
+          "references_columns": [
+            "id"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "school_student_identity_requests",
+      "rls_enabled": true,
+      "columns": [
+        {
+          "name": "id",
+          "type": "uuid",
+          "nullable": false,
+          "default": "gen_random_uuid()",
+          "check": null
+        },
+        {
+          "name": "auth_user_id",
+          "type": "uuid",
+          "nullable": false,
+          "default": null,
+          "check": null
+        },
+        {
+          "name": "requested_name",
+          "type": "text",
+          "nullable": false,
+          "default": null,
+          "check": "length(btrim(requested_name)) >= 4 AND length(btrim(requested_name)) <= 200"
+        },
+        {
+          "name": "grade",
+          "type": "text",
+          "nullable": false,
+          "default": null,
+          "check": null
+        },
+        {
+          "name": "class_name",
+          "type": "text",
+          "nullable": false,
+          "default": null,
+          "check": null
+        },
+        {
+          "name": "status",
+          "type": "text",
+          "nullable": false,
+          "default": "'pending'::text",
+          "check": "status = ANY (ARRAY['pending'::text, 'approved'::text, 'rejected'::text])"
+        },
+        {
+          "name": "linked_school_student_id",
+          "type": "uuid",
+          "nullable": true,
+          "default": null,
+          "check": null
+        },
+        {
+          "name": "review_reason",
+          "type": "text",
+          "nullable": true,
+          "default": null,
+          "check": null
+        },
+        {
+          "name": "reviewed_by",
+          "type": "uuid",
+          "nullable": true,
+          "default": null,
+          "check": null
+        },
+        {
+          "name": "reviewed_at",
+          "type": "timestamp with time zone",
+          "nullable": true,
+          "default": null,
+          "check": null
+        },
+        {
+          "name": "created_at",
+          "type": "timestamp with time zone",
+          "nullable": false,
+          "default": "now()",
+          "check": null
+        }
+      ],
+      "primary_keys": [
+        "id"
+      ],
+      "foreign_keys": [
+        {
+          "name": "school_student_identity_requests_linked_school_student_id_fkey",
+          "columns": [
+            "linked_school_student_id"
+          ],
+          "references_table": "public.school_students",
+          "references_columns": [
+            "id"
+          ]
+        },
+        {
+          "name": "school_student_identity_requests_auth_user_id_fkey",
+          "columns": [
+            "auth_user_id"
+          ],
+          "references_table": "auth.users",
+          "references_columns": [
+            "id"
+          ]
+        },
+        {
+          "name": "school_student_identity_requests_reviewed_by_fkey",
+          "columns": [
+            "reviewed_by"
+          ],
+          "references_table": "auth.users",
+          "references_columns": [
+            "id"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "school_public_settings",
+      "rls_enabled": true,
+      "columns": [
+        {
+          "name": "id",
+          "type": "boolean",
+          "nullable": false,
+          "default": "true",
+          "check": "id"
+        },
+        {
+          "name": "school_name",
+          "type": "text",
+          "nullable": false,
+          "default": null,
+          "check": null
+        },
+        {
+          "name": "principal_name",
+          "type": "text",
+          "nullable": false,
+          "default": null,
+          "check": null
+        },
+        {
+          "name": "vice_principal_name",
+          "type": "text",
+          "nullable": false,
+          "default": null,
+          "check": null
+        },
+        {
+          "name": "address",
+          "type": "text",
+          "nullable": false,
+          "default": null,
+          "check": null
+        },
+        {
+          "name": "official_email",
+          "type": "text",
+          "nullable": false,
+          "default": null,
+          "check": null
+        },
+        {
+          "name": "facebook_url",
+          "type": "text",
+          "nullable": false,
+          "default": null,
+          "check": null
+        },
+        {
+          "name": "study_hours",
+          "type": "text",
+          "nullable": false,
+          "default": null,
+          "check": null
+        },
+        {
+          "name": "description",
+          "type": "text",
+          "nullable": false,
+          "default": null,
+          "check": null
+        },
+        {
+          "name": "updated_at",
+          "type": "timestamp with time zone",
+          "nullable": false,
+          "default": null,
+          "check": null
+        },
+        {
+          "name": "logo_url",
+          "type": "text",
+          "nullable": false,
+          "default": null,
+          "check": null
+        },
+        {
+          "name": "hero_image_url",
+          "type": "text",
+          "nullable": false,
+          "default": null,
+          "check": null
+        },
+        {
+          "name": "favicon_url",
+          "type": "text",
+          "nullable": false,
+          "default": null,
+          "check": null
+        },
+        {
+          "name": "manager_image_url",
+          "type": "text",
+          "nullable": false,
+          "default": null,
+          "check": null
+        },
+        {
+          "name": "military_commander_image_url",
+          "type": "text",
+          "nullable": false,
+          "default": null,
+          "check": null
+        },
+        {
+          "name": "military_commander_name",
+          "type": "text",
+          "nullable": false,
+          "default": null,
+          "check": null
+        },
+        {
+          "name": "director_general_name",
+          "type": "text",
+          "nullable": false,
+          "default": null,
+          "check": null
+        },
+        {
+          "name": "director_general_image_url",
+          "type": "text",
+          "nullable": false,
+          "default": null,
+          "check": null
+        },
+        {
+          "name": "directorate_female_deputy_name",
+          "type": "text",
+          "nullable": false,
+          "default": null,
+          "check": null
+        },
+        {
+          "name": "directorate_female_deputy_image_url",
+          "type": "text",
+          "nullable": false,
+          "default": null,
+          "check": null
+        },
+        {
+          "name": "directorate_male_deputy_name",
+          "type": "text",
+          "nullable": false,
+          "default": null,
+          "check": null
+        },
+        {
+          "name": "directorate_male_deputy_image_url",
+          "type": "text",
+          "nullable": false,
+          "default": null,
+          "check": null
+        },
+        {
+          "name": "vice_principal_image_url",
+          "type": "text",
+          "nullable": false,
+          "default": null,
+          "check": null
+        },
+        {
+          "name": "developer_name",
+          "type": "text",
+          "nullable": true,
+          "default": null,
+          "check": null
+        },
+        {
+          "name": "developer_title",
+          "type": "text",
+          "nullable": true,
+          "default": null,
+          "check": null
+        },
+        {
+          "name": "developer_bio",
+          "type": "text",
+          "nullable": true,
+          "default": null,
+          "check": null
+        },
+        {
+          "name": "developer_image_url",
+          "type": "text",
+          "nullable": true,
+          "default": null,
+          "check": null
+        },
+        {
+          "name": "developer_website_url",
+          "type": "text",
+          "nullable": true,
+          "default": null,
+          "check": null
+        },
+        {
+          "name": "developer_github_url",
+          "type": "text",
+          "nullable": true,
+          "default": null,
+          "check": null
+        }
+      ],
+      "primary_keys": [
+        "id"
+      ],
+      "foreign_keys": []
+    },
+    {
+      "name": "school_username_login_attempts",
+      "rls_enabled": true,
+      "columns": [
+        {
+          "name": "ip_hash",
+          "type": "text",
+          "nullable": false,
+          "default": null,
+          "check": null
+        },
+        {
+          "name": "identifier_hash",
+          "type": "text",
+          "nullable": false,
+          "default": null,
+          "check": null
+        },
+        {
+          "name": "created_at",
+          "type": "timestamp with time zone",
+          "nullable": false,
+          "default": "now()",
+          "check": null
+        }
+      ],
+      "primary_keys": [],
+      "foreign_keys": []
+    },
+    {
+      "name": "school_forum_class_groups",
+      "rls_enabled": true,
+      "columns": [
+        {
+          "name": "id",
+          "type": "uuid",
+          "nullable": false,
+          "default": "gen_random_uuid()",
+          "check": null
+        },
+        {
+          "name": "academic_year",
+          "type": "text",
+          "nullable": false,
+          "default": null,
+          "check": null
+        },
+        {
+          "name": "grade",
+          "type": "text",
+          "nullable": false,
+          "default": null,
+          "check": null
+        },
+        {
+          "name": "class_name",
+          "type": "text",
+          "nullable": false,
+          "default": null,
+          "check": null
+        },
+        {
+          "name": "display_name",
+          "type": "text",
+          "nullable": false,
+          "default": null,
+          "check": "char_length(btrim(display_name)) >= 3 AND char_length(btrim(display_name)) <= 100"
+        },
+        {
+          "name": "description",
+          "type": "text",
+          "nullable": false,
+          "default": "''::text",
+          "check": "char_length(description) <= 240"
+        },
+        {
+          "name": "is_active",
+          "type": "boolean",
+          "nullable": false,
+          "default": "true",
+          "check": null
+        },
+        {
+          "name": "created_at",
+          "type": "timestamp with time zone",
+          "nullable": false,
+          "default": "now()",
+          "check": null
+        }
+      ],
+      "primary_keys": [
+        "id"
+      ],
+      "foreign_keys": [
+        {
+          "name": "school_forum_messages_class_group_id_fkey",
+          "columns": [
+            "class_group_id"
+          ],
+          "references_table": "public.school_forum_class_groups",
+          "references_columns": [
+            "id"
+          ]
+        }
+      ]
+    }
+  ]
+}
