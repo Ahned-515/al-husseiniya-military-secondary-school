@@ -1016,3 +1016,53 @@ body.dark .forum-action.active{border-color:#9b783c;background:#44371f;color:#ff
 }
 body.dark .forum-class-group-field select,body.dark .forum-class-filter,body.dark .forum-class-filter select{border-color:#315340;background:#10231a;color:#d8e8dd}
 body.dark .forum-post-body{background:#10231a}
+
+
+/* Account sidebar navigation and dedicated settings view */
+.forum-navigation-panel{border-top:4px solid #168b58;padding:16px 14px}
+.forum-main-nav{display:grid;gap:7px}
+.forum-main-nav button{display:flex;align-items:center;gap:11px;width:100%;padding:11px 12px;border:1px solid transparent;border-radius:12px;background:transparent;color:#476052;text-align:right;cursor:pointer;transition:.18s;font-family:Cairo}
+.forum-main-nav button:hover{border-color:#dcebe1;background:#f4faf6}
+.forum-main-nav button.active{border-color:#c6e4d1;background:#e8f5ed;color:#087443}
+.forum-nav-icon{display:grid;place-items:center;width:38px;height:38px;flex:0 0 38px;border-radius:11px;background:#edf5ef;font-size:19px}
+.forum-main-nav button.active .forum-nav-icon{background:#d1edda}
+.forum-main-nav button>span:last-child{display:grid;gap:2px}
+.forum-main-nav strong{font-size:12px;font-weight:900}
+.forum-main-nav small{color:#84958b;font-size:9px}
+.forum-settings-view{min-width:0;min-height:420px;padding:25px;border:1px solid #e1e8ee;border-radius:17px;background:#fff;box-shadow:0 5px 18px #102b4609}
+.forum-settings-view[hidden],.forum-main[hidden]{display:none!important}
+.forum-settings-heading{margin-bottom:20px;padding-bottom:16px;border-bottom:1px solid #edf1f4}
+.forum-settings-heading h2{margin:5px 0;color:#193a53;font-size:22px}
+.forum-settings-heading p{margin:0;color:#718293;font-size:12px;line-height:1.9}
+.forum-settings-card{display:flex;align-items:center;gap:13px;width:100%;margin:10px 0;padding:15px;border:1px solid #e2ebe5;border-radius:14px;background:#fbfdfb;color:#294b39;text-align:right;cursor:pointer;font-family:Cairo}
+.forum-settings-card:hover{border-color:#a9d6b8;background:#f2faf4}
+.forum-settings-card-icon{display:grid;place-items:center;width:44px;height:44px;flex:0 0 44px;border-radius:13px;background:#e8f5ed;font-size:20px}
+.forum-settings-card>span:nth-child(2){display:grid;flex:1;gap:4px}
+.forum-settings-card strong{font-size:13px;font-weight:900}
+.forum-settings-card small{color:#7d9184;font-size:10px;line-height:1.7}
+.forum-settings-card>b{font-size:22px;color:#8aa395}
+.forum-settings-logout{border-color:#f0dddd;background:#fffafa;color:#9b4141}
+.forum-settings-logout .forum-settings-card-icon{background:#fbeaea;color:#a34545}
+.forum-settings-logout:hover{border-color:#e5b9b9;background:#fff4f4}
+.forum-settings-note{margin-top:15px;color:#8a9990;font-size:10px;line-height:1.8}
+body.dark .forum-navigation-panel,body.dark .forum-settings-view{border-color:#304b3c;background:#142a20;color:#e0eee5}
+body.dark .forum-main-nav button{color:#c7d9ce}
+body.dark .forum-main-nav button.active{border-color:#38694b;background:#1d422d;color:#a5e2b7}
+body.dark .forum-main-nav button:hover{background:#1a3828}
+body.dark .forum-nav-icon,body.dark .forum-main-nav button.active .forum-nav-icon{background:#203d2e}
+body.dark .forum-settings-heading{border-color:#315340}
+body.dark .forum-settings-heading h2{color:#e0eee5}
+body.dark .forum-settings-card{border-color:#315340;background:#1a3425;color:#d8e8dd}
+body.dark .forum-settings-logout{border-color:#694242;background:#352525;color:#f0caca}
+@media(max-width:1100px){#forumWorkspace>.forum-side{display:contents}#forumWorkspace>.forum-side>.forum-navigation-panel{order:-2;width:100%}}
+@media(max-width:700px){
+ .forum-navigation-panel{padding:12px}
+ .forum-main-nav{grid-template-columns:1fr 1fr;gap:7px}
+ .forum-main-nav button{padding:9px 8px;gap:7px}
+ .forum-nav-icon{width:34px;height:34px;flex-basis:34px;font-size:17px}
+ .forum-main-nav strong{font-size:11px}
+ .forum-main-nav small{font-size:8px}
+ .forum-settings-view{min-height:350px;padding:16px;border-radius:14px}
+ .forum-settings-heading h2{font-size:19px}
+ .forum-settings-card{padding:12px;gap:10px}
+}
