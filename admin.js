@@ -1465,7 +1465,7 @@
         searchStudents.placeholder="ابحث باسم الطالب داخل الفصل…";searchStudents.setAttribute("aria-label","البحث عن طالب في الكشف");
         rosterTools.append(searchStudents);rosterBox.append(rosterTools);
         const list=el("div","attendance-student-list"),statusOptions=[["present","حاضر"],["late","متأخر"],["absent","غائب"],["excused","غياب بعذر"]];
-        const controlsByStudent=new Map();const completion=el("div","attendance-completion","لم يتم تحديد الحالات بعد");completion.setAttribute("aria-live","polite");rosterBox.append(completion);
+        const controlsByStudent=new Map();const completion=el("div","attendance-completion","ملخص تسجيل الفصل");completion.setAttribute("aria-live","polite");rosterBox.append(completion);
         students.forEach(student=>{
           const existing=recordMap.get(student.id),row=el("article","attendance-student-row"),identity=el("div","attendance-student-identity");
           identity.append(el("b","",student.display_name||"طالب بدون اسم"),el("small","","الترتيب في الكشف: "+(student.roster_order||"—")));
@@ -1478,9 +1478,25 @@
           state.disabled=locked;notes.disabled=locked;row.append(identity,state,notes);list.append(row);controlsByStudent.set(student.id,{state,notes});row.dataset.studentName=(student.display_name||"").toLocaleLowerCase("ar");
         });
         rosterBox.append(list);
-        function updateCompletion(){const selected=[...controlsByStudent.values()].filter(fields=>!!fields.state.value).length;completion.textContent="تم تحديد "+selected+" من "+students.length+" طالبًا";completion.dataset.complete=selected===students.length?"yes":"no";}
+        function updateCompletion(){
+          const values=[...controlsByStudent.values()].map(fields=>fields.state.value);
+          const count=value=>values.filter(item=>item===value).length;
+          const selected=values.filter(Boolean).length;
+          completion.replaceChildren();
+          const title=el("strong","","تم تحديد "+selected+" من "+students.length+" طالبًا");
+          const details=el("div","attendance-completion-counts");
+          [["حاضر",count("present")],["غائب",count("absent")],["متأخر",count("late")],["بعذر",count("excused")]].forEach(([label,value])=>details.append(el("span","",label+": "+value)));
+          completion.append(title,details);
+          completion.dataset.complete=selected===students.length?"yes":"no";
+        }
         updateCompletion();
-        searchStudents.addEventListener("input",()=>{const query=searchStudents.value.trim().toLocaleLowerCase("ar");list.querySelectorAll(".attendance-student-row").forEach(row=>{row.hidden=query!==""&&!row.dataset.studentName.includes(query);});});
+        const filters=el("div","attendance-filter-bar");
+        const filterButtons=[["all","الكل"],["unset","غير محدد"],["absent","الغائبون"],["late","المتأخرون"]];
+        let activeFilter="all";
+        filterButtons.forEach(([key,label])=>{const button=el("button","attendance-filter-btn",label);button.type="button";button.dataset.active=key==="all"?"true":"false";button.addEventListener("click",()=>{activeFilter=key;filters.querySelectorAll("button").forEach(item=>item.dataset.active=item===button?"true":"false");applyRosterFilters();});filters.append(button);});
+        function applyRosterFilters(){const query=searchStudents.value.trim().toLocaleLowerCase("ar");list.querySelectorAll(".attendance-student-row").forEach(row=>{const matchesName=!query||row.dataset.studentName.includes(query);const matchesStatus=activeFilter==="all"||(activeFilter==="unset"?!row.dataset.attendanceState||row.dataset.attendanceState==="unset":row.dataset.attendanceState===activeFilter);row.hidden=!(matchesName&&matchesStatus);});}
+        rosterTools.append(filters);
+        searchStudents.addEventListener("input",applyRosterFilters);
         const footer=el("div","attendance-submit-row");
         if(locked)footer.append(el("p","attendance-locked-note",approved?"هذا الكشف معتمد بالفعل ولا يمكن تعديله من شاشة التسجيل.":"تم إرسال الكشف إلى المدير وينتظر الاعتماد؛ تم قفل التعديل عليه."));
         else{
