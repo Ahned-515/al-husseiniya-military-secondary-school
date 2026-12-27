@@ -549,3 +549,6 @@ body.dark .overview-shortcut{background:#172a3c;color:var(--ink)}
 .attendance-filter-btn[data-active="true"]{background:#173f5e;color:#fff;border-color:#173f5e}
 .attendance-status-select[data-state="unset"]{background:#fff;border-color:#e2b75f;color:#805d1b}
 @media(max-width:650px){.attendance-completion{position:sticky;top:6px;z-index:2;box-shadow:0 4px 14px #102b4610}.attendance-filter-btn{flex:1;min-width:calc(50% - 6px)}.attendance-student-row{gap:8px}.attendance-status-select{min-height:46px;font-size:14px}.attendance-notes-input{min-height:42px}}
+
+/* Simplified admin dashboard: hide overview and shortcut cards while keeping all management modules available. */
+.welcome-card,.stats-grid,.admin-overview-panel,.coming-grid{display:none!important;}
