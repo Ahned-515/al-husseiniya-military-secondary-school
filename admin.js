@@ -1465,25 +1465,27 @@
         searchStudents.placeholder="ابحث باسم الطالب داخل الفصل…";searchStudents.setAttribute("aria-label","البحث عن طالب في الكشف");
         rosterTools.append(searchStudents);rosterBox.append(rosterTools);
         const list=el("div","attendance-student-list"),statusOptions=[["present","حاضر"],["late","متأخر"],["absent","غائب"],["excused","غياب بعذر"]];
-        const controlsByStudent=new Map();
+        const controlsByStudent=new Map();const completion=el("div","attendance-completion","لم يتم تحديد الحالات بعد");completion.setAttribute("aria-live","polite");rosterBox.append(completion);
         students.forEach(student=>{
           const existing=recordMap.get(student.id),row=el("article","attendance-student-row"),identity=el("div","attendance-student-identity");
           identity.append(el("b","",student.display_name||"طالب بدون اسم"),el("small","","الترتيب في الكشف: "+(student.roster_order||"—")));
           const state=document.createElement("select");state.className="attendance-status-select";
           statusOptions.forEach(([value,label])=>state.add(new Option(label,value)));
-          state.value=existing?.status||"present";
-          const paintState=()=>{state.dataset.state=state.value;row.dataset.attendanceState=state.value;};paintState();state.addEventListener("change",paintState);
+          state.add(new Option("— اختر الحالة —",""));statusOptions.forEach(([value,label])=>state.add(new Option(label,value)));state.value=existing?.status||"";
+          const paintState=()=>{state.dataset.state=state.value||"unset";row.dataset.attendanceState=state.value||"unset";updateCompletion();};paintState();state.addEventListener("change",paintState);
           const notes=document.createElement("input");notes.className="attendance-notes-input";notes.type="text";notes.maxLength=500;notes.placeholder="ملاحظة اختيارية";notes.value=existing?.notes||"";
           state.disabled=locked;notes.disabled=locked;row.append(identity,state,notes);list.append(row);controlsByStudent.set(student.id,{state,notes});row.dataset.studentName=(student.display_name||"").toLocaleLowerCase("ar");
         });
         rosterBox.append(list);
+        function updateCompletion(){const selected=[...controlsByStudent.values()].filter(fields=>!!fields.state.value).length;completion.textContent="تم تحديد "+selected+" من "+students.length+" طالبًا";completion.dataset.complete=selected===students.length?"yes":"no";}
+        updateCompletion();
         searchStudents.addEventListener("input",()=>{const query=searchStudents.value.trim().toLocaleLowerCase("ar");list.querySelectorAll(".attendance-student-row").forEach(row=>{row.hidden=query!==""&&!row.dataset.studentName.includes(query);});});
         const footer=el("div","attendance-submit-row");
         if(locked)footer.append(el("p","attendance-locked-note",approved?"هذا الكشف معتمد بالفعل ولا يمكن تعديله من شاشة التسجيل.":"تم إرسال الكشف إلى المدير وينتظر الاعتماد؛ تم قفل التعديل عليه."));
         else{
           const save=el("button","primary-btn","حفظ الكشف وإرساله للاعتماد");save.type="button";
           save.addEventListener("click",async()=>{
-            const entries=students.map(student=>{const fields=controlsByStudent.get(student.id);return {student_id:student.id,status:fields.state.value,notes:fields.notes.value.trim()};});
+            const missing=students.filter(student=>!controlsByStudent.get(student.id).state.value);if(missing.length){status.textContent="لا يمكن إرسال الكشف: توجد "+missing.length+" حالات غير محددة. أكمل جميع الطلاب أولًا.";controlsByStudent.get(missing[0].id).state.focus();return;}const entries=students.map(student=>{const fields=controlsByStudent.get(student.id);return {student_id:student.id,status:fields.state.value,notes:fields.notes.value.trim()};});
             save.disabled=true;
             try{const result=await attendanceRequest({action:"save_batch",grade,class_name:className,attendance_date:date,entries});status.textContent=result.message||"تم إرسال الكشف للاعتماد.";await renderRoster();}
             catch(error){status.textContent=error.message;save.disabled=false;}
@@ -1511,7 +1513,7 @@
         }
         if(rejected.length)footer.append(el("p","attendance-locked-note","أعاد المدير الكشف للتصحيح: "+(reviewReason||"راجع ملاحظات الإدارة")+". يمكنك تعديل الحالات ثم إعادة الإرسال."));
         rosterBox.append(footer);
-        status.textContent=approved?"تم تحميل الكشف المعتمد.":pending.length?"تم تحميل كشف محفوظ بانتظار اعتماد الإدارة.":records.length?"تم تحميل السجلات الحالية. يمكنك تعديل الحالات ثم إعادة الحفظ.":"تم تحميل كشف الفصل. الحالات تبدأ افتراضيًا على «حاضر»؛ راجعها قبل الحفظ.";
+        status.textContent=approved?"تم تحميل الكشف المعتمد.":pending.length?"تم تحميل كشف محفوظ بانتظار اعتماد الإدارة.":records.length?"تم تحميل السجلات الحالية. يمكنك تعديل الحالات ثم إعادة الحفظ.":"تم تحميل كشف الفصل. اختر حالة كل طالب بنفسك قبل إرسال الكشف.";
       }catch(error){status.textContent=error.message;}
       finally{loadButton.disabled=false;}
     };
