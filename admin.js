@@ -51,6 +51,7 @@
 
   let isMainAdmin = false;
   let isSchoolStaff = false;
+  let canApproveAttendance = false;
   let passwordSetupInProgress = false;
   const staffPermissions = () => Array.isArray(currentUser?.app_metadata?.school_permissions) ? currentUser.app_metadata.school_permissions : [];
   async function enterDashboard(user) {
@@ -86,6 +87,13 @@
       user = changed.user || user;
     }
     currentUser = user;
+    canApproveAttendance = isMainAdmin;
+    try {
+      const attendanceCapabilities = await attendanceRequest({ action: "capabilities" });
+      canApproveAttendance = isMainAdmin || attendanceCapabilities.can_approve === true;
+    } catch {
+      canApproveAttendance = isMainAdmin;
+    }
     $("loginView").hidden = true;
     $("dashboardView").hidden = false;
     $("logoutBtn").hidden = false;
@@ -1527,7 +1535,7 @@
           });
           footer.append(save);
         }
-        if(isMainAdmin&&pending.length){
+        if(canApproveAttendance&&pending.length){
           const approve=el("button","secondary-btn","اعتماد الكشف وإظهاره لولي الأمر");approve.type="button";
           approve.addEventListener("click",async()=>{
             if(!confirm("هل راجعت الكشف وتريد اعتماده وإظهاره للطلاب وأولياء الأمور؟"))return;
