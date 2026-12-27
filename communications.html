@@ -1,0 +1,86 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex,nofollow">
+<meta name="theme-color" content="#102b46">
+<title>مركز واتساب وأولياء الأمور | مدرسة الحسينية الثانوية العسكرية</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="communications.css?v=20261227-v1">
+</head>
+<body>
+<header class="topbar">
+  <a class="brand" href="admin.html"><span class="brand-mark">هـ</span><span>مركز التواصل<small>مدرسة الحسينية الثانوية العسكرية</small></span></a>
+  <div class="top-actions"><span id="userLabel">غير مسجل الدخول</span><button id="logoutBtn" class="secondary-btn" hidden>تسجيل الخروج</button></div>
+</header>
+<main class="container">
+  <section id="loginView" class="login-card">
+    <span class="eyebrow">منطقة إدارية محمية</span>
+    <h1>مركز واتساب وأولياء الأمور</h1>
+    <p>سجّل الدخول بحساب مسؤول المدرسة المعتمد. لا تُدخل أرقام أولياء الأمور إلا بعد الحصول على موافقتهم الصريحة.</p>
+    <form id="loginForm">
+      <label for="email">البريد الإلكتروني</label><input id="email" type="email" autocomplete="username" required>
+      <label for="password">كلمة المرور</label><input id="password" type="password" autocomplete="current-password" required>
+      <button class="primary-btn" type="submit">دخول آمن</button>
+    </form>
+    <p id="loginStatus" class="status" role="status">يتطلب الدخول حسابًا إداريًا معتمدًا.</p>
+  </section>
+
+  <section id="appView" hidden>
+    <div class="hero">
+      <div><span class="eyebrow">إدارة جهات الاتصال والإشعارات</span><h1>مركز واتساب المدرسي</h1><p>تُجهّز إشعارات الغياب بعد اعتماد المدير للكشف فقط. هذه النسخة تحفظ قائمة انتظار آمنة ولا ترسل رسائل بعد.</p></div>
+      <div class="hero-mark">WA</div>
+    </div>
+    <div class="notice"><strong>حالة الربط:</strong> وضع التجهيز فقط — الإرسال الفعلي متوقف حتى يكتمل إعداد حساب Meta الرسمي وموافقة الإدارة على أي تكلفة.</div>
+    <section class="panel">
+      <div class="panel-heading"><div><span class="eyebrow">الخطوة الأولى</span><h2>اختيار الطالب</h2></div></div>
+      <div class="field-grid">
+        <label>الصف الدراسي<select id="gradeSelect"><option value="">اختر الصف</option></select></label>
+        <label>الفصل<select id="classSelect"><option value="">اختر الفصل</option></select></label>
+        <label>الطالب<select id="studentSelect"><option value="">اختر الطالب</option></select></label>
+      </div>
+      <p id="rosterStatus" class="status" role="status">اختر الصف والفصل لتحميل الطلاب.</p>
+    </section>
+
+    <section class="panel">
+      <div class="panel-heading"><div><span class="eyebrow">جهات الاتصال</span><h2>إضافة رقم ولي أمر</h2></div></div>
+      <form id="contactForm">
+        <div class="field-grid">
+          <label>اسم ولي الأمر<input id="guardianName" maxlength="100" required placeholder="الاسم كما وافق ولي الأمر على تسجيله"></label>
+          <label>رقم واتساب<input id="guardianPhone" type="tel" inputmode="tel" maxlength="18" required placeholder="01xxxxxxxxx أو +20xxxxxxxxxx"></label>
+          <label>صلة القرابة<input id="relationship" maxlength="40" placeholder="ولي أمر / والد / والدة"></label>
+          <label>مصدر الموافقة<input id="consentSource" maxlength="120" required placeholder="مثال: موافقة مكتوبة لدى المدرسة"></label>
+        </div>
+        <label class="consent-row"><input id="consent" type="checkbox" required><span>أؤكد أن ولي الأمر وافق صراحة على استقبال إشعارات الغياب عبر واتساب على هذا الرقم، وأن المدرسة سجّلت مصدر الموافقة.</span></label>
+        <button id="saveContactBtn" class="primary-btn" type="submit">حفظ جهة الاتصال</button>
+        <p id="contactStatus" class="status" role="status">تُحفظ الموافقة كغير مفعّلة افتراضيًا حتى يحدد المسؤول الموافقة أعلاه.</p>
+      </form>
+      <div class="subheading"><h3>أرقام أولياء أمور الطالب المحدد</h3><span id="contactCount">0</span></div>
+      <div id="contactsList" class="records"><div class="empty">اختر طالبًا لعرض جهات الاتصال.</div></div>
+    </section>
+
+    <section class="panel">
+      <div class="panel-heading"><div><span class="eyebrow">بعد اعتماد الغياب</span><h2>قائمة انتظار إشعارات واتساب</h2></div><button id="refreshJobsBtn" class="secondary-btn" type="button">تحديث</button></div>
+      <p class="muted">تُضاف الإشعارات هنا للطلاب المسجلين «غائب» فقط، وبعد اعتماد الكشف، ولجهات الاتصال النشطة التي لديها موافقة واتساب سارية. لا توجد عملية إرسال تلقائي في هذه المرحلة.</p>
+      <div id="jobsList" class="records"><div class="empty">جارٍ تحميل القائمة…</div></div>
+    </section>
+    <section class="panel checklist">
+      <div class="panel-heading"><div><span class="eyebrow">متطلبات التشغيل النهائي</span><h2>بوابة تفعيل الإرسال</h2></div></div>
+      <ul>
+        <li>إنشاء وإدارة حساب Meta Business بواسطة مسؤول بالغ مخوّل من المدرسة.</li>
+        <li>تسجيل رقم WhatsApp Business واختبار Cloud API الرسمي.</li>
+        <li>اعتماد قالب رسالة إشعار الغياب المناسب من Meta عند الحاجة.</li>
+        <li>تحديد ميزانية الرسائل والموافقة عليها قبل تشغيل الإرسال.</li>
+        <li>اختبار إرسال محدود إلى رقم المدرسة/المسؤول المخوّل، ثم مراجعة سجلات التسليم.</li>
+      </ul>
+      <p class="status warning">لم يتم حفظ أي رمز وصول أو سر API في ملفات الموقع، ولم يتم إرسال أي رسالة.</p>
+    </section>
+  </section>
+</main>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script src="supabase-config.js?v=20261209"></script>
+<script src="communications.js?v=20261227-v1"></script>
+</body></html>
