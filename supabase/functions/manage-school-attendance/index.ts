@@ -215,6 +215,9 @@ Deno.serve(async (req: Request) => {
     const { data: pendingSnapshot, error: snapshotError } = await admin.from("school_attendance")
       .select("roster_student_id,status,notes").in("roster_student_id", studentIds).eq("attendance_date", attendanceDate).eq("approval_status", "pending");
     if (snapshotError) return reply({ error: "تعذر تحميل نسخة الكشف قبل الاعتماد." }, 503);
+    if (!pendingSnapshot || pendingSnapshot.length !== studentIds.length) {
+      return reply({ error: "لا يمكن اعتماد الكشف: يجب أن يحتوي على حالة معتمدة للمراجعة لكل طالب في الفصل." }, 409);
+    }
     const { data: approvedRows, error: approveError } = await admin.from("school_attendance")
       .update({ approval_status: "approved", approved_by: actor.id, approved_at: new Date().toISOString(), reviewed_by: actor.id, reviewed_at: new Date().toISOString() })
       .in("roster_student_id", studentIds).eq("attendance_date", attendanceDate)
