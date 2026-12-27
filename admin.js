@@ -1478,6 +1478,24 @@
           state.disabled=locked;notes.disabled=locked;row.append(identity,state,notes);list.append(row);controlsByStudent.set(student.id,{state,notes});row.dataset.studentName=(student.display_name||"").toLocaleLowerCase("ar");
         });
         rosterBox.append(list);
+        if(!locked){
+          const bulkBar=el("div","attendance-bulk-actions");
+          const setAll=(value)=>{
+            controlsByStudent.forEach(fields=>{
+              fields.state.value=value;
+              fields.state.dispatchEvent(new Event("change",{bubbles:true}));
+            });
+            status.textContent=value==="absent"?"تم تحديد جميع الطلاب غائبين. راجع الحالات قبل الحفظ.":"تم تحديد جميع الطلاب حاضرين. راجع الحالات قبل الحفظ.";
+          };
+          const allPresent=el("button","secondary-btn","تحديد الكل حاضر");
+          allPresent.type="button";
+          allPresent.addEventListener("click",()=>setAll("present"));
+          const allAbsent=el("button","secondary-btn","تحديد الكل غائب");
+          allAbsent.type="button";
+          allAbsent.addEventListener("click",()=>setAll("absent"));
+          bulkBar.append(allPresent,allAbsent);
+          rosterTools.append(bulkBar);
+        }
         function updateCompletion(){
           const values=[...controlsByStudent.values()].map(fields=>fields.state.value);
           const count=value=>values.filter(item=>item===value).length;
