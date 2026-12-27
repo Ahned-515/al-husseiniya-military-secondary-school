@@ -9,8 +9,8 @@
     let digits=String(value||"").trim().replace(/[\s().-]/g,"");
     if(digits.startsWith("+")) return /^\+[1-9]\d{7,14}$/.test(digits)?digits:null;
     digits=digits.replace(/^00/,"");
-    if(/^01[0-2,5]\d{8}$/.test(digits)) return "+2"+digits;
-    if(/^201[0-2,5]\d{8}$/.test(digits)) return "+"+digits;
+    if(/^01[0125]\d{8}$/.test(digits)) return "+2"+digits;
+    if(/^201[0125]\d{8}$/.test(digits)) return "+"+digits;
     return null;
   };
   const invoke=async payload=>{
