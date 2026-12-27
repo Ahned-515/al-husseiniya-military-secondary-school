@@ -18,6 +18,15 @@ const validDate = (value: unknown) => {
 };
 const classKey = (grade: string, className: string) => grade + "||" + className;
 
+const writeAttendanceEvent = async (admin: ReturnType<typeof createClient>, event: {
+  event_type: string; grade: string; class_name: string; attendance_date: string;
+  actor_id: string; actor_role: string; reason?: string; payload?: unknown;
+}) => await admin.from("school_attendance_events").insert({
+  event_type: event.event_type, grade: event.grade, class_name: event.class_name,
+  attendance_date: event.attendance_date, actor_id: event.actor_id,
+  actor_role: event.actor_role, reason: event.reason || "", payload: event.payload || []
+});
+
 Deno.serve(async (req: Request) => {
   if (req.method === "OPTIONS") return new Response("ok", { headers: cors });
   if (req.headers.get("origin") !== origin) return reply({ error: "طلب غير مسموح." }, 403);
@@ -189,9 +198,18 @@ Deno.serve(async (req: Request) => {
       reviewed_by: null,
       reviewed_at: null
     }));
-    const { error: saveError } = await admin.from("school_attendance")
-      .upsert(payload, { onConflict: "roster_student_id,attendance_date" });
+    const { data: savedRows, error: saveError } = await admin.from("school_attendance")
+      .upsert(payload, { onConflict: "roster_student_id,attendance_date" })
+      .select("roster_student_id,status,notes,approval_status");
     if (saveError) return reply({ error: "تعذر حفظ كشف الحضور: " + saveError.message }, 503);
+    const { error: eventError } = await writeAttendanceEvent(admin, {
+      event_type: rejectedRows.length ? "resubmitted" : "submitted",
+      grade, class_name: className, attendance_date: attendanceDate,
+      actor_id: actor.id, actor_role: isMainAdmin ? "admin" : "school_staff",
+      reason: rejectedRows.length ? "إعادة إرسال كشف بعد التصحيح" : "",
+      payload: savedRows || payload
+    });
+    if (eventError) return reply({ error: "تم حفظ الكشف، لكن تعذر تسجيل الحدث التاريخي. أبلغ الإدارة قبل إعادة الإرسال." }, 503);
     return reply({ message: "تم حفظ الكشف وإرساله إلى الإدارة للمراجعة والاعتماد.", saved_count: payload.length });
   }
 
@@ -208,6 +226,12 @@ Deno.serve(async (req: Request) => {
       .update({ approval_status: "rejected", review_reason: reason, reviewed_by: actor.id, reviewed_at: new Date().toISOString() })
       .in("roster_student_id", studentIds).eq("attendance_date", attendanceDate).eq("approval_status", "pending").select("id");
     if (returnError) return reply({ error: "تعذر إعادة الكشف للتصحيح." }, 503);
+    const { error: eventError } = await writeAttendanceEvent(admin, {
+      event_type: "returned_for_correction", grade, class_name: className,
+      attendance_date: attendanceDate, actor_id: actor.id, actor_role: "admin",
+      reason, payload: pendingRows
+    });
+    if (eventError) return reply({ error: "تمت إعادة الكشف، لكن تعذر تسجيل الحدث التاريخي." }, 503);
     return reply({ message: "تمت إعادة الكشف لمسؤول الغياب مع تسجيل سبب التصحيح.", returned_count: returnedRows?.length || 0 });
   }
 
@@ -215,8 +239,9 @@ Deno.serve(async (req: Request) => {
     const { data: pendingSnapshot, error: snapshotError } = await admin.from("school_attendance")
       .select("roster_student_id,status,notes").in("roster_student_id", studentIds).eq("attendance_date", attendanceDate).eq("approval_status", "pending");
     if (snapshotError) return reply({ error: "تعذر تحميل نسخة الكشف قبل الاعتماد." }, 503);
-    if (!pendingSnapshot || pendingSnapshot.length !== studentIds.length) {
-      return reply({ error: "لا يمكن اعتماد الكشف: يجب أن يحتوي على حالة معتمدة للمراجعة لكل طالب في الفصل." }, 409);
+    const pendingStudentIds = new Set((pendingSnapshot || []).map((row) => row.roster_student_id));
+    if (pendingStudentIds.size !== studentIds.length || studentIds.some((id) => !pendingStudentIds.has(id))) {
+      return reply({ error: "لا يمكن اعتماد الكشف: يجب أن يحتوي على حالة معلقة واحدة لكل طالب في الفصل." }, 409);
     }
     const { data: approvedRows, error: approveError } = await admin.from("school_attendance")
       .update({ approval_status: "approved", approved_by: actor.id, approved_at: new Date().toISOString(), reviewed_by: actor.id, reviewed_at: new Date().toISOString() })
@@ -227,6 +252,12 @@ Deno.serve(async (req: Request) => {
     if (!approvedRows?.length) return reply({ error: "لا توجد سجلات معلقة للاعتماد في هذا الفصل وهذا التاريخ." }, 404);
     const { error: auditError } = await admin.from("school_attendance_audit").insert({ grade, class_name: className, attendance_date: attendanceDate, action: "approved", reason: "", actor_id: actor.id, actor_role: "admin", records: pendingSnapshot || [] });
     if (auditError) return reply({ error: "تم الاعتماد لكن تعذر تسجيل سجل المراجعة." }, 503);
+    const { error: eventError } = await writeAttendanceEvent(admin, {
+      event_type: "approved", grade, class_name: className,
+      attendance_date: attendanceDate, actor_id: actor.id, actor_role: "admin",
+      payload: pendingSnapshot || []
+    });
+    if (eventError) return reply({ error: "تم الاعتماد، لكن تعذر تسجيل الحدث التاريخي." }, 503);
     return reply({ message: "تم اعتماد كشف الحضور بنجاح.", approved_count: approvedRows.length });
   }
 
