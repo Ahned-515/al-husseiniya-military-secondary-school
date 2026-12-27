@@ -1787,3 +1787,54 @@ footer .footer-legal-links a:hover{color:#fff;text-decoration:underline}
 footer .footer-credit{font-size:12px}
 footer .site-credit{display:inline-block;color:#f0d28d;font-weight:900;text-decoration:none;border-bottom:1px solid #d8b15e;padding:1px 3px;transition:color .2s,background .2s}
 footer .site-credit:hover{color:#102b46;background:#f0d28d;border-radius:5px}
+
+
+/* Text-only section drawer for tablets and phones */
+@media (max-width: 1100px) {
+  .topbar nav {
+    grid-template-columns: 1fr !important;
+    gap: 4px !important;
+    padding: 82px 18px 24px !important;
+  }
+  .topbar nav a {
+    display: flex !important;
+    flex-direction: row !important;
+    align-items: center !important;
+    justify-content: flex-start !important;
+    min-height: 44px !important;
+    padding: 9px 12px !important;
+    margin: 0 !important;
+    border: 0 !important;
+    border-bottom: 1px solid var(--line) !important;
+    border-radius: 0 !important;
+    background: transparent !important;
+    box-shadow: none !important;
+    text-align: right !important;
+    font-size: 14px !important;
+    line-height: 1.7 !important;
+    white-space: normal !important;
+    transform: none !important;
+  }
+  .topbar nav a::before {
+    content: none !important;
+    display: none !important;
+    background: none !important;
+  }
+  .topbar nav a:hover,
+  .topbar nav a.is-current {
+    background: var(--soft) !important;
+    border-color: var(--line) !important;
+    color: #a77b2b !important;
+    box-shadow: inset -3px 0 0 var(--gold) !important;
+    transform: none !important;
+  }
+  body.dark .topbar nav a {
+    background: transparent !important;
+    color: var(--ink) !important;
+  }
+  body.dark .topbar nav a:hover,
+  body.dark .topbar nav a.is-current {
+    background: #20384d !important;
+    color: #f0cb78 !important;
+  }
+}
