@@ -1469,9 +1469,10 @@
         students.forEach(student=>{
           const existing=recordMap.get(student.id),row=el("article","attendance-student-row"),identity=el("div","attendance-student-identity");
           identity.append(el("b","",student.display_name||"طالب بدون اسم"),el("small","","الترتيب في الكشف: "+(student.roster_order||"—")));
-          const state=document.createElement("select");state.className="attendance-status-select";
+          const state=document.createElement("select");state.className="attendance-status-select";state.required=true;
+          state.add(new Option("— اختر الحالة —",""));
           statusOptions.forEach(([value,label])=>state.add(new Option(label,value)));
-          state.add(new Option("— اختر الحالة —",""));statusOptions.forEach(([value,label])=>state.add(new Option(label,value)));state.value=existing?.status||"";
+          state.value=existing?.status||"";
           const paintState=()=>{state.dataset.state=state.value||"unset";row.dataset.attendanceState=state.value||"unset";updateCompletion();};paintState();state.addEventListener("change",paintState);
           const notes=document.createElement("input");notes.className="attendance-notes-input";notes.type="text";notes.maxLength=500;notes.placeholder="ملاحظة اختيارية";notes.value=existing?.notes||"";
           state.disabled=locked;notes.disabled=locked;row.append(identity,state,notes);list.append(row);controlsByStudent.set(student.id,{state,notes});row.dataset.studentName=(student.display_name||"").toLocaleLowerCase("ar");
