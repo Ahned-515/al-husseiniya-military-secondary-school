@@ -66,3 +66,12 @@ Every write tool should accept:
 - `confirmation`: explicit confirmation token bound to the user, operation, and preview hash.
 
 The server must reject expired, replayed, altered, or cross-user operation tokens.
+
+
+## Implemented in the isolated scaffold
+
+The following read-only tools have code in `server/index.ts` but are not deployed:
+- `school_list_classes`
+- `school_attendance_report`
+
+All remaining tools are planned only. No write or approval tool is enabled.
