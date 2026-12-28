@@ -2500,6 +2500,11 @@
     const {data:result,error}=await client.functions.invoke("manage-school-staff",{body:{action:"list"}});
     if(error||!Array.isArray(result?.accounts)){box.textContent="تعذر تحميل الحسابات: "+(result?.error||error?.message||"استجابة غير صحيحة");return;}
     const allAccounts=result.accounts;
+    const activeAccounts=allAccounts.filter(item=>item.is_active);
+    const setCount=(id,value)=>{const node=$(id);if(node)node.textContent=String(value);};
+    setCount("staffTotalCount",allAccounts.length);
+    setCount("staffActiveCount",activeAccounts.length);
+    setCount("staffDisabledCount",allAccounts.length-activeAccounts.length);
     renderStaffMonitoring(allAccounts);
     const warningBox=$("staffMonitoringWarning");
     if(warningBox)warningBox.textContent=result.activity_warning||"";
