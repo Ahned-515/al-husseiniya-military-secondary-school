@@ -48,6 +48,6 @@ On any authorization mismatch, unexpected data exposure, audit failure, or repea
 
 ## Scaffold implementation boundary
 
-The current `server/index.ts` verifies a Supabase access token with Supabase Auth, derives the role from trusted `app_metadata`, reads staff class permissions from `school_admin_accounts`, and uses the caller-scoped Supabase client so RLS applies. It intentionally has no service-role credential, no write methods, and no raw roster/guardian data response.
+The current `server/index.ts` uses Supabase's `withOAuthProtectedResource()` and `withSupabase({ auth: 'user', issuer })` middleware, then derives school roles from trusted `app_metadata` and active staff assignments from `school_admin_accounts`. The tools receive a caller-scoped client so RLS applies. There is no service-role credential and no write method.
 
-This does not replace the OAuth 2.1 authorization server required for a public ChatGPT MCP connection. Do not treat possession of a Supabase JWT as the final ChatGPT authentication design. OAuth discovery, PKCE, resource/audience binding, consent, revocation, and token-to-school-role mapping are deployment blockers.
+The code now publishes OAuth protected-resource discovery and a standards-based unauthenticated challenge. This does not enable the Supabase OAuth authorization server by itself. Enabling OAuth 2.1, configuring the consent UI, deciding dynamic client registration policy, verifying asymmetric JWT signing keys and resource audience, and testing revocation remain deployment blockers.
