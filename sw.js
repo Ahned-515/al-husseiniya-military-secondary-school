@@ -1,4 +1,4 @@
-const CACHE_NAME = "husseiniya-school-offline-v8";
+const CACHE_NAME = "husseiniya-school-offline-v9";
 
 const CORE = [
   "./",
