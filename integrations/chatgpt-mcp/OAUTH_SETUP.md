@@ -33,7 +33,7 @@ The grants page:
 4. Requires a confirmation prompt before calling `revokeGrant(client_id)`.
 5. Refreshes the list after revocation. Supabase invalidates the client's active sessions and refresh tokens.
 
-These pages are prototypes only. The school portal's actual sign-in route, return-to-`next` behavior, shared Supabase auth storage key, and hosting route have not been integrated or tested. Do not configure them as live routes yet.
+These pages remain prototypes and are not deployed as the authorization route. They load the existing public `supabase-config.js` and use the same default Supabase browser auth storage key as `portal.js` when hosted under the school site origin. If signed out, they link to `portal.html?tab=login`; after signing in, the user returns to the consent page and retries. The portal login code itself is unchanged, and no automatic `next` redirect is assumed. The hosted route and end-to-end session behavior still require a non-production test.
 
 Supabase also publishes a prebuilt Next.js OAuth Consent block. That block assumes an existing Next.js authentication app and login route; the current school site is static, so this branch keeps the prototype framework-free rather than importing a Next.js application into the production site.
 
