@@ -6,10 +6,14 @@ This guide is intentionally separate from code deployment. No Supabase project s
 
 The MCP server uses:
 - `withOAuthProtectedResource()` to publish Protected Resource Metadata and the RFC 9728 authentication challenge.
-- `withSupabase({ auth: "user", issuer: fromSupabaseUrl(SUPABASE_URL) })` to verify the caller's Supabase token and create a user-scoped client.
-- Existing school authorization checks after authentication: trusted `app_metadata.role`, active staff account, and assigned attendance classes.
+- `withSupabase({ auth: "user", issuer: fromSupabaseUrl(SUPABASE_URL) })` to verify the caller's Supabase token.
+- A dedicated `chatgpt-school-read` Edge Function for the two read-only school operations. It independently calls Auth `getUser()`, resolves trusted `app_metadata.role`, checks active staff status and class assignments, and only then reads school data.
 
-The isolated browser UI under [consent-ui](./consent-ui/README.md) uses Supabase JS `2.121.0` for consent decisions and user grant management. OAuth consent management methods were added in the 2.77.0 SDK line. The MCP server's pinned `2.57.0` dependency is separate and is not used by the browser pages.
+The Edge Function uses the server-only `SUPABASE_SECRET_KEYS` value inside the Supabase runtime because the class catalog and some school tables have no end-user RLS policies. This key is never placed in the MCP runtime, browser, GitHub, or model-facing responses. Keep the function's JWT verification enabled.
+
+Supabase OAuth scopes such as `openid`, `email`, and `profile` describe identity claims; they are not school permissions. The Edge Function's role and assigned-class checks are the school authorization boundary. Do not treat OAuth consent alone as permission to access every school record.
+
+The isolated browser UI under [consent-ui](./consent-ui/README.md) uses Supabase JS `2.121.0` for consent decisions and user grant management. The MCP server's pinned `2.57.0` dependency is separate and is not used by the browser pages.
 
 ## Consent and grant-management behavior
 
@@ -42,15 +46,17 @@ Supabase also publishes a prebuilt Next.js OAuth Consent block. That block assum
 5. Ensure the consent and grants pages use the same Supabase project and browser auth storage key as the signed-in portal.
 6. Decide whether dynamic client registration is needed for the selected ChatGPT connection mode. Keep it disabled by default; if enabled later, require approval and monitor/revoke unknown clients.
 7. Set the server-side secret `MCP_AUTH_ISSUER` to the exact issuer URL, for example `https://<project-ref>.supabase.co/auth/v1`. Never commit private environment values or any secret key.
-8. Provide `SUPABASE_URL` and a supported Supabase publishable key to the server runtime. Keep secret/service-role keys out of the MCP runtime unless a separately reviewed server-only requirement exists; this implementation does not need one.
-9. Deploy only to an isolated test environment first. Verify discovery metadata, OAuth authorization-code + PKCE S256, issuer/audience validation, token expiry, refresh/revocation, role mapping, class scoping, RLS, consent approval, consent denial, expired authorization requests, already-consented requests, and user grant revocation.
-10. Only after a separate approval, plan a production rollout. Never change the existing school website or database as part of this scaffold rollout.
+8. Configure `SUPABASE_URL` and `SUPABASE_PUBLISHABLE_KEY` in the MCP server runtime. Configure the Supabase Edge Function runtime with its standard `SUPABASE_URL`, `SUPABASE_PUBLISHABLE_KEYS`, and `SUPABASE_SECRET_KEYS` values. Do not copy the secret key into the MCP server.
+9. Keep Edge Function JWT verification enabled. Test invalid/expired tokens, non-staff users, inactive staff, staff without attendance permission, staff with empty class assignments, cross-class access, malformed dates, oversized request bodies, and reports exceeding the row ceiling.
+10. Deploy only to an isolated test environment first. Verify discovery metadata, OAuth authorization-code + PKCE S256, issuer/audience validation, token expiry, refresh/revocation, consent approval, consent denial, expired authorization requests, already-consented requests, and user grant revocation.
+11. Add durable per-user rate limiting at the API gateway/hosting layer before public exposure. The prototype currently has request-size and timeout limits but not durable rate limiting.
+12. Only after a separate approval, plan a production rollout. Never change the existing school website or database as part of this scaffold rollout.
 
 ## Important limitations
 
 - OAuth server availability is a Supabase Auth capability that must be explicitly configured; this code does not enable it.
 - The consent UI prototype does not provide a login system or grant school roles.
 - User grant revocation is implemented in the prototype; an administrator-wide OAuth client management screen is not.
-- Supabase's MCP middleware requires compatible JWT signing configuration; verify this in a test project first.
+- The Edge Function and MCP server have not completed an end-to-end OAuth handshake in a test project.
 - No student roster import, guardian linking, announcement publishing, attendance approval, or other write tool is enabled.
-- The current CI type-check and unit tests do not establish an end-to-end OAuth handshake or ChatGPT connection.
+- CI type checks and unit tests do not establish ChatGPT connectivity.
