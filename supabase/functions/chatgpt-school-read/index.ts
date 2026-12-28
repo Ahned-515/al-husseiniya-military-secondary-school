@@ -1,4 +1,5 @@
 import { createClient } from "npm:@supabase/supabase-js@2.57.0";
+import { classKey, isValidReportRange } from "./validation.ts";
 
 const MAX_ROSTER_SIZE = 500;
 const MAX_ATTENDANCE_ROWS = 10_000;
@@ -11,19 +12,7 @@ const reply = (body: unknown, status = 200) => Response.json(body, {
   headers: { "Cache-Control": "no-store", "Vary": "Authorization" }
 });
 
-const validDate = (value: unknown): value is string => {
-  if (typeof value !== "string" || !/^\d{4}-\d{2}-\d{2}$/.test(value)) return false;
-  const date = new Date(value + "T00:00:00.000Z");
-  return !Number.isNaN(date.getTime()) && date.toISOString().slice(0, 10) === value;
-};
-
-const validRange = (start: string, end: string) => {
-  if (!validDate(start) || !validDate(end) || start > end) return false;
-  const days = (Date.parse(end + "T00:00:00.000Z") - Date.parse(start + "T00:00:00.000Z")) / 86_400_000 + 1;
-  return days <= 366;
-};
-
-const classKey = (grade: string, className: string) => grade.trim() + "||" + className.trim();
+const classKeyLocal = classKey;
 
 Deno.serve(async (req: Request) => {
   if (req.method !== "POST") return reply({ error: "Method not allowed." }, 405);
@@ -112,7 +101,7 @@ Deno.serve(async (req: Request) => {
       const grade = String(row.grade ?? "").trim();
       const className = String(row.class_name ?? "").trim();
       if (!grade || !className) continue;
-      const key = classKey(grade, className);
+      const key = classKeyLocal(grade, className);
       if (isAdmin || allowedClasses.includes(key)) unique.set(key, { grade, class_name: className });
     }
 
@@ -140,7 +129,7 @@ Deno.serve(async (req: Request) => {
   if (!grade || grade.length > 100 || !className || className.length > 100) {
     return reply({ error: "Invalid class." }, 400);
   }
-  if (typeof startDate !== "string" || typeof endDate !== "string" || !validRange(startDate, endDate)) {
+  if (!isValidReportRange(startDate, endDate)) {
     return reply({ error: "Invalid date range." }, 400);
   }
 
