@@ -1,6 +1,8 @@
 import { createClient } from "https://esm.sh/@supabase/supabase-js@2.121.0";
 
 const config = window.SCHOOL_OAUTH_CONFIG ?? {};
+const supabaseUrl = config.supabaseUrl || window.SCHOOL_SUPABASE_URL || "";
+const publishableKey = config.publishableKey || window.SCHOOL_SUPABASE_ANON_KEY || "";
 const loading = document.getElementById("loading");
 const errorBox = document.getElementById("error");
 const signedOut = document.getElementById("signed-out");
@@ -73,7 +75,7 @@ async function loadGrants() {
   empty.hidden = true;
   status.textContent = "";
 
-  if (!config.supabaseUrl || !config.publishableKey) {
+  if (!supabaseUrl || !publishableKey) {
     showError("لم يتم إعداد عنوان Supabase ومفتاح النشر. راجع ملف الإعدادات.");
     return;
   }
@@ -81,7 +83,7 @@ async function loadGrants() {
   try {
     const authOptions = { persistSession: true, autoRefreshToken: true, detectSessionInUrl: true };
     if (config.storageKey) authOptions.storageKey = config.storageKey;
-    supabase = createClient(config.supabaseUrl, config.publishableKey, { auth: authOptions });
+    supabase = createClient(supabaseUrl, publishableKey, { auth: authOptions });
 
     const { data: userData, error: userError } = await supabase.auth.getUser();
     if (userError || !userData.user) {
