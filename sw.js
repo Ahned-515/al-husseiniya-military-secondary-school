@@ -1,20 +1,42 @@
-const CACHE_NAME = "husseiniya-school-v7";
+const CACHE_NAME = "husseiniya-school-offline-v8";
+
 const CORE = [
   "./",
   "./index.html",
+  "./about.html",
+  "./activities.html",
+  "./calendar.html",
+  "./complaints.html",
+  "./contact.html",
+  "./faq.html",
+  "./forum.html",
+  "./gallery.html",
+  "./honors.html",
+  "./library.html",
+  "./news.html",
+  "./portal.html",
+  "./privacy.html",
+  "./results.html",
+  "./services.html",
+  "./student-corner.html",
+  "./teachers.html",
+  "./terms.html",
+  "./timetable.html",
+  "./guardian-notifications.html",
   "./style.css",
   "./app.js",
-  "./supabase-config.js",
-  "./portal.html",
   "./portal.css",
   "./portal.js",
-  "./forum.html",
   "./forum.css",
   "./forum.js",
   "./forum-notifications.js",
+  "./guardian-notifications.js",
+  "./supabase-config.js",
+  "./visit-tracker.js",
   "./school-icon.svg",
   "./school.webmanifest",
-  "./guardian-notifications.html"
+  "./assets/section-thumbnails.svg",
+  "./assets/student-union-emblem.svg"
 ];
 
 self.addEventListener("install", event => {
@@ -29,13 +51,14 @@ self.addEventListener("activate", event => {
   event.waitUntil(
     caches.keys()
       .then(keys => Promise.all(
-        keys.filter(key => key !== CACHE_NAME).map(key => caches.delete(key))
+        keys.filter(key => key.startsWith("husseiniya-school-") && key !== CACHE_NAME)
+          .map(key => caches.delete(key))
       ))
       .then(() => self.clients.claim())
   );
 });
 
-async function fetchWithTimeout(request, timeoutMs = 4500) {
+async function fetchWithTimeout(request, timeoutMs = 3500) {
   let timer;
   try {
     return await Promise.race([
@@ -50,19 +73,27 @@ async function fetchWithTimeout(request, timeoutMs = 4500) {
 }
 
 async function networkFirst(request, fallbackToHome = false) {
+  const cache = await caches.open(CACHE_NAME);
   try {
     const response = await fetchWithTimeout(request);
     if (response && response.ok) {
-      const cache = await caches.open(CACHE_NAME);
       await cache.put(request, response.clone());
     }
     return response;
   } catch {
-    const cached = await caches.match(request) || await caches.match(request, { ignoreSearch: true });
+    const cached = await caches.match(request, { ignoreSearch: true });
     if (cached) return cached;
-    if (fallbackToHome) return (await caches.match("./index.html")) || Response.error();
+    if (fallbackToHome) {
+      return (await caches.match("./index.html")) || Response.error();
+    }
     return Response.error();
   }
+}
+
+async function cacheFirst(request) {
+  const cached = await caches.match(request, { ignoreSearch: true });
+  if (cached) return cached;
+  return networkFirst(request);
 }
 
 self.addEventListener("fetch", event => {
@@ -71,15 +102,20 @@ self.addEventListener("fetch", event => {
 
   const url = new URL(request.url);
   if (url.origin !== self.location.origin) return;
+
   if (
     url.pathname.includes("/rest/v1/") ||
     url.pathname.includes("/auth/v1/") ||
     url.pathname.includes("/functions/v1/")
   ) return;
 
-  event.respondWith(networkFirst(request, request.mode === "navigate"));
-});
+  if (request.mode === "navigate") {
+    event.respondWith(networkFirst(request, true));
+    return;
+  }
 
+  event.respondWith(cacheFirst(request));
+});
 
 self.addEventListener("push", event => {
   let payload = {};
