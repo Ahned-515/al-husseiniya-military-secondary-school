@@ -1,0 +1,44 @@
+name: ChatGPT MCP checks
+
+on:
+  pull_request:
+    paths:
+      - "integrations/chatgpt-mcp/**"
+      - "supabase/functions/chatgpt-school-read/**"
+      - "supabase/migrations/*_chatgpt_mcp_rate_limits.sql"
+      - ".github/workflows/chatgpt-mcp-checks.yml"
+  push:
+    branches:
+      - chatgpt-mcp-integration
+    paths:
+      - "integrations/chatgpt-mcp/**"
+      - "supabase/functions/chatgpt-school-read/**"
+      - "supabase/migrations/*_chatgpt_mcp_rate_limits.sql"
+      - ".github/workflows/chatgpt-mcp-checks.yml"
+
+permissions:
+  contents: read
+
+jobs:
+  checks:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: integrations/chatgpt-mcp/server
+    steps:
+      - uses: actions/checkout@v4
+      - uses: denoland/setup-deno@v2
+        with:
+          deno-version: v2.x
+      - name: Browser consent syntax check
+        run: |
+          node --check --input-type=module < ../consent-ui/consent.js
+          node --check --input-type=module < ../consent-ui/grants.js
+      - name: MCP server type check
+        run: deno check index.ts validation.ts
+      - name: Read Edge Function type check
+        run: deno check ../../../supabase/functions/chatgpt-school-read/index.ts
+      - name: MCP validation tests
+        run: deno test --allow-net validation_test.ts
+      - name: Read API validation tests
+        run: deno test --allow-net ../../../supabase/functions/chatgpt-school-read/validation_test.ts

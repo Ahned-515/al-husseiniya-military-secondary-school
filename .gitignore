@@ -2,6 +2,7 @@
 .env
 .env.*
 !.env.example
+/integrations/chatgpt-mcp/consent-ui/config.js
 
 # Private student/parent data and exports
 private-data/

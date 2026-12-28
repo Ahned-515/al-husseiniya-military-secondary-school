@@ -1,0 +1,50 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="referrer" content="no-referrer">
+  <meta name="robots" content="noindex,nofollow">
+  <meta name="color-scheme" content="light">
+  <title>التطبيقات المصرح بها | مدرسة الحسينية الثانوية العسكرية</title>
+  <link rel="stylesheet" href="./styles.css">
+  <script src="../../../supabase-config.js"></script>
+  <script src="./config.js"></script>
+  <script type="module" src="./grants.js"></script>
+</head>
+<body>
+  <main class="shell">
+    <header class="brand">
+      <div class="brand-mark" aria-hidden="true">هـ</div>
+      <div>
+        <p class="eyebrow">إعدادات الأمان</p>
+        <h1>مدرسة الحسينية الثانوية العسكرية</h1>
+      </div>
+    </header>
+
+    <section class="panel" aria-labelledby="page-title">
+      <div class="panel-top">
+        <span class="lock" aria-hidden="true">◆</span>
+        <span class="secure-label">إدارة تفويضات OAuth</span>
+      </div>
+      <h2 id="page-title">التطبيقات المصرح لها</h2>
+      <p class="intro">راجع التطبيقات التي وافقت على ربطها بحسابك. يمكنك إلغاء وصول أي تطبيق لم تعد تستخدمه أو لا تثق به.</p>
+
+      <div id="loading" class="notice" role="status">جارٍ تحميل التطبيقات المصرح بها…</div>
+      <div id="error" class="notice error" role="alert" hidden></div>
+      <div id="signed-out" class="notice" hidden>
+        <strong>يلزم تسجيل الدخول</strong>
+        <p>سجّل الدخول إلى بوابة المدرسة ثم ارجع إلى هذه الصفحة.</p>
+        <a class="back-link" href="../../../portal.html?tab=login">فتح صفحة تسجيل الدخول بالمدرسة</a>
+        <button id="retry" class="secondary" type="button">إعادة المحاولة</button>
+      </div>
+      <div id="grant-list" class="grant-list" hidden></div>
+      <div id="empty" class="notice" hidden>لا توجد تطبيقات مرتبطة بحسابك حاليًا.</div>
+      <p id="status" class="status" role="status" aria-live="polite"></p>
+      <a class="back-link" href="./index.html">العودة إلى شاشة الموافقة</a>
+    </section>
+
+    <footer>إلغاء التفويض ينهي جلسات التطبيق ويبطل رموز التجديد المرتبطة به</footer>
+  </main>
+</body>
+</html>
