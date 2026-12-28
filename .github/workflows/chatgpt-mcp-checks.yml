@@ -25,7 +25,9 @@ jobs:
         with:
           deno-version: v2.x
       - name: Browser consent syntax check
-        run: node --check --input-type=module < ../consent-ui/consent.js
+        run: |
+          node --check --input-type=module < ../consent-ui/consent.js
+          node --check --input-type=module < ../consent-ui/grants.js
       - name: Type check
         run: deno check index.ts validation.ts
       - name: Unit tests
