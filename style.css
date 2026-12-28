@@ -1937,3 +1937,19 @@ footer .site-credit:hover{color:#102b46;background:#f0d28d;border-radius:5px}
     width:3px!important;height:3px!important;
   }
 }
+
+
+/* 2026-12-28: official authority logos set to 7px desktop and 5px mobile */
+.official-authority-logo.ministry-logo,
+.official-authority-logo.directorate-logo{
+  width:7px!important;
+  height:7px!important;
+  padding:0!important;
+}
+@media(max-width:650px){
+  .official-authority-logo.ministry-logo,
+  .official-authority-logo.directorate-logo{
+    width:5px!important;
+    height:5px!important;
+  }
+}
