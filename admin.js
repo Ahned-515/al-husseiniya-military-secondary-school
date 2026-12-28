@@ -2517,6 +2517,7 @@
 
     data.forEach(item=>{
       const row=el("article","news-item staff-account-card");
+      row.dataset.search=((item.display_name||"")+" "+(item.username||"")).toLocaleLowerCase("ar");
       const info=el("div");
       info.append(el("b","",item.display_name+" • "+item.username),el("small","",item.is_active?"حساب نشط":"حساب موقوف"));
       const permissionsBox=document.createElement("fieldset");
@@ -2528,10 +2529,18 @@
         const caption=document.createElement("span");caption.textContent=label;
         wrapper.append(input,caption);permissionsBox.append(wrapper);
       });
-      const classScope=document.createElement("label");classScope.className="staff-attendance-scope";classScope.append(el("span","","الفصول المسموح بها عند تفعيل صلاحية الحضور"));
-      const classSelect=document.createElement("select");classSelect.multiple=true;classSelect.size=Math.min(6,Math.max(3,attendanceClassOptions.length));classSelect.className="staff-attendance-class-select";
-      attendanceClassOptions.forEach(entry=>{const option=new Option(entry.grade+" — "+entry.class_name,entry.key);option.selected=Array.isArray(item.permissions?.attendance_classes)&&item.permissions.attendance_classes.includes(entry.key);classSelect.add(option);});
-      classScope.append(classSelect,el("small","","يمكن اختيار أكثر من فصل بالضغط المطوّل على الهاتف."));permissionsBox.append(classScope);
+      const classScope=document.createElement("div");classScope.className="staff-attendance-scope";
+      classScope.append(el("b","","الفصول المسموح بها عند تفعيل صلاحية الحضور"));
+      const classList=document.createElement("div");classList.className="staff-class-checkbox-list";
+      const allowedClasses=Array.isArray(item.permissions?.attendance_classes)?item.permissions.attendance_classes:[];
+      if(!attendanceClassOptions.length)classList.append(el("small","","تعذر تحميل قائمة الفصول أو لا توجد فصول معتمدة."));
+      attendanceClassOptions.forEach(entry=>{
+        const label=document.createElement("label");label.className="staff-class-option";
+        const checkbox=document.createElement("input");checkbox.type="checkbox";checkbox.value=entry.key;checkbox.checked=allowedClasses.includes(entry.key);
+        const caption=el("span","",entry.grade+" — "+entry.class_name);
+        label.append(checkbox,caption);classList.append(label);
+      });
+      classScope.append(classList,el("small","","حدد الفصول بعلامة ✓. يجب اختيار فصل واحد على الأقل عند تفعيل صلاحية الحضور."));permissionsBox.append(classScope);
 
       const actions=el("div","staff-account-actions");
       const save=el("button","secondary-btn","حفظ الصلاحيات");save.type="button";
@@ -2540,7 +2549,7 @@
         if(!selected.length){alert("يجب اختيار صلاحية واحدة على الأقل. لإيقاف الحساب استخدم زر إيقاف الحساب.");return;}
         if(!confirm("حفظ الصلاحيات المحددة لهذا المسؤول؟"))return;
         save.disabled=true;
-        const attendance_classes=[...classSelect.selectedOptions].map(option=>option.value);
+        const attendance_classes=[...classList.querySelectorAll('input[type="checkbox"]:checked')].map(input=>input.value);
         const {data:answer,error:saveError}=await client.functions.invoke("manage-school-staff",{body:{action:"permissions",username:item.username,permissions:selected,attendance_classes:selected.includes("attendance")?attendance_classes:[]}});
         save.disabled=false;
         if(saveError){alert(answer?.error||saveError.message);return;}
@@ -2561,19 +2570,43 @@
       row.append(info,permissionsBox,actions);box.append(row);
     });
   }
+  $("staffAccountsSearch")?.addEventListener("input",()=>{
+    const query=$("staffAccountsSearch").value.trim().toLocaleLowerCase("ar");
+    document.querySelectorAll("#staffAccountsList .staff-account-card").forEach(card=>{
+      card.hidden=!!query&&!card.dataset.search.includes(query);
+    });
+  });
   $("refreshStaffMonitoring")?.addEventListener("click",loadStaffAccounts);
   $("staffCreateForm")?.addEventListener("submit",async event=>{
     event.preventDefault();if(!isMainAdmin)return;
-    const button=event.submitter;button.disabled=true;
-    $("staffCreatedCredentials").hidden=true;
-    const payload={action:"create",username:$("staffUsername").value.trim(),display_name:$("staffDisplayName").value.trim(),permission_profile:$("staffPermissionProfile").value};
-    const {data,error}=await client.functions.invoke("manage-school-staff",{body:payload});
-    button.disabled=false;
-    if(error){$("staffCreateStatus").textContent=data?.error||error.message;$("staffCreateStatus").style.color="#a33";return;}
-    $("staffCreateStatus").textContent=data.message;
-    const credential=$("staffCreatedCredentials");credential.hidden=false;
-    credential.textContent="اسم المستخدم: "+data.username+" | كلمة المرور المؤقتة: "+data.temporary_password+" — انسخها وسلمها لصاحب الحساب الآن؛ لن تظهر مرة أخرى.";
-    await loadStaffAccounts();
+    const form=event.currentTarget;
+    const button=form.querySelector('button[type="submit"]');
+    const status=$("staffCreateStatus"),credential=$("staffCreatedCredentials");
+    credential.hidden=true;credential.replaceChildren();
+    button.disabled=true;button.textContent="جارٍ إنشاء الحساب…";
+    status.textContent="جارٍ إنشاء الحساب والتحقق من الصلاحيات…";status.style.color="";
+    try{
+      const payload={action:"create",username:$("staffUsername").value.trim(),display_name:$("staffDisplayName").value.trim(),permission_profile:$("staffPermissionProfile").value};
+      const {data,error}=await client.functions.invoke("manage-school-staff",{body:payload});
+      if(error||!data?.temporary_password)throw new Error(data?.error||error?.message||"لم يتم إنشاء الحساب.");
+      status.textContent=data.message||"تم إنشاء الحساب بنجاح.";
+      const message=document.createElement("p");
+      message.textContent="اسم المستخدم: "+data.username+" | كلمة المرور المؤقتة: "+data.temporary_password;
+      const copy=document.createElement("button");copy.type="button";copy.className="secondary-btn";copy.textContent="نسخ بيانات الدخول";
+      copy.addEventListener("click",async()=>{
+        try{await navigator.clipboard.writeText("اسم المستخدم: "+data.username+"\nكلمة المرور المؤقتة: "+data.temporary_password);copy.textContent="تم النسخ";}
+        catch{copy.textContent="تعذر النسخ؛ انسخ البيانات يدويًا";}
+      });
+      credential.append(message,copy,el("small","","احفظ بيانات الدخول الآن وسلّمها لصاحب الحساب بأمان. لن تظهر كلمة المرور مرة أخرى."));
+      credential.hidden=false;
+      form.reset();
+      await loadStaffAccounts();
+    }catch(error){
+      status.textContent=error.message||"حدث خطأ غير متوقع أثناء إنشاء الحساب.";
+      status.style.color="#a33";
+    }finally{
+      button.disabled=false;button.textContent="إنشاء حساب المسؤول";
+    }
   });
   async function loadActivityLog(){
     const box=$("activityLogList"),summary=$("staffActivitySummary");
