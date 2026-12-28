@@ -153,20 +153,36 @@ function createSchoolMcp(access: Access) {
         return { content: [{ type: "text" as const, text: json({ academic_year: ACADEMIC_YEAR, grade, class_name, total_students: 0, records: 0, by_status: {} }) }] };
       }
 
-      const { data: rows, error: attendanceError } = await access.db
-        .from("school_attendance")
-        .select("status,approval_status,attendance_date")
-        .in("roster_student_id", ids)
-        .gte("attendance_date", start_date)
-        .lte("attendance_date", end_date)
-        .limit(MAX_ATTENDANCE_ROWS + 1);
+      const rows: Array<{ status: string | null; approval_status: string | null; attendance_date: string }> = [];
+      const pageSize = 1000;
+      let attendanceError: unknown = null;
 
-      if (attendanceError || !rows) {
-        return { isError: true, content: [{ type: "text" as const, text: "تعذر قراءة سجلات الحضور وفق صلاحيات الحساب." }] };
+      for (let offset = 0; offset <= MAX_ATTENDANCE_ROWS; offset += pageSize) {
+        const pageEnd = Math.min(offset + pageSize - 1, MAX_ATTENDANCE_ROWS);
+        const { data: page, error } = await access.db
+          .from("school_attendance")
+          .select("id,status,approval_status,attendance_date")
+          .in("roster_student_id", ids)
+          .gte("attendance_date", start_date)
+          .lte("attendance_date", end_date)
+          .order("attendance_date", { ascending: true })
+          .order("id", { ascending: true })
+          .range(offset, pageEnd);
+
+        if (error || !page) {
+          attendanceError = error ?? new Error("Attendance page was empty");
+          break;
+        }
+
+        rows.push(...page);
+        if (rows.length > MAX_ATTENDANCE_ROWS) break;
+        if (page.length < pageEnd - offset + 1) break;
       }
 
-      if (rows.length > MAX_ATTENDANCE_ROWS) {
-        return { isError: true, content: [{ type: "text" as const, text: "عدد سجلات الحضور يتجاوز حد التقرير الآمن؛ قلّص الفترة الزمنية." }] };
+      if (attendanceError || rows.length > MAX_ATTENDANCE_ROWS) {
+        return { isError: true, content: [{ type: "text" as const, text: rows.length > MAX_ATTENDANCE_ROWS
+          ? "عدد سجلات الحضور يتجاوز حد التقرير الآمن؛ قلّص الفترة الزمنية."
+          : "تعذر قراءة سجلات الحضور وفق صلاحيات الحساب. لم يتم إرجاع بيانات جزئية." }] };
       }
 
       const byStatus: Record<string, number> = {};
