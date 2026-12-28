@@ -1,5 +1,5 @@
 import { createClient } from "npm:@supabase/supabase-js@2.57.0";
-import { classKey, isValidReportRange } from "./validation.ts";
+import { classKey, isValidReportRange, readBodyLimited } from "./validation.ts";
 
 const MAX_ROSTER_SIZE = 500;
 const MAX_ATTENDANCE_ROWS = 10_000;
@@ -23,26 +23,13 @@ Deno.serve(async (req: Request) => {
     return reply({ error: "Request is too large." }, 413);
   }
 
-  const reader = req.body?.getReader();
-  if (!reader) return reply({ error: "Invalid request." }, 400);
-  const chunks: Uint8Array[] = [];
-  let receivedBytes = 0;
-  while (true) {
-    const { done, value } = await reader.read();
-    if (done) break;
-    receivedBytes += value.byteLength;
-    if (receivedBytes > MAX_BODY_BYTES) {
-      await reader.cancel();
-      return reply({ error: "Request is too large." }, 413);
-    }
-    chunks.push(value);
+  const limitedBody = await readBodyLimited(req.body, MAX_BODY_BYTES);
+  if (!limitedBody.ok) {
+    return limitedBody.reason === "too_large"
+      ? reply({ error: "Request is too large." }, 413)
+      : reply({ error: "Invalid request." }, 400);
   }
-  const bodyBytes = new Uint8Array(receivedBytes);
-  let bodyOffset = 0;
-  for (const chunk of chunks) {
-    bodyBytes.set(chunk, bodyOffset);
-    bodyOffset += chunk.byteLength;
-  }
+  const bodyBytes = limitedBody.bytes;
   let rawBody: string;
   try {
     rawBody = new TextDecoder("utf-8", { fatal: true }).decode(bodyBytes);
