@@ -552,3 +552,48 @@ body.dark .overview-shortcut{background:#172a3c;color:var(--ink)}
 
 /* Simplified admin dashboard: hide overview and shortcut cards while keeping all management modules available. */
 .welcome-card,.stats-grid,.admin-overview-panel,.coming-grid{display:none!important;}
+
+
+/* Staff management panel organization */
+.staff-management-panel{display:grid;gap:18px}
+.staff-section-heading{align-items:flex-start;padding-bottom:16px;border-bottom:1px solid var(--line)}
+.staff-section-heading>div{min-width:0}
+.staff-section-heading .gallery-panel-intro{max-width:650px}
+.staff-management-summary{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}
+.staff-management-summary article{display:grid;grid-template-columns:auto 1fr;grid-template-rows:auto auto;align-items:center;column-gap:12px;padding:15px;border:1px solid var(--line);border-radius:14px;background:var(--paper)}
+.staff-management-summary article>span{grid-row:1/3;width:42px;height:42px;display:grid;place-items:center;border-radius:12px;background:#f5ecd9;font-size:20px}
+.staff-management-summary b{font-size:21px;line-height:1.3;color:var(--navy)}
+.staff-management-summary small{font-size:10px;color:var(--muted)}
+.staff-management-block{min-width:0;padding:17px;border:1px solid var(--line);border-radius:15px;background:var(--card)}
+.staff-block-heading{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:10px}
+.staff-block-heading h3{margin:3px 0;color:var(--navy);font-size:16px}
+.staff-block-heading p{margin:2px 0 0;color:var(--muted);font-size:11px;line-height:1.8}
+.staff-create-form{padding:10px 0 0;margin:0;border:0}
+.staff-create-fields{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+.staff-create-fields>div{min-width:0}
+.staff-create-fields>div:last-child{grid-column:1/-1}
+.staff-create-fields input,.staff-create-fields select{width:100%;min-height:45px;padding:10px 12px;border:1px solid var(--line);border-radius:10px;background:#fbfcfd;color:var(--ink);font:13px Cairo}
+.staff-create-fields input:focus,.staff-create-fields select:focus{outline:2px solid #d8b15e66;border-color:var(--gold)}
+.staff-create-form .form-actions{margin-top:13px}
+.staff-create-form .primary-btn{min-width:190px}
+.staff-created-credentials{overflow-wrap:anywhere;line-height:2}
+.staff-accounts-list{grid-template-columns:1fr;margin-top:12px}
+.staff-accounts-list .staff-account-card{padding:16px}
+.staff-management-panel .staff-monitor-section{margin:0;background:var(--paper)}
+.staff-management-panel .staff-monitor-section .staff-block-heading{margin-bottom:8px}
+.staff-management-panel .staff-monitor-grid{grid-template-columns:repeat(auto-fit,minmax(min(100%,260px),1fr))}
+@media(max-width:650px){
+ .staff-management-summary{gap:7px}
+ .staff-management-summary article{padding:10px;column-gap:7px}
+ .staff-management-summary article>span{width:34px;height:34px;font-size:16px}
+ .staff-management-summary b{font-size:18px}
+ .staff-management-summary small{font-size:9px}
+ .staff-section-heading{flex-direction:column;align-items:stretch}
+ .staff-section-heading>button{width:100%}
+ .staff-management-block{padding:13px}
+ .staff-create-fields{grid-template-columns:1fr}
+ .staff-create-fields>div:last-child{grid-column:auto}
+ .staff-create-form .primary-btn{width:100%}
+ .staff-block-heading h3{font-size:14px}
+}
+@media(max-width:360px){.staff-management-summary article{grid-template-columns:1fr;text-align:center}.staff-management-summary article>span{grid-row:auto;margin:auto}}
