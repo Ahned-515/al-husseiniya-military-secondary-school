@@ -1891,3 +1891,32 @@ footer .site-credit:hover{color:#102b46;background:#f0d28d;border-radius:5px}
   .official-authority-logo.ministry-logo{width:21px;height:21px}
   .official-authority-logo.directorate-logo{width:22px;height:22px}
 }
+
+/* 2026-12-28: make ministry and directorate marks barely visible */
+.official-authority-logo.ministry-logo,
+.official-authority-logo.directorate-logo{
+  width:10px!important;
+  height:10px!important;
+  padding:1px!important;
+  box-shadow:none!important;
+  opacity:.72;
+}
+.official-authorities .official-authority{
+  min-height:42px!important;
+  padding:3px 5px!important;
+  gap:3px!important;
+  border-color:rgba(234,215,168,.16)!important;
+  background:rgba(255,255,255,.025)!important;
+  font-size:9px!important;
+}
+@media(max-width:650px){
+  .official-authority-logo.ministry-logo,
+  .official-authority-logo.directorate-logo{
+    width:8px!important;height:8px!important;
+  }
+  .official-authorities .official-authority{
+    min-height:34px!important;
+    font-size:7px!important;
+    padding:2px!important;
+  }
+}
