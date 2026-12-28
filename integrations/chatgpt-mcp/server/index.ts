@@ -1,4 +1,4 @@
-import { McpServer, WebStandardStreamableHTTPServerTransport } from "npm:@modelcontextprotocol/server@2.1.3";
+import { McpServer, WebStandardStreamableHTTPServerTransport } from "npm:@modelcontextprotocol/server@2.6.0";
 import { createClient, type SupabaseClient, type User } from "@supabase/supabase-js";
 import * as z from "npm:zod@4";
 import { classKey, isValidReportRange, MAX_ATTENDANCE_ROWS, MAX_ROSTER_SIZE } from "./validation.ts";
