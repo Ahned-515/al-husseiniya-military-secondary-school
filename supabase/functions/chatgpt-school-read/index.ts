@@ -12,8 +12,6 @@ const reply = (body: unknown, status = 200) => Response.json(body, {
   headers: { "Cache-Control": "no-store", "Vary": "Authorization" }
 });
 
-const classKeyLocal = classKey;
-
 Deno.serve(async (req: Request) => {
   if (req.method !== "POST") return reply({ error: "Method not allowed." }, 405);
 
@@ -101,7 +99,7 @@ Deno.serve(async (req: Request) => {
       const grade = String(row.grade ?? "").trim();
       const className = String(row.class_name ?? "").trim();
       if (!grade || !className) continue;
-      const key = classKeyLocal(grade, className);
+      const key = classKey(grade, className);
       if (isAdmin || allowedClasses.includes(key)) unique.set(key, { grade, class_name: className });
     }
 
@@ -129,7 +127,7 @@ Deno.serve(async (req: Request) => {
   if (!grade || grade.length > 100 || !className || className.length > 100) {
     return reply({ error: "Invalid class." }, 400);
   }
-  if (!isValidReportRange(startDate, endDate)) {
+  if (typeof startDate !== "string" || typeof endDate !== "string" || !isValidReportRange(startDate, endDate)) {
     return reply({ error: "Invalid date range." }, 400);
   }
 
