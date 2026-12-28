@@ -9,6 +9,10 @@ This directory defines a separate integration boundary between ChatGPT and the s
 - No credentials, student data, guardian phone numbers, or production URLs containing secrets belong in this directory.
 - The integration must be deployed separately and connected only after OAuth and authorization tests pass.
 
+## Setup notes
+
+See [OAuth 2.1 setup gates](./OAUTH_SETUP.md) before configuring or deploying any environment.
+
 ## Architecture
 
 ChatGPT (MCP client) → HTTPS MCP server → authenticated school API adapter → existing Supabase Edge Functions / narrowly scoped database operations.
