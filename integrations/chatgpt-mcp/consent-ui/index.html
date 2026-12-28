@@ -1,0 +1,78 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="referrer" content="no-referrer">
+  <meta name="robots" content="noindex,nofollow">
+  <meta name="color-scheme" content="light">
+  <title>موافقة ربط الحساب | مدرسة الحسينية الثانوية العسكرية</title>
+  <link rel="stylesheet" href="./styles.css">
+  <script src="./config.js"></script>
+  <script type="module" src="./consent.js"></script>
+</head>
+<body>
+  <main class="shell">
+    <header class="brand">
+      <div class="brand-mark" aria-hidden="true">هـ</div>
+      <div>
+        <p class="eyebrow">بوابة التفويض الآمن</p>
+        <h1>مدرسة الحسينية الثانوية العسكرية</h1>
+      </div>
+    </header>
+
+    <section class="panel" aria-labelledby="page-title">
+      <div class="panel-top">
+        <span class="lock" aria-hidden="true">◆</span>
+        <span class="secure-label">طلب صلاحية OAuth 2.1</span>
+      </div>
+      <h2 id="page-title">مراجعة طلب الوصول</h2>
+      <p class="intro">راجع هوية التطبيق والصلاحيات المطلوبة قبل اتخاذ القرار. لا تمنح الموافقة إلا إذا كنت تتوقع هذا الطلب وتثق في التطبيق.</p>
+
+      <div id="loading" class="notice" role="status">جارٍ التحقق من الجلسة وطلب التفويض…</div>
+      <div id="error" class="notice error" role="alert" hidden></div>
+
+      <div id="consent" hidden>
+        <div class="app-card">
+          <span class="app-icon" aria-hidden="true">AI</span>
+          <div class="app-copy">
+            <span class="field-label">التطبيق الذي يطلب الوصول</span>
+            <strong id="client-name">—</strong>
+          </div>
+        </div>
+
+        <div class="detail">
+          <span class="field-label">عنوان إعادة التوجيه</span>
+          <code id="redirect-uri" dir="ltr">—</code>
+        </div>
+
+        <div class="permissions">
+          <h3>الصلاحيات المطلوبة</h3>
+          <p class="muted">هذه هي النطاقات التي طلبها التطبيق من خادم تسجيل الدخول:</p>
+          <ul id="scope-list"></ul>
+        </div>
+
+        <div class="warning">
+          <strong>تنبيه أمني</strong>
+          <p>الموافقة تسمح للتطبيق باستخدام الصلاحيات المعروضة وفق حسابك وسياسات المدرسة. لا تشارك بيانات الدخول أو رموز التحقق مع أي شخص.</p>
+        </div>
+
+        <div class="actions">
+          <button id="approve" class="primary" type="button">موافقة والسماح بالمتابعة</button>
+          <button id="deny" class="secondary" type="button">رفض الطلب</button>
+        </div>
+      </div>
+
+      <div id="signed-out" class="notice" hidden>
+        <strong>يلزم تسجيل الدخول أولاً</strong>
+        <p>سجّل الدخول إلى بوابة المدرسة في علامة تبويب أخرى باستخدام الحساب المصرح له، ثم ارجع إلى هذه الصفحة واضغط إعادة المحاولة.</p>
+        <button id="retry" class="secondary" type="button">إعادة المحاولة</button>
+      </div>
+
+      <p id="status" class="status" role="status" aria-live="polite"></p>
+    </section>
+
+    <footer>اتصال آمن · لا يتم عرض بيانات الطلاب أو أولياء الأمور في شاشة الموافقة</footer>
+  </main>
+</body>
+</html>
