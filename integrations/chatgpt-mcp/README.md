@@ -54,3 +54,10 @@ A ChatGPT connection must not inherit the permissions of the person who created 
 ## Compatibility
 
 Custom MCP server connections in ChatGPT are plan- and client-dependent. Verify current OpenAI eligibility before attempting to connect; building this repository scaffold does not itself create a ChatGPT connection.
+
+
+## Implemented scaffold (not deployed)
+
+A first read-only MCP HTTP server now exists under `server/`. It defines two tools: authorized class listing with aggregate student counts, and aggregate attendance reporting for a permitted class/date range. It authenticates the caller's Supabase JWT and uses the caller-scoped client so RLS remains in force. It does not use a service-role key and exposes no write operations.
+
+This is not yet a ChatGPT-ready public integration: OAuth 2.1 authorization-code + PKCE, resource metadata, consent, token audience validation, revocation, automated tests, and a non-production deployment remain required. Do not deploy against production or connect it to ChatGPT before those gates pass.
