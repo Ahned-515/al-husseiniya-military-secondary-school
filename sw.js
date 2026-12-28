@@ -90,12 +90,6 @@ async function networkFirst(request, fallbackToHome = false) {
   }
 }
 
-async function cacheFirst(request) {
-  const cached = await caches.match(request, { ignoreSearch: true });
-  if (cached) return cached;
-  return networkFirst(request);
-}
-
 self.addEventListener("fetch", event => {
   const request = event.request;
   if (request.method !== "GET") return;
@@ -114,7 +108,8 @@ self.addEventListener("fetch", event => {
     return;
   }
 
-  event.respondWith(cacheFirst(request));
+  // Prefer the latest deployed asset, while retaining an offline cache fallback.
+  event.respondWith(networkFirst(request));
 });
 
 self.addEventListener("push", event => {
