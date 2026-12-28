@@ -78,6 +78,35 @@ Deno.serve(async (req: Request) => {
     auth: { persistSession: false, autoRefreshToken: false }
   });
 
+  const rateLimit = await admin.rpc("consume_chatgpt_mcp_rate_limit", {
+    p_user_id: user.id,
+    p_action: action,
+    p_limit: action === "classes" ? 60 : 30,
+    p_window_seconds: 60
+  });
+
+  if (rateLimit.error || !Array.isArray(rateLimit.data) || !rateLimit.data[0]) {
+    return reply({ error: "Rate limit service is unavailable." }, 503);
+  }
+
+  const rateLimitResult = rateLimit.data[0] as {
+    allowed?: boolean;
+    retry_after_seconds?: number;
+  };
+
+  if (rateLimitResult.allowed !== true) {
+    const retryAfter = Math.max(1, Math.min(3600, Number(rateLimitResult.retry_after_seconds) || 60));
+    return new Response(JSON.stringify({ error: "Too many requests. Please retry later." }), {
+      status: 429,
+      headers: {
+        "Content-Type": "application/json; charset=utf-8",
+        "Cache-Control": "no-store",
+        "Vary": "Authorization",
+        "Retry-After": String(retryAfter)
+      }
+    });
+  }
+
   let allowedClasses: string[] = [];
   const isAdmin = user.app_metadata?.role === "admin";
 
