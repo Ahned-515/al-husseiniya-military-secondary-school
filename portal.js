@@ -156,14 +156,55 @@
       setStatus("authStatus","حدث خطأ أثناء الاتصال بخدمة الحسابات. تحقق من الإنترنت ثم حاول مرة أخرى.",true);
     }finally{button.disabled=false;}
   });
+  $("accountProfileForm").addEventListener("submit",async event=>{
+    event.preventDefault();
+    if(!currentUser||!currentProfile)return;
+    const name=$("profileDisplayName").value.trim();
+    const phone=$("profilePhone").value.trim();
+    if(name.length<4)return setStatus("accountProfileStatus","اكتب الاسم بالكامل (4 أحرف على الأقل).",true);
+    const button=$("saveAccountProfile");button.disabled=true;
+    setStatus("accountProfileStatus","جارٍ حفظ بيانات الملف الشخصي…");
+    try{
+      const {error}=await client.from("user_profiles")
+        .update({display_name:name,phone}).eq("id",currentUser.id);
+      if(error)throw error;
+      currentProfile.display_name=name;currentProfile.phone=phone;
+      $("welcomeName").textContent="أهلًا، "+name;
+      setStatus("accountProfileStatus","تم تحديث الاسم ورقم الهاتف بنجاح.");
+    }catch{
+      setStatus("accountProfileStatus","تعذر حفظ التعديلات. حدّث الصفحة وحاول مرة أخرى.",true);
+    }finally{button.disabled=false;}
+  });
+  $("requestPasswordReset").addEventListener("click",async()=>{
+    if(!currentUser?.email)return setStatus("accountProfileStatus","لا يوجد بريد إلكتروني مرتبط بالحساب.",true);
+    const button=$("requestPasswordReset");button.disabled=true;
+    setStatus("accountProfileStatus","جارٍ إرسال رابط تغيير كلمة المرور إلى بريدك المسجل…");
+    try{
+      const {error}=await client.auth.resetPasswordForEmail(currentUser.email,{redirectTo:location.origin+location.pathname+"?tab=reset"});
+      if(error)throw error;
+      setStatus("accountProfileStatus","إذا كان البريد صالحًا، فسيصلك رابط تغيير كلمة المرور. افحص الوارد وغير الهام.");
+    }catch{
+      setStatus("accountProfileStatus","تعذر إرسال رابط تغيير كلمة المرور حاليًا. حاول لاحقًا.",true);
+    }finally{button.disabled=false;}
+  });
   async function loadPortal(user){
     currentUser=user;
-    const {data:profile,error}=await client.from("user_profiles").select("id,display_name,phone,role,status,grade,class_name,seat_number").eq("id",user.id).single();
+    const {data:profile,error}=await client.from("user_profiles").select("id,display_name,phone,username,role,status,grade,class_name,seat_number").eq("id",user.id).single();
     if(error||!profile){setStatus("authStatus","تم تسجيل الدخول لكن تعذر تحميل ملف الحساب. تواصل مع إدارة الموقع.",true);return;}
     currentProfile=profile;
     $("authArea").hidden=true;$("dashboardArea").hidden=false;
     $("welcomeName").textContent="أهلًا، "+(profile.display_name||"بك");
     $("profileSummary").textContent=({student:"طالب",guardian:"ولي أمر",teacher:"معلم"}[profile.role]||"مستخدم")+" • "+(profile.grade||"")+(profile.class_name?" • الفصل "+profile.class_name:"");
+    $("profileDisplayName").value=profile.display_name||"";
+    $("profilePhone").value=profile.phone||"";
+    $("profileEmail").value=user.email||"";
+    $("profileUsername").value=profile.username||"";
+    $("profileSchoolData").textContent=[
+      "نوع الحساب: "+({student:"طالب",guardian:"ولي أمر",teacher:"معلم"}[profile.role]||"مستخدم"),
+      profile.grade?"الصف: "+profile.grade:"",
+      profile.class_name?"الفصل: "+profile.class_name:"",
+      profile.seat_number?"رقم الجلوس: "+profile.seat_number:""
+    ].filter(Boolean).join(" • ");
     $("pendingNotice").hidden=profile.status==="approved";
     $("approvedDashboard").hidden=profile.status!=="approved";
     if(profile.status!=="approved"){
