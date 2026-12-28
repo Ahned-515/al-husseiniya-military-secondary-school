@@ -4,11 +4,13 @@ on:
   pull_request:
     paths:
       - "integrations/chatgpt-mcp/**"
+      - ".github/workflows/chatgpt-mcp-checks.yml"
   push:
     branches:
       - chatgpt-mcp-integration
     paths:
       - "integrations/chatgpt-mcp/**"
+      - ".github/workflows/chatgpt-mcp-checks.yml"
 
 permissions:
   contents: read
