@@ -82,7 +82,7 @@
             });
             if(error)throw new Error(data?.error||error.message||"تعذر إنشاء الرمز.");
             if(!data?.code)throw new Error(data?.error||"لم يتم إنشاء رمز التفعيل.");
-            const pageUrl=location.origin+location.pathname.replace(/communications\\.html$/,"guardian-notifications.html");
+            const pageUrl=location.origin+location.pathname.replace(/communications\.html$/,"guardian-notifications.html");
             const message="رابط تفعيل إشعارات المدرسة: "+pageUrl+"\\nرمز التفعيل: "+data.code+"\\nصالح لمدة 7 أيام ويُستخدم مرة واحدة.";
             try{await navigator.clipboard.writeText(message);}catch{}
             alert("رمز تفعيل إشعارات ولي الأمر:\\n\\n"+data.code+"\\n\\nالرابط: "+pageUrl+"\\n\\nسلّم الرمز لولي الأمر المقصود فقط. "+(data.expires_in_days||7)+" أيام للصلاحية.");
