@@ -90,9 +90,10 @@ Deno.serve(async (req: Request) => {
       .from("school_roster_classes")
       .select("grade,class_name")
       .eq("academic_year", ACADEMIC_YEAR)
-      .limit(500);
+      .limit(501);
 
     if (error || !data) return reply({ error: "Unable to read class list." }, 503);
+    if (data.length > 500) return reply({ error: "Class catalog exceeds the safe limit." }, 413);
 
     const unique = new Map<string, { grade: string; class_name: string }>();
     for (const row of data) {
