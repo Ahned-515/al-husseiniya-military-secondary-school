@@ -28,6 +28,7 @@ declare
   v_retry integer;
 begin
   if p_user_id is null
+    or p_action is null
     or p_action not in ('classes', 'attendance_report')
     or p_limit < 1 or p_limit > 120
     or p_window_seconds < 1 or p_window_seconds > 3600 then
