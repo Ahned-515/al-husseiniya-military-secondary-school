@@ -174,6 +174,8 @@
     $("teacherNotice").hidden=profile.role!=="teacher";
     if(profile.role==="student")await loadStudentIdentityStatus();
     else if($("studentIdentityPanel"))$("studentIdentityPanel").hidden=true;
+    if(profile.role==="guardian"){ $("guardianLinkPanel").hidden=false; await loadGuardianLinks(); }
+    else if($("guardianLinkPanel"))$("guardianLinkPanel").hidden=true;
     await Promise.all([loadResults(),loadComplaints(),loadAttendance(),loadServiceRequests(),loadComplaintNotifications()]);
     if(complaintNotificationTimer)clearInterval(complaintNotificationTimer);
     complaintNotificationTimer=setInterval(loadComplaintNotifications,60000);
@@ -243,11 +245,65 @@
     if(error){$("studentIdentityStatus").textContent="تعذر إرسال الطلب: "+error.message;return;}
     await loadStudentIdentityStatus();
   });
+  async function loadGuardianLinks(){
+    const target=$("guardianLinksList");if(!target)return;target.replaceChildren();
+    const {data:links,error}=await client.from("guardian_student_links")
+      .select("id,student_id,status,relationship,created_at")
+      .eq("guardian_id",currentUser.id).order("created_at",{ascending:false}).limit(20);
+    if(error){target.textContent="تعذر تحميل طلبات الربط حاليًا.";return;}
+    if(!links?.length){target.textContent="لم ترسل طلبات ربط بعد.";return;}
+    const approvedIds=links.filter(item=>item.status==="approved").map(item=>item.student_id);
+    let people=[];
+    if(approvedIds.length){
+      const result=await client.from("user_profiles").select("id,display_name,grade,class_name").in("id",approvedIds);
+      if(!result.error)people=result.data||[];
+    }
+    const peopleMap=new Map(people.map(item=>[item.id,item]));
+    links.forEach(item=>{
+      const card=document.createElement("article");card.className="portal-message-card";
+      const person=peopleMap.get(item.student_id);
+      const title=document.createElement("b");
+      title.textContent=person?.display_name||(item.status==="pending"?"طلب ربط قيد المراجعة":"طلب ربط طالب");
+      const detail=document.createElement("p");
+      detail.textContent=(person?[person.grade,person.class_name?"الفصل "+person.class_name:""].filter(Boolean).join(" • "):"")+
+        (item.relationship?" • صلة القرابة: "+item.relationship:"");
+      const state=document.createElement("small");
+      state.textContent=({pending:"بانتظار مراجعة إدارة المدرسة",approved:"تم اعتماد الربط",rejected:"تم رفض الطلب"}[item.status]||"حالة غير محددة")+
+        " • "+new Date(item.created_at).toLocaleDateString("ar-EG");
+      card.append(title,detail,state);target.append(card);
+    });
+  }
+  const guardianLinkForm=$("guardianLinkForm");
+  if(guardianLinkForm)guardianLinkForm.addEventListener("submit",async event=>{
+    event.preventDefault();
+    if(currentProfile?.role!=="guardian"||currentProfile?.status!=="approved")return;
+    const button=guardianLinkForm.querySelector('button[type="submit"]');button.disabled=true;
+    setStatus("guardianLinkStatus","جارٍ إرسال طلب الربط بأمان…");
+    try{
+      const {data,error}=await client.functions.invoke("request-guardian-link",{body:{
+        student_name:$("guardianStudentName").value.trim(),
+        seat_number:$("guardianStudentSeat").value.trim(),
+        relationship:$("guardianRelationship").value
+      }});
+      if(error||data?.error){setStatus("guardianLinkStatus",data?.error||"تعذر إرسال الطلب. حاول مرة أخرى.",true);return;}
+      guardianLinkForm.reset();
+      setStatus("guardianLinkStatus",data?.message||"تم إرسال طلب الربط إلى إدارة المدرسة.");
+      await loadGuardianLinks();
+    }catch{
+      setStatus("guardianLinkStatus","تعذر الاتصال بخدمة ربط الأبناء. حاول مرة أخرى.",true);
+    }finally{button.disabled=false;}
+  });
   async function loadAttendance(){
     const target=$("portalAttendance");if(!target)return;target.replaceChildren();
     let studentIds=[];
     if(currentProfile.role==="student")studentIds=[currentUser.id];
-    if(!studentIds.length){target.textContent=currentProfile.role==="guardian"?"حساب ولي الأمر لا يعرض سجلات الطلاب. تواصل مع إدارة المدرسة عبر الشكاوى والمقترحات.":"لا يوجد سجل حضور لحسابك حتى الآن.";return;}
+    if(currentProfile.role==="guardian"){
+      const {data:links,error:linksError}=await client.from("guardian_student_links")
+        .select("student_id").eq("guardian_id",currentUser.id).eq("status","approved");
+      if(linksError){target.textContent="تعذر تحميل الأبناء المرتبطين بحسابك.";return;}
+      studentIds=(links||[]).map(item=>item.student_id);
+    }
+    if(!studentIds.length){target.textContent=currentProfile.role==="guardian"?"بعد اعتماد ربط أحد الأبناء ستظهر سجلات الحضور هنا.":"لا يوجد سجل حضور مرتبط بحسابك حتى الآن.";return;}
     const {data,error}=await client.from("school_attendance").select("attendance_date,status,notes").eq("approval_status","approved").in("student_id",studentIds).order("attendance_date",{ascending:false}).limit(60);
     if(error){target.textContent="تعذر تحميل سجل الحضور.";return;}
     if(!data?.length){target.textContent="لا يوجد سجل حضور لحسابك حتى الآن.";return;}
