@@ -695,7 +695,24 @@ if ('IntersectionObserver' in window && !window.matchMedia('(prefers-reduced-mot
   });
   window.addEventListener("appinstalled",()=>{button.hidden=true;});
   if("serviceWorker" in navigator){
-    window.addEventListener("load",()=>navigator.serviceWorker.register("./sw.js?v=20261228-offline-v8", { updateViaCache: "none" }).catch(error=>console.warn("Offline support unavailable:",error)));
+    let refreshing = false;
+    navigator.serviceWorker.addEventListener("controllerchange",()=>{
+      if(refreshing) return;
+      refreshing = true;
+      window.location.reload();
+    });
+    window.addEventListener("load",async()=>{
+      try{
+        const registration = await navigator.serviceWorker.register("./sw.js?v=20261228-auto-refresh-v9",{updateViaCache:"none"});
+        await registration.update();
+        window.setInterval(()=>registration.update().catch(()=>{}),60000);
+        document.addEventListener("visibilitychange",()=>{
+          if(document.visibilityState==="visible") registration.update().catch(()=>{});
+        });
+      }catch(error){
+        console.warn("Offline support unavailable:",error);
+      }
+    });
   }
 })();
 
