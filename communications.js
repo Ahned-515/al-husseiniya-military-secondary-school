@@ -67,7 +67,7 @@
       main.append(name,detail);
       const actions=document.createElement("div");actions.className="record-actions";
       const tag=document.createElement("span");tag.className="tag"+(contact.is_active&&contact.whatsapp_opt_in&&!contact.consent_revoked_at?"":" off");
-      tag.textContent=contact.is_active&&contact.whatsapp_opt_in&&!contact.consent_revoked_at?"موافقة نشطة":"غير مفعّل";
+      tag.textContent=contact.is_active?"جهة اتصال نشطة":"غير مفعّل";
       actions.append(tag);
       if(contact.is_active){
         const pushBtn=document.createElement("button");
@@ -139,7 +139,7 @@
     if(!studentId){status("contactStatus","اختر الطالب أولًا.",true);return;}
     const phone=normalizePhone($("guardianPhone").value);
     if(!phone){status("contactStatus","رقم الهاتف غير صحيح. استخدم رقمًا مصريًا يبدأ بـ 01 أو رقمًا دوليًا يبدأ بـ +20.",true);return;}
-    if(!$("consent").checked){status("contactStatus","لا يمكن حفظ الرقم دون تأكيد موافقة ولي الأمر.",true);return;}
+    if(!$("consent").checked){status("contactStatus","لا يمكن حفظ الرقم دون تأكيد موافقة ولي الأمر على تسجيل جهة الاتصال.",true);return;}
     const btn=$("saveContactBtn");btn.disabled=true;
     const payload={
       roster_student_id:studentId,
@@ -147,16 +147,16 @@
       phone_e164:phone,
       relationship:$("relationship").value.trim()||null,
       is_active:true,
-      whatsapp_opt_in:true,
-      consent_recorded_at:new Date().toISOString(),
-      consent_source:$("consentSource").value.trim(),
+      whatsapp_opt_in:false,
+      consent_recorded_at:null,
+      consent_source:null,
       consent_revoked_at:null
     };
     const {error}=await client.from("school_student_guardian_contacts").insert(payload);
     btn.disabled=false;
     if(error){status("contactStatus",error.code==="23505"?"هذا الرقم مسجل بالفعل لهذا الطالب.":("تعذر حفظ جهة الاتصال: "+error.message),true);return;}
     $("contactForm").reset();
-    status("contactStatus","تم حفظ جهة الاتصال والموافقة. لم يتم إرسال أي رسالة.");
+    status("contactStatus","تم حفظ جهة الاتصال. لم يتم إرسال أي رسالة، وسيحتاج ولي الأمر إلى تفعيل الإشعارات بنفسه.");
     await loadContacts();
   });
   $("logoutBtn").addEventListener("click",async()=>{await client.auth.signOut();location.reload();});
