@@ -1,0 +1,36 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex,nofollow">
+<meta name="theme-color" content="#102b46">
+<title>تفعيل إشعارات المدرسة | مدرسة الحسينية الثانوية العسكرية</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="communications.css?v=20261228-push-v1">
+</head>
+<body>
+<header class="topbar">
+  <a class="brand" href="index.html"><span class="brand-mark">هـ</span><span>إشعارات المدرسة<small>مدرسة الحسينية الثانوية العسكرية</small></span></a>
+</header>
+<main class="container">
+  <section class="login-card">
+    <span class="eyebrow">خدمة اختيارية لأولياء الأمور</span>
+    <h1>تفعيل إشعارات الحضور والغياب</h1>
+    <p>أدخل رمز التفعيل الذي تسلمته مباشرة من إدارة المدرسة. يربط الرمز هذا الجهاز بجهة اتصال ولي الأمر المحددة لدى المدرسة، ويُستخدم مرة واحدة خلال 7 أيام.</p>
+    <div class="notice"><strong>الخصوصية:</strong> لن يظهر اسم الطالب أو تفاصيل الغياب على شاشة القفل. ستصلك رسالة عامة تطلب مراجعة بوابة المدرسة. لا تشارك رمز التفعيل مع أي شخص آخر.</div>
+    <form id="guardianPushForm">
+      <label for="enrollmentCode">رمز التفعيل</label>
+      <input id="enrollmentCode" type="text" inputmode="text" autocomplete="one-time-code" maxlength="18" minlength="18" pattern="[A-Fa-f0-9]{18}" placeholder="أدخل الرمز المكوّن من 18 حرفًا" required>
+      <label class="consent-row"><input id="guardianConsent" type="checkbox" required><span>أوافق على استقبال إشعارات عامة من المدرسة على هذا الجهاز، وأفهم أن بإمكاني إيقافها من إعدادات المتصفح.</span></label>
+      <button id="activatePushBtn" class="primary-btn" type="submit">تفعيل إشعارات هذا الجهاز</button>
+    </form>
+    <p id="guardianPushStatus" class="status" role="status">يجب السماح بالإشعارات من نافذة المتصفح حتى يكتمل التفعيل.</p>
+    <p class="muted">إذا لم يكن لديك رمز تفعيل، تواصل مع إدارة المدرسة. لا تدخل رقم الطالب أو بياناته في هذه الصفحة.</p>
+  </section>
+</main>
+<script src="guardian-notifications.js?v=20261228-push-v1" type="module"></script>
+</body>
+</html>
