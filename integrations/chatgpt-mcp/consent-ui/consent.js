@@ -1,7 +1,6 @@
 import { createClient } from "https://esm.sh/@supabase/supabase-js@2.121.0";
 
 const config = window.SCHOOL_OAUTH_CONFIG ?? {};
-const root = document.documentElement;
 const loading = document.getElementById("loading");
 const errorBox = document.getElementById("error");
 const consent = document.getElementById("consent");
