@@ -2,11 +2,11 @@ import { McpServer } from "@modelcontextprotocol/sdk/server/mcp.js";
 import { StreamableHTTPServerTransport } from "@modelcontextprotocol/sdk/server/streamableHttp.js";
 import { createClient, type SupabaseClient, type User } from "@supabase/supabase-js";
 import { z } from "zod";
+import { classKey, isValidReportRange, MAX_ATTENDANCE_ROWS, MAX_ROSTER_SIZE } from "./validation.ts";
 
 const SUPABASE_URL = Deno.env.get("SUPABASE_URL") ?? "";
 const SUPABASE_ANON_KEY = Deno.env.get("SUPABASE_ANON_KEY") ?? Deno.env.get("SUPABASE_PUBLISHABLE_KEY") ?? "";
 const ACADEMIC_YEAR = Deno.env.get("SCHOOL_ACADEMIC_YEAR") ?? "2026/2027";
-const MAX_ROSTER_SIZE = 500;
 
 if (!SUPABASE_URL || !SUPABASE_ANON_KEY) {
   throw new Error("Missing SUPABASE_URL or SUPABASE_ANON_KEY/PUBLISHABLE_KEY");
@@ -141,7 +141,7 @@ function createSchoolMcp(access: Access) {
       }
     },
     async ({ grade, class_name, start_date, end_date }) => {
-      if (!validDate(start_date) || !validDate(end_date) || start_date > end_date) {
+      if (!isValidReportRange(start_date, end_date)) {
         return { isError: true, content: [{ type: "text", text: "نطاق التاريخ غير صحيح." }] };
       }
 
@@ -156,13 +156,13 @@ function createSchoolMcp(access: Access) {
         .eq("academic_year", ACADEMIC_YEAR)
         .eq("grade", grade.trim())
         .eq("class_name", class_name.trim())
-        .limit(MAX_ROSTER_SIZE);
+        .limit(MAX_ROSTER_SIZE + 1);
 
       if (rosterError || !roster) {
         return { isError: true, content: [{ type: "text", text: "تعذر قراءة نطاق الفصل." }] };
       }
 
-      if (roster.length === MAX_ROSTER_SIZE) {
+      if (roster.length > MAX_ROSTER_SIZE) {
         return { isError: true, content: [{ type: "text", text: "الفصل يتجاوز حد التقرير الآمن؛ يلزم تقسيم الاستعلام." }] };
       }
 
@@ -177,10 +177,14 @@ function createSchoolMcp(access: Access) {
         .in("roster_student_id", ids)
         .gte("attendance_date", start_date)
         .lte("attendance_date", end_date)
-        .limit(10000);
+        .limit(MAX_ATTENDANCE_ROWS + 1);
 
       if (attendanceError || !rows) {
         return { isError: true, content: [{ type: "text", text: "تعذر قراءة سجلات الحضور وفق صلاحيات الحساب." }] };
+      }
+
+      if (rows.length > MAX_ATTENDANCE_ROWS) {
+        return { isError: true, content: [{ type: "text", text: "عدد سجلات الحضور يتجاوز حد التقرير الآمن؛ قلّص الفترة الزمنية." }] };
       }
 
       const byStatus: Record<string, number> = {};
