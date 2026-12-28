@@ -13,7 +13,8 @@ const CORE = [
   "./forum.js",
   "./forum-notifications.js",
   "./school-icon.svg",
-  "./school.webmanifest"
+  "./school.webmanifest",
+  "./guardian-notifications.html"
 ];
 
 self.addEventListener("install", event => {
