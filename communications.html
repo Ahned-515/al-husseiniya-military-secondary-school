@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="robots" content="noindex,nofollow">
 <meta name="theme-color" content="#102b46">
-<title>مركز واتساب وأولياء الأمور | مدرسة الحسينية الثانوية العسكرية</title>
+<title>مركز تواصل أولياء الأمور والإشعارات | مدرسة الحسينية الثانوية العسكرية</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
@@ -19,7 +19,7 @@
 <main class="container">
   <section id="loginView" class="login-card">
     <span class="eyebrow">منطقة إدارية محمية</span>
-    <h1>مركز واتساب وأولياء الأمور</h1>
+    <h1>مركز تواصل أولياء الأمور والإشعارات</h1>
     <p>سجّل الدخول بحساب مسؤول المدرسة المعتمد. لا تُدخل أرقام أولياء الأمور إلا بعد الحصول على موافقتهم الصريحة.</p>
     <form id="loginForm">
       <label for="email">البريد الإلكتروني</label><input id="email" type="email" autocomplete="username" required>
@@ -31,7 +31,7 @@
 
   <section id="appView" hidden>
     <div class="hero">
-      <div><span class="eyebrow">إدارة جهات الاتصال والإشعارات</span><h1>مركز واتساب المدرسي</h1><p>تُجهّز إشعارات الغياب بعد اعتماد المدير للكشف فقط. هذه النسخة تحفظ قائمة انتظار آمنة ولا ترسل رسائل بعد.</p></div>
+      <div><span class="eyebrow">إدارة جهات الاتصال والإشعارات</span><h1>مركز تواصل أولياء الأمور</h1><p>تُجهّز إشعارات الغياب بعد اعتماد المدير للكشف فقط. هذه النسخة تحفظ قائمة انتظار آمنة ولا ترسل رسائل بعد.</p></div>
       <div class="hero-mark">WA</div>
     </div>
     <div class="notice"><strong>حالة الربط:</strong> وضع التجهيز فقط — الإرسال الفعلي متوقف حتى يكتمل إعداد حساب Meta الرسمي وموافقة الإدارة على أي تكلفة.</div>
@@ -46,19 +46,19 @@
     </section>
 
     <section class="panel">
-      <div class="panel-heading"><div><span class="eyebrow">جهات الاتصال</span><h2>إضافة رقم ولي أمر</h2></div></div>
+      <div class="panel-heading"><div><span class="eyebrow">جهات الاتصال</span><h2>إضافة جهة اتصال لولي الأمر</h2></div></div>
       <form id="contactForm">
         <div class="field-grid">
           <label>اسم ولي الأمر<input id="guardianName" maxlength="100" required placeholder="الاسم كما وافق ولي الأمر على تسجيله"></label>
           <label>رقم واتساب<input id="guardianPhone" type="tel" inputmode="tel" maxlength="18" required placeholder="01xxxxxxxxx أو +20xxxxxxxxxx"></label>
           <label>صلة القرابة<input id="relationship" maxlength="40" placeholder="ولي أمر / والد / والدة"></label>
-          <label>مصدر الموافقة<input id="consentSource" maxlength="120" required placeholder="مثال: موافقة مكتوبة لدى المدرسة"></label>
+          <label></label>
         </div>
-        <label class="consent-row"><input id="consent" type="checkbox" required><span>أؤكد أن ولي الأمر وافق صراحة على استقبال إشعارات الغياب عبر واتساب على هذا الرقم، وأن المدرسة سجّلت مصدر الموافقة.</span></label>
+        <label class="consent-row"><input id="consent" type="checkbox" required><span>أؤكد أن ولي الأمر وافق على تسجيل رقم التواصل وربطه بالطالب لاستقبال إشعارات المدرسة بعد اعتماد الغياب. هذا لا يفعّل واتساب.</span></label>
         <button id="saveContactBtn" class="primary-btn" type="submit">حفظ جهة الاتصال</button>
         <p id="contactStatus" class="status" role="status">تُحفظ الموافقة كغير مفعّلة افتراضيًا حتى يحدد المسؤول الموافقة أعلاه.</p>
       </form>
-      <div class="subheading"><h3>أرقام أولياء أمور الطالب المحدد</h3><span id="contactCount">0</span></div>
+      <div class="subheading"><h3>جهات اتصال ولي الأمر للطالب المحدد</h3><span id="contactCount">0</span></div>
       <div id="contactsList" class="records"><div class="empty">اختر طالبًا لعرض جهات الاتصال.</div></div>
     </section>
 
