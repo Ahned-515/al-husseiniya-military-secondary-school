@@ -4,12 +4,14 @@ on:
   pull_request:
     paths:
       - "integrations/chatgpt-mcp/**"
+      - "supabase/functions/chatgpt-school-read/**"
       - ".github/workflows/chatgpt-mcp-checks.yml"
   push:
     branches:
       - chatgpt-mcp-integration
     paths:
       - "integrations/chatgpt-mcp/**"
+      - "supabase/functions/chatgpt-school-read/**"
       - ".github/workflows/chatgpt-mcp-checks.yml"
 
 permissions:
@@ -30,7 +32,11 @@ jobs:
         run: |
           node --check --input-type=module < ../consent-ui/consent.js
           node --check --input-type=module < ../consent-ui/grants.js
-      - name: Type check
+      - name: MCP server type check
         run: deno check index.ts validation.ts
-      - name: Unit tests
+      - name: Read Edge Function type check
+        run: deno check ../../../supabase/functions/chatgpt-school-read/index.ts
+      - name: MCP validation tests
         run: deno test --allow-net validation_test.ts
+      - name: Read API validation tests
+        run: deno test --allow-net ../../../supabase/functions/chatgpt-school-read/validation_test.ts
