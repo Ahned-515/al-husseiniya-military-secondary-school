@@ -4,33 +4,33 @@ This directory defines a separate integration boundary between ChatGPT and the s
 
 ## Current status
 
-- An isolated MCP server scaffold, static OAuth consent UI, and user grant-management prototype exist in this branch.
-- No MCP endpoint or consent page is deployed.
+- An isolated MCP server scaffold, static OAuth consent UI, user grant-management page, and dedicated read-only school Edge Function exist in this branch.
+- No MCP endpoint, consent page, or new Edge Function is deployed.
 - No credentials, student data, guardian phone numbers, or production URLs containing secrets belong in this directory.
 - The integration must be deployed separately and connected only after OAuth and authorization tests pass.
 
 ## Setup notes
 
-See [OAuth 2.1 setup gates](./OAUTH_SETUP.md) and the [consent UI prototype](./consent-ui/README.md) before configuring or deploying any environment.
+See [OAuth 2.1 setup gates](./OAUTH_SETUP.md), the [security model](./SECURITY_MODEL.md), and the [consent UI prototype](./consent-ui/README.md) before configuring or deploying any environment.
 
 ## Architecture
 
-ChatGPT (MCP client) → HTTPS MCP server → authenticated school API adapter → existing Supabase Edge Functions / narrowly scoped database operations.
+ChatGPT (MCP client) → OAuth-authenticated MCP server → dedicated authenticated school read Edge Function → narrowly scoped Supabase reads.
 
-The MCP server must never connect to Postgres using a browser key or expose a Supabase service-role/secret key to ChatGPT. Privileged credentials, if required by the server-side adapter, stay in server-side secret storage.
+The MCP runtime holds only the Supabase URL and publishable key. The Edge Function independently validates the user token and school role, then uses its server-only secret key to read tables that lack end-user RLS policies. The secret key is never sent to ChatGPT or exposed in browser code.
 
-## Authentication
+## Authentication and authorization
 
 Use OAuth 2.1 authorization-code flow with PKCE for human users. Identify the signed-in user on every request; do not trust a user ID, role, email, or permission sent in tool arguments. Validate issuer, audience, signature, expiry, scopes, and session revocation as appropriate.
 
-The server must map the authenticated school account to its current server-side role and class permissions. Roles are not interchangeable:
+The Edge Function maps the authenticated school account to its current server-side role and class permissions. Roles are not interchangeable:
 - System owner / school administrator
 - Principal (approval authority)
 - Attendance officer
 - Class officer (only assigned classes)
 - Read-only staff
 
-A ChatGPT connection must not inherit the permissions of the person who created the server.
+A ChatGPT connection must not inherit the permissions of the person who created the server. OAuth identity scopes do not replace school role and class checks.
 
 ## Data minimization
 
@@ -61,8 +61,10 @@ Custom MCP server connections in ChatGPT are plan- and client-dependent. Verify 
 
 ## Implemented scaffold (not deployed)
 
-A first read-only MCP HTTP server exists under `server/`. It defines two tools: authorized class listing with aggregate student counts, and aggregate attendance reporting for a permitted class/date range. It uses Supabase's OAuth resource-discovery middleware and user-scoped authentication middleware. Each request is verified against the configured Supabase issuer and the caller-scoped client keeps RLS in force. It does not use a service-role key and exposes no write operations.
+The MCP server defines two read-only tools: authorized class listing with aggregate student counts, and aggregate attendance reporting for a permitted class/date range. It authenticates each caller through Supabase's OAuth resource-discovery and user-token middleware, then forwards the caller's bearer token to the dedicated `chatgpt-school-read` Edge Function.
 
-A separate static consent UI prototype exists under `consent-ui/`. It reads authorization requests, displays the requesting client and scopes, and performs explicit approve/deny decisions. A separate page lists and revokes only the signed-in user's OAuth grants. Neither page is wired into the live portal, and the sign-in return path still needs to be integrated and tested in a non-production environment.
+The Edge Function independently verifies the user with Auth, checks the trusted role and active attendance-class permissions, and performs the limited reads using a server-only secret key. This is required because some school tables intentionally have no end-user RLS policies. The function returns only aggregate data and never returns student names or guardian contact details.
 
-GitHub Actions checks cover browser JavaScript syntax, Deno type-checking, and six validation unit tests. They do not prove the browser consent flow, OAuth handshake, or ChatGPT connectivity. Do not deploy against production or connect it to ChatGPT before all gates pass.
+A separate static consent UI prototype exists under `consent-ui/`. It displays the requesting client and scopes, performs explicit approve/deny decisions, and provides a page for users to list and revoke their own OAuth grants. Neither page is wired into the live portal.
+
+GitHub Actions checks cover browser JavaScript syntax, MCP and Edge Function type-checking, and unit tests for both validation modules. They do not prove the browser consent flow, OAuth handshake, Edge Function deployment, or ChatGPT connectivity. Durable rate limiting and full end-to-end tests remain deployment blockers. Do not deploy against production or connect it to ChatGPT before all gates pass.
