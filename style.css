@@ -1830,30 +1830,30 @@ footer .site-credit:hover{color:#102b46;background:#f0d28d;border-radius:5px}
 @media(max-width:700px){.union-hero-refined{gap:22px}.union-emblem-final{width:min(250px,72vw);margin-inline:auto}.union-emblem-final img{max-height:270px}}
 
 
-/* Official authority logos in the homepage masthead */
+/* Compact official authority logos in the homepage masthead */
 .official-authorities{
   display:flex;
   align-items:center;
   justify-content:center;
-  gap:clamp(12px,2.5vw,30px);
+  gap:clamp(10px,2vw,22px);
   flex-wrap:wrap;
   width:100%;
-  margin:0 auto 12px;
+  margin:0 auto 10px;
 }
 .official-authorities .official-authority{
-  width:clamp(135px,18vw,190px);
-  min-height:112px;
+  width:clamp(118px,15vw,158px);
+  min-height:94px;
   margin:0!important;
-  padding:10px 12px;
+  padding:8px 9px;
   flex-direction:column;
-  gap:8px;
+  gap:6px;
   color:#fff!important;
   border:1px solid rgba(234,215,168,.32);
-  border-radius:14px;
+  border-radius:12px;
   background:rgba(255,255,255,.055);
   text-align:center;
-  font-size:clamp(11px,1.25vw,14px)!important;
-  line-height:1.7;
+  font-size:clamp(10px,1.1vw,12px)!important;
+  line-height:1.55;
 }
 .official-authorities .official-authority:hover{
   background:rgba(255,255,255,.12);
@@ -1861,33 +1861,33 @@ footer .site-credit:hover{color:#102b46;background:#f0d28d;border-radius:5px}
 }
 .official-authority-logo{
   display:block;
-  width:66px;
-  height:66px;
+  width:50px;
+  height:50px;
   object-fit:contain;
-  padding:4px;
+  padding:3px;
   border-radius:50%;
   background:#fff;
-  box-shadow:0 5px 15px #0003;
+  box-shadow:0 4px 12px #0003;
 }
-.official-authority-logo.ministry-logo{width:70px;height:70px}
-.official-authority-logo.directorate-logo{width:76px;height:76px}
+.official-authority-logo.ministry-logo{width:54px;height:54px}
+.official-authority-logo.directorate-logo{width:58px;height:58px}
 @media(max-width:650px){
-  .official-authorities{gap:8px;margin-bottom:8px}
+  .official-authorities{gap:7px;margin-bottom:7px}
   .official-authorities .official-authority{
-    width:calc(33.333% - 6px);
+    width:calc(33.333% - 5px);
     min-width:0;
-    min-height:104px;
-    padding:8px 4px;
-    gap:6px;
-    font-size:10px!important;
+    min-height:86px;
+    padding:6px 3px;
+    gap:5px;
+    font-size:9px!important;
   }
-  .official-authority-logo{width:52px;height:52px}
-  .official-authority-logo.ministry-logo{width:56px;height:56px}
-  .official-authority-logo.directorate-logo{width:60px;height:60px}
+  .official-authority-logo{width:40px;height:40px}
+  .official-authority-logo.ministry-logo{width:43px;height:43px}
+  .official-authority-logo.directorate-logo{width:46px;height:46px}
 }
 @media(max-width:390px){
-  .official-authorities .official-authority{width:calc(33.333% - 6px);font-size:9px!important}
-  .official-authority-logo{width:46px;height:46px}
-  .official-authority-logo.ministry-logo{width:50px;height:50px}
-  .official-authority-logo.directorate-logo{width:54px;height:54px}
+  .official-authorities .official-authority{font-size:8px!important}
+  .official-authority-logo{width:36px;height:36px}
+  .official-authority-logo.ministry-logo{width:39px;height:39px}
+  .official-authority-logo.directorate-logo{width:42px;height:42px}
 }
