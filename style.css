@@ -1828,3 +1828,66 @@ footer .site-credit:hover{color:#102b46;background:#f0d28d;border-radius:5px}
 .union-emblem-final{width:min(300px,38vw);height:auto;min-width:0;min-height:0;padding:0;overflow:visible;clip-path:none;border:0;border-radius:0;background:transparent;box-shadow:none}
 .union-emblem-final img{display:block;width:100%;height:auto;object-fit:contain;filter:drop-shadow(0 14px 22px #0005)}
 @media(max-width:700px){.union-hero-refined{gap:22px}.union-emblem-final{width:min(250px,72vw);margin-inline:auto}.union-emblem-final img{max-height:270px}}
+
+
+/* Official authority logos in the homepage masthead */
+.official-authorities{
+  display:flex;
+  align-items:center;
+  justify-content:center;
+  gap:clamp(12px,2.5vw,30px);
+  flex-wrap:wrap;
+  width:100%;
+  margin:0 auto 12px;
+}
+.official-authorities .official-authority{
+  width:clamp(135px,18vw,190px);
+  min-height:112px;
+  margin:0!important;
+  padding:10px 12px;
+  flex-direction:column;
+  gap:8px;
+  color:#fff!important;
+  border:1px solid rgba(234,215,168,.32);
+  border-radius:14px;
+  background:rgba(255,255,255,.055);
+  text-align:center;
+  font-size:clamp(11px,1.25vw,14px)!important;
+  line-height:1.7;
+}
+.official-authorities .official-authority:hover{
+  background:rgba(255,255,255,.12);
+  border-color:#d8b76e;
+}
+.official-authority-logo{
+  display:block;
+  width:66px;
+  height:66px;
+  object-fit:contain;
+  padding:4px;
+  border-radius:50%;
+  background:#fff;
+  box-shadow:0 5px 15px #0003;
+}
+.official-authority-logo.ministry-logo{width:70px;height:70px}
+.official-authority-logo.directorate-logo{width:76px;height:76px}
+@media(max-width:650px){
+  .official-authorities{gap:8px;margin-bottom:8px}
+  .official-authorities .official-authority{
+    width:calc(33.333% - 6px);
+    min-width:0;
+    min-height:104px;
+    padding:8px 4px;
+    gap:6px;
+    font-size:10px!important;
+  }
+  .official-authority-logo{width:52px;height:52px}
+  .official-authority-logo.ministry-logo{width:56px;height:56px}
+  .official-authority-logo.directorate-logo{width:60px;height:60px}
+}
+@media(max-width:390px){
+  .official-authorities .official-authority{width:calc(33.333% - 6px);font-size:9px!important}
+  .official-authority-logo{width:46px;height:46px}
+  .official-authority-logo.ministry-logo{width:50px;height:50px}
+  .official-authority-logo.directorate-logo{width:54px;height:54px}
+}
