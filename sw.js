@@ -1,4 +1,4 @@
-const CACHE_NAME = "husseiniya-school-v6";
+const CACHE_NAME = "husseiniya-school-v7";
 const CORE = [
   "./",
   "./index.html",
@@ -77,6 +77,27 @@ self.addEventListener("fetch", event => {
   ) return;
 
   event.respondWith(networkFirst(request, request.mode === "navigate"));
+});
+
+
+self.addEventListener("push", event => {
+  let payload = {};
+  try {
+    payload = event.data ? event.data.json() : {};
+  } catch {
+    payload = { notification: { body: event.data ? event.data.text() : "" } };
+  }
+  const notification = payload.notification || payload.data || {};
+  const title = notification.title || "مدرسة الحسينية الثانوية العسكرية";
+  const options = {
+    body: notification.body || "لديك إشعار جديد من المدرسة. افتح بوابة المدرسة لمراجعته.",
+    icon: "./school-icon.svg",
+    badge: "./school-icon.svg",
+    data: { url: "guardian-notifications.html" },
+    tag: payload.messageId || "husseiniya-school-notice",
+    renotify: false
+  };
+  event.waitUntil(self.registration.showNotification(title, options));
 });
 
 self.addEventListener("notificationclick", event => {
