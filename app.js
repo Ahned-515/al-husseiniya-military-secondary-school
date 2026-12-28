@@ -267,6 +267,28 @@ if ('IntersectionObserver' in window && !window.matchMedia('(prefers-reduced-mot
   if (!window.supabase?.createClient || !window.SCHOOL_SUPABASE_URL || !window.SCHOOL_SUPABASE_ANON_KEY) return;
   const db = window.supabase.createClient(window.SCHOOL_SUPABASE_URL,window.SCHOOL_SUPABASE_ANON_KEY);
   const settingsPromise = db.from("school_public_settings").select("school_name,official_email,facebook_url,address,study_hours,principal_name,vice_principal_name,military_commander_name,description,logo_url,hero_image_url,manager_image_url,military_commander_image_url,director_general_name,director_general_image_url,directorate_female_deputy_name,directorate_female_deputy_image_url,directorate_male_deputy_name,directorate_male_deputy_image_url,vice_principal_image_url").eq("id",true).maybeSingle();
+  settingsPromise.then(({data})=>{
+    const url=data?.hero_image_url;
+    const photo=document.getElementById("officialSchoolHeroImage");
+    const placeholder=document.getElementById("officialSchoolHeroPlaceholder");
+    if(!url||!photo)return;
+    photo.loading="eager";
+    photo.fetchPriority="high";
+    photo.decoding="async";
+    photo.addEventListener("load",()=>{
+      photo.hidden=false;
+      if(placeholder)placeholder.hidden=true;
+    },{once:true});
+    photo.addEventListener("error",()=>{
+      photo.hidden=true;
+      if(placeholder)placeholder.hidden=false;
+    },{once:true});
+    photo.src=url;
+    if(photo.complete&&photo.naturalWidth){
+      photo.hidden=false;
+      if(placeholder)placeholder.hidden=true;
+    }
+  }).catch(error=>console.warn("Homepage hero image settings unavailable:",error));
   const node = (tag, cls, value) => { const el=document.createElement(tag); if(cls)el.className=cls; if(value!==undefined)el.textContent=value; return el; };
   const showEmpty = (target,message) => { if(target){target.replaceChildren(node("div","public-data-empty",message));} };
   const safeDate = value => value ? new Date(value).toLocaleString("ar-EG",{dateStyle:"medium",timeStyle:"short"}) : "لم يحدد الموعد";
@@ -349,33 +371,12 @@ if ('IntersectionObserver' in window && !window.matchMedia('(prefers-reduced-mot
       document.querySelectorAll(".brand-mark").forEach(mark=>{const logo=document.createElement("img");logo.src=s.logo_url;logo.alt="شعار المدرسة";logo.className="school-brand-image";mark.replaceWith(logo);});
       const favicon=document.getElementById("schoolFavicon");if(favicon)favicon.href=s.logo_url;
     }
-    if(s.hero_image_url){
-      const heroPhoto=document.getElementById("officialSchoolHeroImage");
-      const heroPlaceholder=document.getElementById("officialSchoolHeroPlaceholder");
-      if(heroPhoto){
-        heroPhoto.loading="eager";
-        heroPhoto.fetchPriority="high";
-        heroPhoto.decoding="async";
-        heroPhoto.addEventListener("load",()=>{
-          heroPhoto.hidden=false;
-          if(heroPlaceholder)heroPlaceholder.hidden=true;
-        },{once:true});
-        heroPhoto.addEventListener("error",()=>{
-          heroPhoto.hidden=true;
-          if(heroPlaceholder)heroPlaceholder.hidden=false;
-        },{once:true});
-        heroPhoto.src=s.hero_image_url;
-        if(heroPhoto.complete&&heroPhoto.naturalWidth){
-          heroPhoto.hidden=false;
-          if(heroPlaceholder)heroPlaceholder.hidden=true;
-        }
-      }else{
-        const hero=document.querySelector(".hero");
-        if(hero){
-          hero.style.backgroundImage="url('"+s.hero_image_url.replace(/'/g,"%27")+"')";
-          hero.style.backgroundSize="cover";
-          hero.style.backgroundPosition="center";
-        }
+    if(s.hero_image_url&&!document.getElementById("officialSchoolHeroImage")){
+      const hero=document.querySelector(".hero");
+      if(hero){
+        hero.style.backgroundImage="url('"+s.hero_image_url.replace(/'/g,"%27")+"')";
+        hero.style.backgroundSize="cover";
+        hero.style.backgroundPosition="center";
       }
     }
     if(s.description){const about=document.querySelector("#about .about-copy p");if(about)about.textContent=s.description;}
