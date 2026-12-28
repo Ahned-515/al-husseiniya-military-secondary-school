@@ -49,7 +49,7 @@ Supabase also publishes a prebuilt Next.js OAuth Consent block. That block assum
 8. Configure `SUPABASE_URL` and `SUPABASE_PUBLISHABLE_KEY` in the MCP server runtime. Configure the Supabase Edge Function runtime with its standard `SUPABASE_URL`, `SUPABASE_PUBLISHABLE_KEYS`, and `SUPABASE_SECRET_KEYS` values. Do not copy the secret key into the MCP server.
 9. Keep Edge Function JWT verification enabled. Test invalid/expired tokens, non-staff users, inactive staff, staff without attendance permission, staff with empty class assignments, cross-class access, malformed dates, oversized request bodies, and reports exceeding the row ceiling.
 10. Deploy only to an isolated test environment first. Verify discovery metadata, OAuth authorization-code + PKCE S256, issuer/audience validation, token expiry, refresh/revocation, consent approval, consent denial, expired authorization requests, already-consented requests, and user grant revocation.
-11. Add durable per-user rate limiting at the API gateway/hosting layer before public exposure. The prototype currently has request-size and timeout limits but not durable rate limiting.
+11. Apply `20261228190000_chatgpt_mcp_rate_limits.sql` in an isolated test project before deploying the Edge Function. The function calls an atomic database RPC that permits 60 class-list calls or 30 attendance reports per authenticated user per 60-second window and fails closed if the RPC is unavailable. Add gateway-level IP/abuse controls before public exposure.
 12. Only after a separate approval, plan a production rollout. Never change the existing school website or database as part of this scaffold rollout.
 
 ## Important limitations
@@ -57,6 +57,7 @@ Supabase also publishes a prebuilt Next.js OAuth Consent block. That block assum
 - OAuth server availability is a Supabase Auth capability that must be explicitly configured; this code does not enable it.
 - The consent UI prototype does not provide a login system or grant school roles.
 - User grant revocation is implemented in the prototype; an administrator-wide OAuth client management screen is not.
+- The rate-limit migration has not been applied to any project; the limiter is inactive until the migration is applied.
 - The Edge Function and MCP server have not completed an end-to-end OAuth handshake in a test project.
 - No student roster import, guardian linking, announcement publishing, attendance approval, or other write tool is enabled.
 - CI type checks and unit tests do not establish ChatGPT connectivity.
