@@ -44,3 +44,10 @@ Student records concern minors. Do not ingest bulk student lists or guardian pho
 ## Incident response
 
 On any authorization mismatch, unexpected data exposure, audit failure, or repeated invalid requests: stop the operation, return a generic error, retain a redacted security event, and require administrator review. Never retry a potentially non-idempotent write automatically.
+
+
+## Scaffold implementation boundary
+
+The current `server/index.ts` verifies a Supabase access token with Supabase Auth, derives the role from trusted `app_metadata`, reads staff class permissions from `school_admin_accounts`, and uses the caller-scoped Supabase client so RLS applies. It intentionally has no service-role credential, no write methods, and no raw roster/guardian data response.
+
+This does not replace the OAuth 2.1 authorization server required for a public ChatGPT MCP connection. Do not treat possession of a Supabase JWT as the final ChatGPT authentication design. OAuth discovery, PKCE, resource/audience binding, consent, revocation, and token-to-school-role mapping are deployment blockers.
