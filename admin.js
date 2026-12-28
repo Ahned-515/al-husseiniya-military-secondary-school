@@ -1583,7 +1583,7 @@
     $("comingGrid").hidden = true;
     $("newsPanel").hidden = true;
     $("galleryPanel").hidden = true;
-    $("moduleHeading").textContent = moduleDefs[view]?.title || ({users:"حسابات المستخدمين",messages:"الشكاوى والمقترحات",developer:"قسم المطور",settings:"إعدادات المدرسة",sections:"التحكم في ظهور الأقسام",resultFiles:"استيراد كشف الدرجات",forum:"إدارة المنتدى الطلابي",stats:"غرفة الإحصائيات"}[view] || "إدارة القسم");
+    $("moduleHeading").textContent = moduleDefs[view]?.title || ({users:"حسابات المستخدمين",messages:"الشكاوى والمقترحات",settings:"إعدادات المدرسة",sections:"التحكم في ظهور الأقسام",resultFiles:"استيراد كشف الدرجات",forum:"إدارة المنتدى الطلابي",stats:"غرفة الإحصائيات"}[view] || "إدارة القسم");
     $("moduleEyebrow").textContent = "إدارة البوابة المدرسية";
     moduleList.replaceChildren(el("div","empty-state","جارٍ تحميل البيانات…"));
     moduleForm.replaceChildren();
@@ -1604,7 +1604,6 @@
     if (view === "studentIdentity") return loadStudentIdentityModule();
     if (view === "users") return loadUsersModule();
     if (view === "messages") return loadMessagesModule();
-    if (view === "developer") return loadDeveloperModule();
     if (view === "settings") return loadSettingsModule();
     if (view === "serviceRequests") return loadServiceRequestsModule();
     if (view === "attendance") return loadAttendanceManager();
@@ -2317,54 +2316,6 @@
       save.onclick=async()=>{save.disabled=true;const {error:updateError}=await client.from("school_service_requests").update({status:status.value,admin_reply:reply.value.trim(),updated_at:new Date().toISOString()}).eq("id",item.id);save.disabled=false;if(updateError)return alert("تعذر الحفظ: "+updateError.message);await loadServiceRequestsModule();};
       card.append(status,reply,save);moduleList.append(card);
     });
-  }
-
-  async function loadDeveloperModule() {
-    const {data,error}=await client.from("school_settings").select("developer_name,developer_title,developer_bio,developer_image_url,developer_website_url,developer_github_url,developer_email").eq("id",true).single();
-    if(error){moduleList.replaceChildren(el("div","empty-state","تعذر تحميل بيانات المطور: "+error.message));return;}
-    $("moduleCount").textContent="بيانات المطور";
-    moduleList.replaceChildren(el("div","empty-state","عدّل البيانات التي تظهر في بطاقة مصمم ومطور الموقع على الصفحة الرئيسية."));
-    moduleForm.replaceChildren(el("h3","form-subtitle","بيانات قسم المطور"));
-    const fields=[
-      ["developer_name","الاسم الظاهر","text"],
-      ["developer_title","المسمى أو الصفة","text"],
-      ["developer_bio","نبذة تعريفية","textarea"],
-      ["developer_website_url","رابط الملف الشخصي","url"],
-      ["developer_github_url","رابط GitHub","url"],
-      ["developer_email","البريد الإلكتروني","email"]
-    ];
-    fields.forEach(([name,label,type])=>moduleForm.append(makeModuleField({name,label,type,value:data[name]||""})));
-    const photoBox=el("div","branding-manager");
-    photoBox.append(el("h3","form-subtitle","الصورة الشخصية"));
-    photoBox.append(el("p","branding-help","ارفع صورة JPG أو PNG أو WEBP بحجم لا يتجاوز 5 ميجابايت."));
-    const preview=el("img","branding-preview");preview.alt="صورة المطور";preview.hidden=!data.developer_image_url;if(data.developer_image_url)preview.src=data.developer_image_url;
-    const file=document.createElement("input");file.type="file";file.accept="image/jpeg,image/png,image/webp";
-    const fileState=el("small","branding-state",data.developer_image_url?"الصورة الحالية محفوظة":"لم يتم رفع صورة بعد");
-    let imageUrl=data.developer_image_url||"";
-    file.addEventListener("change",async()=>{
-      const selected=file.files?.[0];if(!selected)return;
-      if(selected.size>5*1024*1024||!["image/jpeg","image/png","image/webp"].includes(selected.type)){file.value="";fileState.textContent="اختر صورة صحيحة لا تتجاوز 5 ميجابايت.";return;}
-      const ext=selected.type==="image/jpeg"?"jpg":selected.type.split("/")[1];
-      const path="people/developer/"+crypto.randomUUID()+"."+ext;
-      file.disabled=true;fileState.textContent="جارٍ رفع الصورة…";
-      const {error:uploadError}=await client.storage.from("school-branding").upload(path,selected,{cacheControl:"3600",contentType:selected.type,upsert:false});
-      file.disabled=false;
-      if(uploadError){fileState.textContent="فشل رفع الصورة";return moduleMessage("تعذر رفع صورة المطور: "+uploadError.message,true);}
-      const {data:publicData}=client.storage.from("school-branding").getPublicUrl(path);
-      imageUrl=publicData.publicUrl;preview.src=imageUrl;preview.hidden=false;fileState.textContent="تم رفع الصورة. اضغط حفظ لتطبيقها على الموقع.";
-      file.value="";
-    });
-    photoBox.append(preview,file,fileState);moduleForm.append(photoBox);
-    const actions=el("div","form-actions");const save=el("button","primary-btn","حفظ بيانات المطور");save.type="submit";actions.append(save);moduleForm.append(actions,moduleStatus);moduleForm.hidden=false;
-    moduleForm.onsubmit=async event=>{
-      event.preventDefault();save.disabled=true;
-      const payload={developer_image_url:imageUrl};
-      fields.forEach(([name])=>payload[name]=moduleForm.elements.namedItem(name).value.trim());
-      const {error:updateError}=await client.from("school_settings").update(payload).eq("id",true);
-      save.disabled=false;
-      if(updateError)return moduleMessage("تعذر حفظ بيانات المطور: "+updateError.message,true);
-      moduleMessage("تم حفظ بيانات قسم المطور. حدّث الصفحة الرئيسية لرؤية التعديلات.");
-    };
   }
 
   async function loadSettingsModule() {
