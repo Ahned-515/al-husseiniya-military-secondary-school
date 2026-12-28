@@ -127,8 +127,8 @@ async function revokeGrant(clientId, clientName) {
       status.textContent = "تعذر إلغاء الوصول. أعد المحاولة لاحقًا.";
       return;
     }
-    status.textContent = "تم إلغاء وصول التطبيق.";
     await loadGrants();
+    status.textContent = "تم إلغاء وصول التطبيق.";
   } catch {
     status.textContent = "حدث خطأ أثناء إلغاء الوصول.";
   } finally {
