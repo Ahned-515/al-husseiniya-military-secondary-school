@@ -69,6 +69,28 @@
       const tag=document.createElement("span");tag.className="tag"+(contact.is_active&&contact.whatsapp_opt_in&&!contact.consent_revoked_at?"":" off");
       tag.textContent=contact.is_active&&contact.whatsapp_opt_in&&!contact.consent_revoked_at?"موافقة نشطة":"غير مفعّل";
       actions.append(tag);
+      if(contact.is_active){
+        const pushBtn=document.createElement("button");
+        pushBtn.className="secondary-btn";
+        pushBtn.type="button";
+        pushBtn.textContent="إنشاء رمز تفعيل إشعارات";
+        pushBtn.addEventListener("click",async()=>{
+          pushBtn.disabled=true;
+          try{
+            const {data,error}=await client.functions.invoke("manage-guardian-push",{
+              body:{action:"create_enrollment_code",guardian_contact_id:contact.id}
+            });
+            if(error)throw new Error(data?.error||error.message||"تعذر إنشاء الرمز.");
+            if(!data?.code)throw new Error(data?.error||"لم يتم إنشاء رمز التفعيل.");
+            const pageUrl=location.origin+location.pathname.replace(/communications\\.html$/,"guardian-notifications.html");
+            const message="رابط تفعيل إشعارات المدرسة: "+pageUrl+"\\nرمز التفعيل: "+data.code+"\\nصالح لمدة 7 أيام ويُستخدم مرة واحدة.";
+            try{await navigator.clipboard.writeText(message);}catch{}
+            alert("رمز تفعيل إشعارات ولي الأمر:\\n\\n"+data.code+"\\n\\nالرابط: "+pageUrl+"\\n\\nسلّم الرمز لولي الأمر المقصود فقط. "+(data.expires_in_days||7)+" أيام للصلاحية.");
+          }catch(error){alert(error.message);}
+          finally{pushBtn.disabled=false;}
+        });
+        actions.append(pushBtn);
+      }
       if(contact.is_active||contact.whatsapp_opt_in){
         const revoke=document.createElement("button");revoke.className="danger-btn";revoke.type="button";revoke.textContent="إيقاف الرقم";
         revoke.addEventListener("click",async()=>{
