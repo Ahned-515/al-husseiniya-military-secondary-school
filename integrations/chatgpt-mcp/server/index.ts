@@ -85,8 +85,8 @@ function createSchoolMcp(access: Access) {
       inputSchema: z.object({
         grade: z.string().trim().min(1).max(100),
         class_name: z.string().trim().min(1).max(100),
-        start_date: z.string().regex(/^\\d{4}-\\d{2}-\\d{2}$/),
-        end_date: z.string().regex(/^\\d{4}-\\d{2}-\\d{2}$/)
+        start_date: z.string().refine(isValidDate, "Invalid ISO calendar date"),
+        end_date: z.string().refine(isValidDate, "Invalid ISO calendar date")
       }),
       annotations: { readOnlyHint: true }
     },
