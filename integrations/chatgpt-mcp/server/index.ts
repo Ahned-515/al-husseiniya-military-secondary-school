@@ -3,7 +3,7 @@ import { fromSupabaseUrl, withOAuthProtectedResource, withSupabase } from "@supa
 import { pipeline } from "@supabase/middleware";
 import type { SupabaseClient, User } from "@supabase/supabase-js";
 import * as z from "zod";
-import { isValidReportRange } from "./validation.ts";
+import { isValidDate, isValidReportRange } from "./validation.ts";
 
 const SUPABASE_URL = Deno.env.get("SUPABASE_URL") ?? "";
 const SUPABASE_PUBLISHABLE_KEY = Deno.env.get("SUPABASE_PUBLISHABLE_KEY") ?? "";
