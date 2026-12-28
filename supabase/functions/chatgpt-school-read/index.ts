@@ -43,7 +43,12 @@ Deno.serve(async (req: Request) => {
     bodyBytes.set(chunk, bodyOffset);
     bodyOffset += chunk.byteLength;
   }
-  const rawBody = new TextDecoder("utf-8", { fatal: true }).decode(bodyBytes);
+  let rawBody: string;
+  try {
+    rawBody = new TextDecoder("utf-8", { fatal: true }).decode(bodyBytes);
+  } catch {
+    return reply({ error: "Invalid request encoding." }, 400);
+  }
 
   let body: Record<string, unknown>;
   try {
