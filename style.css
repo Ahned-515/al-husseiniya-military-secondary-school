@@ -178,7 +178,7 @@ body.dark .public-data-card h3{color:#f0cb78}
 .assistant-bot{background:var(--soft);color:var(--ink);justify-self:start}
 .assistant-user{background:#e9f0f6;color:var(--navy);justify-self:end}
 .assistant-link{font-size:10px;color:#a77b2b;font-weight:900;justify-self:start}
-.assistant-suggestions{display:flex;flex-wrap:wrap;gap:6px;padding:0 12px 10px}
+.assistant-suggestions{display:flex;flex-wrap:wrap;gap:3px;padding:0 12px 10px}
 .assistant-suggestions button{border:1px solid var(--line);border-radius:20px;padding:5px 9px;background:var(--soft);color:var(--navy);font:700 9px Cairo;cursor:pointer}
 #assistantForm{display:flex;gap:7px;padding:10px;border-top:1px solid var(--line)}
 #assistantInput{flex:1;min-width:0;border:1px solid var(--line);border-radius:9px;padding:9px;background:var(--paper);color:var(--ink);font:10px Cairo}
@@ -1841,10 +1841,10 @@ footer .site-credit:hover{color:#102b46;background:#f0d28d;border-radius:5px}
   margin:0 auto 10px;
 }
 .official-authorities .official-authority{
-  width:clamp(118px,15vw,158px);
-  min-height:94px;
+  width:clamp(92px,11vw,118px);
+  min-height:70px;
   margin:0!important;
-  padding:8px 9px;
+  padding:5px 6px;
   flex-direction:column;
   gap:6px;
   color:#fff!important;
@@ -1861,33 +1861,33 @@ footer .site-credit:hover{color:#102b46;background:#f0d28d;border-radius:5px}
 }
 .official-authority-logo{
   display:block;
-  width:44px;
-  height:44px;
+  width:27px;
+  height:27px;
   object-fit:contain;
   padding:3px;
   border-radius:50%;
   background:#fff;
   box-shadow:0 4px 12px #0003;
 }
-.official-authority-logo.ministry-logo{width:47px;height:47px}
-.official-authority-logo.directorate-logo{width:51px;height:51px}
+.official-authority-logo.ministry-logo{width:29px;height:29px}
+.official-authority-logo.directorate-logo{width:31px;height:31px}
 @media(max-width:650px){
   .official-authorities{gap:7px;margin-bottom:7px}
   .official-authorities .official-authority{
     width:calc(33.333% - 5px);
     min-width:0;
-    min-height:86px;
-    padding:6px 3px;
-    gap:5px;
-    font-size:9px!important;
+    min-height:64px;
+    padding:4px 2px;
+    gap:3px;
+    font-size:8px!important;
   }
-  .official-authority-logo{width:35px;height:35px}
-  .official-authority-logo.ministry-logo{width:38px;height:38px}
-  .official-authority-logo.directorate-logo{width:40px;height:40px}
+  .official-authority-logo{width:22px;height:22px}
+  .official-authority-logo.ministry-logo{width:24px;height:24px}
+  .official-authority-logo.directorate-logo{width:25px;height:25px}
 }
 @media(max-width:390px){
   .official-authorities .official-authority{font-size:8px!important}
-  .official-authority-logo{width:32px;height:32px}
-  .official-authority-logo.ministry-logo{width:35px;height:35px}
-  .official-authority-logo.directorate-logo{width:37px;height:37px}
+  .official-authority-logo{width:20px;height:20px}
+  .official-authority-logo.ministry-logo{width:21px;height:21px}
+  .official-authority-logo.directorate-logo{width:22px;height:22px}
 }
