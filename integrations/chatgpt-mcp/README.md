@@ -4,14 +4,14 @@ This directory defines a separate integration boundary between ChatGPT and the s
 
 ## Current status
 
-- Design and security contract only.
-- No MCP endpoint is deployed.
+- An isolated MCP server scaffold and static OAuth consent UI prototype exist in this branch.
+- No MCP endpoint or consent page is deployed.
 - No credentials, student data, guardian phone numbers, or production URLs containing secrets belong in this directory.
 - The integration must be deployed separately and connected only after OAuth and authorization tests pass.
 
 ## Setup notes
 
-See [OAuth 2.1 setup gates](./OAUTH_SETUP.md) before configuring or deploying any environment.
+See [OAuth 2.1 setup gates](./OAUTH_SETUP.md) and the [consent UI prototype](./consent-ui/README.md) before configuring or deploying any environment.
 
 ## Architecture
 
@@ -59,9 +59,10 @@ A ChatGPT connection must not inherit the permissions of the person who created 
 
 Custom MCP server connections in ChatGPT are plan- and client-dependent. Verify current OpenAI eligibility before attempting to connect; building this repository scaffold does not itself create a ChatGPT connection.
 
-
 ## Implemented scaffold (not deployed)
 
-A first read-only MCP HTTP server now exists under `server/`. It defines two tools: authorized class listing with aggregate student counts, and aggregate attendance reporting for a permitted class/date range. It now uses Supabase's official OAuth resource-discovery middleware and user-scoped authentication middleware. Each request is verified against the configured Supabase issuer and the caller-scoped client keeps RLS in force. It does not use a service-role key and exposes no write operations.
+A first read-only MCP HTTP server exists under `server/`. It defines two tools: authorized class listing with aggregate student counts, and aggregate attendance reporting for a permitted class/date range. It uses Supabase's OAuth resource-discovery middleware and user-scoped authentication middleware. Each request is verified against the configured Supabase issuer and the caller-scoped client keeps RLS in force. It does not use a service-role key and exposes no write operations.
 
-The current GitHub Actions checks pass: Deno type-checking and six validation unit tests. This is still not a ChatGPT-ready public integration: The Supabase OAuth 2.1 authorization server, dynamic client registration policy, consent UI, asymmetric JWT signing keys, token audience policy, grant revocation, schema/permission verification in an isolated test environment, and a non-production deployment still need configuration and verification. Do not deploy against production or connect it to ChatGPT before those gates pass.
+A separate static consent UI prototype now exists under `consent-ui/`. It reads the authorization request from Supabase, displays the requesting client and scopes, and calls the official approve/deny SDK methods after an explicit user action. It is not wired into the live portal, and the sign-in return path still needs to be integrated and tested in a non-production environment.
+
+The current GitHub Actions checks cover Deno type-checking and six validation unit tests. They do not prove the browser consent flow, OAuth handshake, or ChatGPT connectivity. Do not deploy against production or connect it to ChatGPT before all gates pass.
