@@ -5,6 +5,7 @@
   },
   "tasks": {
     "dev": "deno run --allow-net --allow-env index.ts",
-    "check": "deno check index.ts"
+    "check": "deno check index.ts",
+    "test": "deno test --allow-net validation_test.ts"
   }
 }
