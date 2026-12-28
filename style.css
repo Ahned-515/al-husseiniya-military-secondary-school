@@ -1920,3 +1920,20 @@ footer .site-credit:hover{color:#102b46;background:#f0d28d;border-radius:5px}
     padding:2px!important;
   }
 }
+
+
+/* 2026-12-28: ultra-small official authority logo marks */
+.official-authority-logo.ministry-logo{
+  width:4px!important;height:4px!important;padding:0!important;
+}
+.official-authority-logo.directorate-logo{
+  width:5px!important;height:5px!important;padding:0!important;
+}
+@media(max-width:650px){
+  .official-authority-logo.ministry-logo{
+    width:2px!important;height:2px!important;
+  }
+  .official-authority-logo.directorate-logo{
+    width:3px!important;height:3px!important;
+  }
+}
