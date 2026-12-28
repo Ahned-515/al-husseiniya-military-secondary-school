@@ -35,6 +35,20 @@
 </section>
 <section id="dashboardArea" hidden>
 <div class="dashboard-heading"><div><span class="eyebrow">بوابة الخدمات</span><h1 id="welcomeName">أهلًا بك</h1><p id="profileSummary"></p></div><button id="portalLogout" class="secondary-btn" type="button">تسجيل الخروج</button></div>
+<section class="portal-panel" id="accountProfilePanel">
+<h2>الملف الشخصي</h2>
+<p>راجع بيانات حسابك وحدّث الاسم ورقم الهاتف. بيانات الدور والصف والفصل ورقم الجلوس لا يمكن تعديلها من هنا حفاظًا على سجلات المدرسة.</p>
+<form id="accountProfileForm" class="portal-form">
+<label for="profileDisplayName">الاسم بالكامل</label><input id="profileDisplayName" maxlength="160" minlength="4" required>
+<label for="profilePhone">رقم الهاتف</label><input id="profilePhone" type="tel" maxlength="25">
+<label for="profileEmail">البريد الإلكتروني</label><input id="profileEmail" type="email" readonly aria-readonly="true">
+<label for="profileUsername">اسم المستخدم</label><input id="profileUsername" type="text" readonly aria-readonly="true">
+<div class="profile-school-data" id="profileSchoolData"></div>
+<button class="primary-btn" id="saveAccountProfile" type="submit">حفظ التعديلات</button>
+<button class="secondary-btn" id="requestPasswordReset" type="button">إرسال رابط تغيير كلمة المرور</button>
+<div id="accountProfileStatus" class="portal-status" role="status" aria-live="polite"></div>
+</form>
+</section>
 <section class="portal-panel" id="complaintNotificationsPanel"><h2>🔔 تنبيهات الشكاوى والمقترحات</h2><p>ستظهر هنا تحديثات الإدارة والردود على رسائلك.</p><div id="portalComplaintNotifications" class="portal-data"><p>جارٍ تحميل التنبيهات…</p></div></section>
 <div id="pendingNotice" class="notice-card" hidden><b>طلبك قيد المراجعة</b><p>تم إنشاء حسابك بنجاح. ستتاح الخدمات بعد اعتماد الحساب من إدارة المدرسة.</p></div>
 <div id="approvedDashboard" hidden>
