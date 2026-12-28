@@ -4,7 +4,7 @@ This directory defines a separate integration boundary between ChatGPT and the s
 
 ## Current status
 
-- An isolated MCP server scaffold and static OAuth consent UI prototype exist in this branch.
+- An isolated MCP server scaffold, static OAuth consent UI, and user grant-management prototype exist in this branch.
 - No MCP endpoint or consent page is deployed.
 - No credentials, student data, guardian phone numbers, or production URLs containing secrets belong in this directory.
 - The integration must be deployed separately and connected only after OAuth and authorization tests pass.
@@ -63,6 +63,6 @@ Custom MCP server connections in ChatGPT are plan- and client-dependent. Verify 
 
 A first read-only MCP HTTP server exists under `server/`. It defines two tools: authorized class listing with aggregate student counts, and aggregate attendance reporting for a permitted class/date range. It uses Supabase's OAuth resource-discovery middleware and user-scoped authentication middleware. Each request is verified against the configured Supabase issuer and the caller-scoped client keeps RLS in force. It does not use a service-role key and exposes no write operations.
 
-A separate static consent UI prototype now exists under `consent-ui/`. It reads the authorization request from Supabase, displays the requesting client and scopes, and calls the official approve/deny SDK methods after an explicit user action. It is not wired into the live portal, and the sign-in return path still needs to be integrated and tested in a non-production environment.
+A separate static consent UI prototype exists under `consent-ui/`. It reads authorization requests, displays the requesting client and scopes, and performs explicit approve/deny decisions. A separate page lists and revokes only the signed-in user's OAuth grants. Neither page is wired into the live portal, and the sign-in return path still needs to be integrated and tested in a non-production environment.
 
-The current GitHub Actions checks cover Deno type-checking and six validation unit tests. They do not prove the browser consent flow, OAuth handshake, or ChatGPT connectivity. Do not deploy against production or connect it to ChatGPT before all gates pass.
+GitHub Actions checks cover browser JavaScript syntax, Deno type-checking, and six validation unit tests. They do not prove the browser consent flow, OAuth handshake, or ChatGPT connectivity. Do not deploy against production or connect it to ChatGPT before all gates pass.
