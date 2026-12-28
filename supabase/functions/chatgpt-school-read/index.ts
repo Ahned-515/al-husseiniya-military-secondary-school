@@ -18,10 +18,32 @@ Deno.serve(async (req: Request) => {
   const authorization = req.headers.get("Authorization") ?? "";
   if (!authorization.startsWith("Bearer ")) return reply({ error: "Unauthorized." }, 401);
 
-  const rawBody = await req.text();
-  if (new TextEncoder().encode(rawBody).byteLength > MAX_BODY_BYTES) {
+  const declaredLength = Number(req.headers.get("Content-Length") ?? "0");
+  if (Number.isFinite(declaredLength) && declaredLength > MAX_BODY_BYTES) {
     return reply({ error: "Request is too large." }, 413);
   }
+
+  const reader = req.body?.getReader();
+  if (!reader) return reply({ error: "Invalid request." }, 400);
+  const chunks: Uint8Array[] = [];
+  let receivedBytes = 0;
+  while (true) {
+    const { done, value } = await reader.read();
+    if (done) break;
+    receivedBytes += value.byteLength;
+    if (receivedBytes > MAX_BODY_BYTES) {
+      await reader.cancel();
+      return reply({ error: "Request is too large." }, 413);
+    }
+    chunks.push(value);
+  }
+  const bodyBytes = new Uint8Array(receivedBytes);
+  let bodyOffset = 0;
+  for (const chunk of chunks) {
+    bodyBytes.set(chunk, bodyOffset);
+    bodyOffset += chunk.byteLength;
+  }
+  const rawBody = new TextDecoder("utf-8", { fatal: true }).decode(bodyBytes);
 
   let body: Record<string, unknown>;
   try {
