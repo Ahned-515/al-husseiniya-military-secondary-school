@@ -1,7 +1,6 @@
-import { McpServer } from "npm:@modelcontextprotocol/sdk@1.12.1/server/mcp.js";
-import { StreamableHTTPServerTransport } from "npm:@modelcontextprotocol/sdk@1.12.1/server/streamableHttp.js";
+import { McpServer, WebStandardStreamableHTTPServerTransport } from "npm:@modelcontextprotocol/server@2.1.3";
 import { createClient, type SupabaseClient, type User } from "@supabase/supabase-js";
-import { z } from "zod";
+import * as z from "npm:zod@4";
 import { classKey, isValidReportRange, MAX_ATTENDANCE_ROWS, MAX_ROSTER_SIZE } from "./validation.ts";
 
 const SUPABASE_URL = Deno.env.get("SUPABASE_URL") ?? "";
@@ -83,7 +82,6 @@ function createSchoolMcp(access: Access) {
   server.registerTool(
     "school_list_classes",
     {
-      title: "قائمة الفصول المصرح بها",
       description: "يعرض أسماء الفصول المصرح للمستخدم برؤيتها وأعداد الطلاب فقط، دون إظهار أسماء الطلاب أو بيانات أولياء الأمور.",
       inputSchema: {}
     },
@@ -131,7 +129,6 @@ function createSchoolMcp(access: Access) {
   server.registerTool(
     "school_attendance_report",
     {
-      title: "تقرير الحضور المجمع",
       description: "يعرض إحصائيات الحضور والغياب لفصل مصرح به خلال فترة محددة. لا يعرض أسماء الطلاب أو أرقام أولياء الأمور.",
       inputSchema: {
         grade: z.string().min(1).max(100),
@@ -232,7 +229,7 @@ Deno.serve(async (req: Request) => {
   if (access instanceof Response) return access;
 
   const server = createSchoolMcp(access);
-  const transport = new StreamableHTTPServerTransport({
+  const transport = new WebStandardStreamableHTTPServerTransport({
     sessionIdGenerator: undefined,
     enableJsonResponse: true
   });
