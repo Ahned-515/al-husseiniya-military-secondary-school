@@ -5,6 +5,7 @@ on:
     paths:
       - "integrations/chatgpt-mcp/**"
       - "supabase/functions/chatgpt-school-read/**"
+      - "supabase/migrations/*_chatgpt_mcp_rate_limits.sql"
       - ".github/workflows/chatgpt-mcp-checks.yml"
   push:
     branches:
