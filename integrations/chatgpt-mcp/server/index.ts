@@ -19,12 +19,6 @@ type Access = {
 };
 
 const json = (value: unknown) => JSON.stringify(value);
-const classKey = (grade: string, className: string) => grade + "||" + className;
-const validDate = (value: string) => {
-  if (!/^\d{4}-\d{2}-\d{2}$/.test(value)) return false;
-  const date = new Date(value + "T00:00:00.000Z");
-  return !Number.isNaN(date.getTime()) && date.toISOString().slice(0, 10) === value;
-};
 
 async function authenticate(req: Request): Promise<Access | Response> {
   const authorization = req.headers.get("authorization") ?? "";
@@ -83,7 +77,7 @@ function createSchoolMcp(access: Access) {
     "school_list_classes",
     {
       description: "يعرض أسماء الفصول المصرح للمستخدم برؤيتها وأعداد الطلاب فقط، دون إظهار أسماء الطلاب أو بيانات أولياء الأمور.",
-      inputSchema: {}
+      inputSchema: z.object({})
     },
     async () => {
       const { data, error } = await access.db
@@ -93,7 +87,7 @@ function createSchoolMcp(access: Access) {
         .limit(500);
 
       if (error) {
-        return { isError: true, content: [{ type: "text", text: "تعذر قراءة الفصول وفق صلاحيات الحساب." }] };
+        return { isError: true, content: [{ type: "text" as const, text: "تعذر قراءة الفصول وفق صلاحيات الحساب." }] };
       }
 
       const unique = new Map<string, { grade: string; class_name: string }>();
@@ -117,12 +111,12 @@ function createSchoolMcp(access: Access) {
           .eq("class_name", item.class_name);
 
         if (countError) {
-          return { isError: true, content: [{ type: "text", text: "تعذر حساب أعداد الطلاب. لم يتم إرجاع بيانات جزئية." }] };
+          return { isError: true, content: [{ type: "text" as const, text: "تعذر حساب أعداد الطلاب. لم يتم إرجاع بيانات جزئية." }] };
         }
         classes.push({ ...item, student_count: count ?? 0 });
       }
 
-      return { content: [{ type: "text", text: json({ academic_year: ACADEMIC_YEAR, classes }) }] };
+      return { content: [{ type: "text" as const, text: json({ academic_year: ACADEMIC_YEAR, classes }) }] };
     }
   );
 
@@ -139,12 +133,12 @@ function createSchoolMcp(access: Access) {
     },
     async ({ grade, class_name, start_date, end_date }) => {
       if (!isValidReportRange(start_date, end_date)) {
-        return { isError: true, content: [{ type: "text", text: "نطاق التاريخ غير صحيح." }] };
+        return { isError: true, content: [{ type: "text" as const, text: "نطاق التاريخ غير صحيح." }] };
       }
 
       const key = classKey(grade.trim(), class_name.trim());
       if (access.role !== "admin" && !access.allowedClasses.includes(key)) {
-        return { isError: true, content: [{ type: "text", text: "ليس لديك صلاحية الاطلاع على هذا الفصل." }] };
+        return { isError: true, content: [{ type: "text" as const, text: "ليس لديك صلاحية الاطلاع على هذا الفصل." }] };
       }
 
       const { data: roster, error: rosterError } = await access.db
@@ -156,16 +150,16 @@ function createSchoolMcp(access: Access) {
         .limit(MAX_ROSTER_SIZE + 1);
 
       if (rosterError || !roster) {
-        return { isError: true, content: [{ type: "text", text: "تعذر قراءة نطاق الفصل." }] };
+        return { isError: true, content: [{ type: "text" as const, text: "تعذر قراءة نطاق الفصل." }] };
       }
 
       if (roster.length > MAX_ROSTER_SIZE) {
-        return { isError: true, content: [{ type: "text", text: "الفصل يتجاوز حد التقرير الآمن؛ يلزم تقسيم الاستعلام." }] };
+        return { isError: true, content: [{ type: "text" as const, text: "الفصل يتجاوز حد التقرير الآمن؛ يلزم تقسيم الاستعلام." }] };
       }
 
       const ids = roster.map((row) => row.id);
       if (ids.length === 0) {
-        return { content: [{ type: "text", text: json({ academic_year: ACADEMIC_YEAR, grade, class_name, total_students: 0, records: 0, by_status: {} }) }] };
+        return { content: [{ type: "text" as const, text: json({ academic_year: ACADEMIC_YEAR, grade, class_name, total_students: 0, records: 0, by_status: {} }) }] };
       }
 
       const { data: rows, error: attendanceError } = await access.db
@@ -177,11 +171,11 @@ function createSchoolMcp(access: Access) {
         .limit(MAX_ATTENDANCE_ROWS + 1);
 
       if (attendanceError || !rows) {
-        return { isError: true, content: [{ type: "text", text: "تعذر قراءة سجلات الحضور وفق صلاحيات الحساب." }] };
+        return { isError: true, content: [{ type: "text" as const, text: "تعذر قراءة سجلات الحضور وفق صلاحيات الحساب." }] };
       }
 
       if (rows.length > MAX_ATTENDANCE_ROWS) {
-        return { isError: true, content: [{ type: "text", text: "عدد سجلات الحضور يتجاوز حد التقرير الآمن؛ قلّص الفترة الزمنية." }] };
+        return { isError: true, content: [{ type: "text" as const, text: "عدد سجلات الحضور يتجاوز حد التقرير الآمن؛ قلّص الفترة الزمنية." }] };
       }
 
       const byStatus: Record<string, number> = {};
@@ -195,7 +189,7 @@ function createSchoolMcp(access: Access) {
 
       return {
         content: [{
-          type: "text",
+          type: "text" as const,
           text: json({
             academic_year: ACADEMIC_YEAR,
             grade,
