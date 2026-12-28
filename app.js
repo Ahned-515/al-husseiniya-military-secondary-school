@@ -266,6 +266,7 @@ if ('IntersectionObserver' in window && !window.matchMedia('(prefers-reduced-mot
 (async function loadPublicSchoolModules() {
   if (!window.supabase?.createClient || !window.SCHOOL_SUPABASE_URL || !window.SCHOOL_SUPABASE_ANON_KEY) return;
   const db = window.supabase.createClient(window.SCHOOL_SUPABASE_URL,window.SCHOOL_SUPABASE_ANON_KEY);
+  const settingsPromise = db.from("school_public_settings").select("school_name,official_email,facebook_url,address,study_hours,principal_name,vice_principal_name,military_commander_name,description,logo_url,hero_image_url,manager_image_url,military_commander_image_url,director_general_name,director_general_image_url,directorate_female_deputy_name,directorate_female_deputy_image_url,directorate_male_deputy_name,directorate_male_deputy_image_url,vice_principal_image_url").eq("id",true).maybeSingle();
   const node = (tag, cls, value) => { const el=document.createElement(tag); if(cls)el.className=cls; if(value!==undefined)el.textContent=value; return el; };
   const showEmpty = (target,message) => { if(target){target.replaceChildren(node("div","public-data-empty",message));} };
   const safeDate = value => value ? new Date(value).toLocaleString("ar-EG",{dateStyle:"medium",timeStyle:"short"}) : "لم يحدد الموعد";
@@ -332,7 +333,7 @@ if ('IntersectionObserver' in window && !window.matchMedia('(prefers-reduced-mot
   }
 
 
-  const settingsTarget = await db.from("school_public_settings").select("school_name,official_email,facebook_url,address,study_hours,principal_name,vice_principal_name,military_commander_name,description,logo_url,hero_image_url,manager_image_url,military_commander_image_url,director_general_name,director_general_image_url,directorate_female_deputy_name,directorate_female_deputy_image_url,directorate_male_deputy_name,directorate_male_deputy_image_url,vice_principal_image_url").eq("id",true).maybeSingle();
+  const settingsTarget = await settingsPromise;
   if(settingsTarget.data){
     const s=settingsTarget.data;
     const emailLink=document.getElementById("schoolEmailLink");
@@ -352,9 +353,22 @@ if ('IntersectionObserver' in window && !window.matchMedia('(prefers-reduced-mot
       const heroPhoto=document.getElementById("officialSchoolHeroImage");
       const heroPlaceholder=document.getElementById("officialSchoolHeroPlaceholder");
       if(heroPhoto){
+        heroPhoto.loading="eager";
+        heroPhoto.fetchPriority="high";
+        heroPhoto.decoding="async";
+        heroPhoto.addEventListener("load",()=>{
+          heroPhoto.hidden=false;
+          if(heroPlaceholder)heroPlaceholder.hidden=true;
+        },{once:true});
+        heroPhoto.addEventListener("error",()=>{
+          heroPhoto.hidden=true;
+          if(heroPlaceholder)heroPlaceholder.hidden=false;
+        },{once:true});
         heroPhoto.src=s.hero_image_url;
-        heroPhoto.hidden=false;
-        if(heroPlaceholder)heroPlaceholder.hidden=true;
+        if(heroPhoto.complete&&heroPhoto.naturalWidth){
+          heroPhoto.hidden=false;
+          if(heroPlaceholder)heroPlaceholder.hidden=true;
+        }
       }else{
         const hero=document.querySelector(".hero");
         if(hero){
