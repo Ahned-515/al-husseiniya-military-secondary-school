@@ -24,6 +24,8 @@ jobs:
       - uses: denoland/setup-deno@v2
         with:
           deno-version: v2.x
+      - name: Browser consent syntax check
+        run: node --check --input-type=module < ../consent-ui/consent.js
       - name: Type check
         run: deno check index.ts validation.ts
       - name: Unit tests
