@@ -27,4 +27,4 @@ jobs:
       - name: Type check
         run: deno check index.ts validation.ts
       - name: Unit tests
-        run: deno test --allow-none
+        run: deno test --allow-net validation_test.ts
