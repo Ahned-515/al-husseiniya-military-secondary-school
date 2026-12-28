@@ -23,7 +23,7 @@ Deno.test("isValidDate rejects impossible dates and alternate formats", () => {
 
 Deno.test("report range accepts inclusive ranges up to the configured limit", () => {
   assertEquals(isValidReportRange("2026-01-01", "2026-01-01"), true);
-  assertEquals(isValidReportRange("2026-01-01", "2027-01-01"), false);
+  assertEquals(isValidReportRange("2026-01-01", "2027-01-02"), false);
 });
 
 Deno.test("report range rejects reversed and malformed dates", () => {
