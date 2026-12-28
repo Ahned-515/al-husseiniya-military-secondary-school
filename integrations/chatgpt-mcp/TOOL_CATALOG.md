@@ -1,6 +1,6 @@
 # MCP Tool Catalog
 
-All tool names below are proposed contracts, not active endpoints. Implement read-only tools first. Every tool must derive the caller identity from OAuth and enforce permissions server-side.
+All tool names below are proposed contracts unless explicitly listed as implemented. The current code exposes only the two read-only tools listed at the end. The server now uses Supabase OAuth discovery and user-scoped authentication middleware; every tool must still enforce school role and class scope server-side.
 
 ## Stage 1 — read-only
 
