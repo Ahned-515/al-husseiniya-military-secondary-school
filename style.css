@@ -1953,3 +1953,25 @@ footer .site-credit:hover{color:#102b46;background:#f0d28d;border-radius:5px}
     height:5px!important;
   }
 }
+
+
+/* 2026-12-28: final balanced authority logo size */
+.official-authority-logo.ministry-logo,
+.official-authority-logo.directorate-logo{
+  width:24px!important;
+  height:24px!important;
+  min-width:24px!important;
+  min-height:24px!important;
+  padding:2px!important;
+  opacity:1!important;
+  box-shadow:0 3px 9px #0003!important;
+}
+@media(max-width:650px){
+  .official-authority-logo.ministry-logo,
+  .official-authority-logo.directorate-logo{
+    width:18px!important;
+    height:18px!important;
+    min-width:18px!important;
+    min-height:18px!important;
+  }
+}
