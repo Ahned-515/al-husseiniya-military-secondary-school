@@ -54,6 +54,71 @@
   let canApproveAttendance = false;
   let passwordSetupInProgress = false;
   const staffPermissions = () => Array.isArray(currentUser?.app_metadata?.school_permissions) ? currentUser.app_metadata.school_permissions : [];
+  function offerStaffNotificationOptIn(user) {
+    if (!user || (!isMainAdmin && !isSchoolStaff)) return;
+    if (!("Notification" in window) || Notification.permission !== "default") return;
+    const storageKey = "school-notification-opt-in-dismissed:" + user.id;
+    try { if (localStorage.getItem(storageKey) === "1") return; } catch {}
+    if (document.getElementById("staffNotificationOptIn")) return;
+
+    const overlay = document.createElement("div");
+    overlay.id = "staffNotificationOptIn";
+    overlay.className = "staff-notification-overlay";
+    overlay.setAttribute("role", "dialog");
+    overlay.setAttribute("aria-modal", "true");
+    overlay.setAttribute("aria-labelledby", "staffNotificationTitle");
+    overlay.innerHTML = `
+      <section class="staff-notification-card">
+        <div class="staff-notification-icon" aria-hidden="true">🔔</div>
+        <button class="staff-notification-close" type="button" aria-label="إغلاق">×</button>
+        <span class="staff-notification-eyebrow">تنبيهات الموظفين</span>
+        <h2 id="staffNotificationTitle">فعّل إشعارات المدرسة</h2>
+        <p>اسمح للمتصفح بعرض تنبيهات المدرسة على هذا الجهاز، حتى لا تفوتك الإعلانات والتنبيهات الإدارية.</p>
+        <p class="staff-notification-note">يمكنك تغيير الإذن لاحقًا من إعدادات إشعارات Chrome.</p>
+        <div class="staff-notification-actions">
+          <button class="staff-notification-enable" type="button">تفعيل الإشعارات</button>
+          <button class="staff-notification-later" type="button">ليس الآن</button>
+        </div>
+        <p class="staff-notification-status" role="status" aria-live="polite"></p>
+      </section>`;
+    document.body.appendChild(overlay);
+
+    const statusNode = overlay.querySelector(".staff-notification-status");
+    const enableButton = overlay.querySelector(".staff-notification-enable");
+    const close = () => overlay.remove();
+    const dismiss = () => {
+      try { localStorage.setItem(storageKey, "1"); } catch {}
+      close();
+    };
+    overlay.querySelector(".staff-notification-close").addEventListener("click", dismiss);
+    overlay.querySelector(".staff-notification-later").addEventListener("click", dismiss);
+    enableButton.addEventListener("click", async () => {
+      enableButton.disabled = true;
+      statusNode.textContent = "جارٍ طلب إذن الإشعارات…";
+      try {
+        const permission = await Notification.requestPermission();
+        if (permission === "granted") {
+          try { localStorage.setItem(storageKey, "1"); } catch {}
+          statusNode.textContent = "تم السماح بإشعارات المتصفح على هذا الجهاز.";
+          enableButton.hidden = true;
+          overlay.querySelector(".staff-notification-later").textContent = "إغلاق";
+          overlay.querySelector(".staff-notification-later").onclick = close;
+        } else if (permission === "denied") {
+          statusNode.textContent = "تم رفض الإذن. يمكنك السماح به لاحقًا من إعدادات الموقع في Chrome.";
+          enableButton.hidden = true;
+          overlay.querySelector(".staff-notification-later").textContent = "إغلاق";
+          overlay.querySelector(".staff-notification-later").onclick = close;
+        } else {
+          statusNode.textContent = "لم يتم منح الإذن. يمكنك المحاولة لاحقًا من إعدادات المتصفح.";
+          enableButton.disabled = false;
+        }
+      } catch {
+        statusNode.textContent = "تعذر طلب الإذن الآن. تحقق من إعدادات المتصفح وحاول مرة أخرى.";
+        enableButton.disabled = false;
+      }
+    });
+  }
+
   async function enterDashboard(user) {
     if (passwordSetupInProgress) return;
     const role = user?.app_metadata?.role;
@@ -96,6 +161,7 @@
     }
     $("loginView").hidden = true;
     $("dashboardView").hidden = false;
+    window.setTimeout(() => offerStaffNotificationOptIn(user), 650);
     $("logoutBtn").hidden = false;
     $("userLabel").textContent = user.user_metadata?.display_name || (isMainAdmin ? "المسؤول الرئيسي" : "مسؤول مساعد");
     document.querySelectorAll("[data-main-admin-only]").forEach(node => node.hidden = !isMainAdmin);
