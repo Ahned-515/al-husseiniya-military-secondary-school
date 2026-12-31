@@ -1,13 +1,53 @@
 (() => {
   "use strict";
-  const KEY = "husseiniya-public-push-prompt-snooze-v1";
-  const COOLDOWN = 48 * 60 * 60 * 1000;
-  if (!("Notification" in window) || !("serviceWorker" in navigator)) return;
-  if (Notification.permission !== "default") return;
-  try { if (Date.now() < Number(localStorage.getItem(KEY) || 0)) return; } catch {}
+  if (window.__schoolPublicPushInit) return;
+  window.__schoolPublicPushInit = true;
 
-  const showPrompt = () => {
+  const KEY = "husseiniya-public-push-prompt-snooze-v2";
+  const COOLDOWN = 48 * 60 * 60 * 1000;
+  const SUPABASE_URL = window.SCHOOL_SUPABASE_URL || "";
+  const API_KEY = window.SCHOOL_SUPABASE_ANON_KEY || "";
+  const FUNCTION_URL = SUPABASE_URL.replace(/\/$/, "") + "/functions/v1/public-web-push";
+  if (!("Notification" in window) || !("serviceWorker" in navigator) || !("PushManager" in window) || !API_KEY) return;
+
+  async function call(action, extra = {}) {
+    const response = await fetch(FUNCTION_URL, {
+      method: "POST",
+      headers: { "Content-Type": "application/json", "apikey": API_KEY },
+      body: JSON.stringify({ action, ...extra })
+    });
+    const data = await response.json().catch(() => ({}));
+    if (!response.ok) throw new Error(data.error || "تعذر الاتصال بخدمة الإشعارات.");
+    return data;
+  }
+
+  function urlBase64ToUint8Array(value) {
+    const padding = "=".repeat((4 - value.length % 4) % 4);
+    const base64 = (value + padding).replace(/-/g, "+").replace(/_/g, "/");
+    const raw = atob(base64);
+    return Uint8Array.from(raw, char => char.charCodeAt(0));
+  }
+
+  async function activatePush() {
+    const registration = await navigator.serviceWorker.register("./sw.js", { updateViaCache: "none" });
+    await navigator.serviceWorker.ready;
+    let subscription = await registration.pushManager.getSubscription();
+    if (!subscription) {
+      const config = await call("get_public_key");
+      if (!config.publicKey) throw new Error("مفتاح الإشعارات غير متاح.");
+      subscription = await registration.pushManager.subscribe({
+        userVisibleOnly: true,
+        applicationServerKey: urlBase64ToUint8Array(config.publicKey)
+      });
+    }
+    await call("subscribe", { subscription: subscription.toJSON() });
+    try { localStorage.setItem(KEY, String(Date.now() + 365 * 24 * 60 * 60 * 1000)); } catch {}
+    return true;
+  }
+
+  async function showPrompt() {
     if (document.getElementById("schoolPublicNotificationPrompt") || Notification.permission !== "default") return;
+    try { if (Date.now() < Number(localStorage.getItem(KEY) || 0)) return; } catch {}
     const style = document.createElement("style");
     style.textContent = `
       #schoolPublicNotificationPrompt{position:fixed;z-index:9999;bottom:18px;right:16px;width:min(390px,calc(100vw - 32px));background:#fff;color:#172b3b;border:1px solid #e5d4ad;border-radius:16px;box-shadow:0 14px 42px #102b4630;padding:17px;font-family:Cairo,Arial,sans-serif;direction:rtl}
@@ -36,7 +76,7 @@
       <div class="spn-head"><span class="spn-icon" aria-hidden="true">🔔</span>
       <div><h2 id="schoolPublicNotificationTitle">إشعارات مدرسة الحسينية</h2></div>
       <button class="spn-close" type="button" aria-label="إغلاق">×</button></div>
-      <p>تابع أخبار المدرسة والإعلانات والصور والفيديوهات فور نشرها. فعّل الإشعارات لتصلك التنبيهات على هذا الجهاز.</p>
+      <p>تابع أخبار المدرسة والإعلانات والصور والفيديوهات فور نشرها. فعّل الإشعارات لتصلك التنبيهات حتى عند إغلاق الموقع.</p>
       <div class="spn-actions"><button class="spn-enable" type="button">تفعيل الإشعارات</button>
       <button class="spn-later" type="button">لاحقًا</button></div>
       <p class="spn-status" role="status" aria-live="polite" hidden></p>`;
@@ -52,36 +92,31 @@
       button.textContent = "جارٍ التفعيل…";
       try {
         const permission = await Notification.requestPermission();
-        if (permission === "granted") {
-          status.hidden = false;
-          status.textContent = "تم السماح بإشعارات المتصفح. يتطلب وصول التنبيهات الفعلية استكمال ربط خدمة الإرسال الآمنة.";
-          button.hidden = true;
-          box.querySelector(".spn-later").textContent = "إغلاق";
-          box.querySelector(".spn-later").onclick = close;
-          try {
-            const registration = await navigator.serviceWorker.register("./sw.js", { updateViaCache: "none" });
-            await registration.update();
-          } catch (error) { console.warn("School service worker registration failed:", error); }
-          try { localStorage.setItem(KEY, String(Date.now() + 365 * 24 * 60 * 60 * 1000)); } catch {}
-        } else if (permission === "denied") {
-          status.hidden = false;
-          status.textContent = "تم رفض الإذن من المتصفح. يمكنك تغييره لاحقًا من إعدادات الموقع في Chrome.";
-          button.hidden = true;
-          box.querySelector(".spn-later").textContent = "إغلاق";
-          box.querySelector(".spn-later").onclick = close;
-        } else {
-          button.disabled = false;
-          button.textContent = "تفعيل الإشعارات";
-          status.hidden = false;
-          status.textContent = "لم يتم منح الإذن. يمكنك المحاولة مرة أخرى لاحقًا.";
-        }
-      } catch {
-        button.disabled = false;
-        button.textContent = "تفعيل الإشعارات";
+        if (permission !== "granted") throw new Error(permission === "denied"
+          ? "تم رفض الإذن من المتصفح. يمكنك تغييره لاحقًا من إعدادات الموقع في Chrome."
+          : "لم يتم منح الإذن. يمكنك المحاولة مرة أخرى لاحقًا.");
+        await activatePush();
         status.hidden = false;
-        status.textContent = "تعذر طلب الإذن الآن. حاول مرة أخرى لاحقًا.";
+        status.textContent = "تم تفعيل الاشتراك بنجاح. ستصلك أخبار المدرسة وإعلاناتها على هذا الجهاز.";
+        button.hidden = true;
+        box.querySelector(".spn-later").textContent = "إغلاق";
+        box.querySelector(".spn-later").onclick = close;
+      } catch (error) {
+        status.hidden = false;
+        status.textContent = error?.message || "تعذر تفعيل الإشعارات الآن. حاول مرة أخرى.";
+        button.disabled = false;
+        button.textContent = "إعادة المحاولة";
       }
     });
-  };
-  window.addEventListener("load", () => window.setTimeout(showPrompt, 9000), { once: true });
+  }
+
+  window.addEventListener("load", () => {
+    window.setTimeout(() => {
+      if (Notification.permission === "granted") {
+        activatePush().catch(error => console.warn("School Web Push subscription:", error));
+      } else if (Notification.permission === "default") {
+        showPrompt();
+      }
+    }, 1800);
+  }, { once: true });
 })();
