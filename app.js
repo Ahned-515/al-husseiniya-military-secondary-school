@@ -859,3 +859,13 @@ if ('IntersectionObserver' in window && !window.matchMedia('(prefers-reduced-mot
     if(e.key==='Escape' && viewer) closeViewer();
   });
 })();
+
+
+/* Load public Web Push opt-in on public pages that share app.js. */
+(function(){
+  if(document.querySelector('script[src*="public-notification-optin.js"]')) return;
+  const script=document.createElement("script");
+  script.src="public-notification-optin.js?v=20261231-web-push-v1";
+  script.defer=true;
+  document.body.appendChild(script);
+})();
