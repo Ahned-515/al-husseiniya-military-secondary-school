@@ -705,9 +705,13 @@ if ('IntersectionObserver' in window && !window.matchMedia('(prefers-reduced-mot
       try{
         const registration = await navigator.serviceWorker.register("./sw.js?v=20261228-auto-refresh-v9",{updateViaCache:"none"});
         await registration.update();
-        window.setInterval(()=>registration.update().catch(()=>{}),60000);
+        window.setInterval(()=>registration.update().catch(()=>{}),10*60*1000);
+        let lastVisibleUpdate=Date.now();
         document.addEventListener("visibilitychange",()=>{
-          if(document.visibilityState==="visible") registration.update().catch(()=>{});
+          if(document.visibilityState==="visible" && Date.now()-lastVisibleUpdate>=10*60*1000){
+            lastVisibleUpdate=Date.now();
+            registration.update().catch(()=>{});
+          }
         });
       }catch(error){
         console.warn("Offline support unavailable:",error);
