@@ -82,6 +82,12 @@ if (nav) {
 }
 
 const themeBtn = document.getElementById('themeBtn');
+const drawerHeadingForTheme = nav && nav.querySelector('.section-drawer-heading');
+if (themeBtn && drawerHeadingForTheme) {
+  themeBtn.classList.add('drawer-theme-btn');
+  themeBtn.setAttribute('aria-label', 'تغيير المظهر');
+  drawerHeadingForTheme.insertBefore(themeBtn, drawerHeadingForTheme.querySelector('.section-drawer-close'));
+}
 const savedTheme = localStorage.getItem('school-theme');
 if (savedTheme === 'dark') document.body.classList.add('dark');
 if (themeBtn) {
