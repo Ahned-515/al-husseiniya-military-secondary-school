@@ -695,20 +695,16 @@ if ('IntersectionObserver' in window && !window.matchMedia('(prefers-reduced-mot
   });
   window.addEventListener("appinstalled",()=>{button.hidden=true;});
   if("serviceWorker" in navigator){
-    let refreshing = false;
-    navigator.serviceWorker.addEventListener("controllerchange",()=>{
-      if(refreshing) return;
-      refreshing = true;
-      window.location.reload();
-    });
+    // Keep the current page stable when a new service worker takes control.
+    // Updates are checked quietly in the background; no forced page reload.
     window.addEventListener("load",async()=>{
       try{
-        const registration = await navigator.serviceWorker.register("./sw.js?v=20261228-auto-refresh-v9",{updateViaCache:"none"});
-        await registration.update();
-        window.setInterval(()=>registration.update().catch(()=>{}),10*60*1000);
+        const registration = await navigator.serviceWorker.register("./sw.js?v=20261231-stable-background-update-v1",{updateViaCache:"none"});
+        registration.update().catch(()=>{});
+        window.setInterval(()=>registration.update().catch(()=>{}),30*60*1000);
         let lastVisibleUpdate=Date.now();
         document.addEventListener("visibilitychange",()=>{
-          if(document.visibilityState==="visible" && Date.now()-lastVisibleUpdate>=10*60*1000){
+          if(document.visibilityState==="visible" && Date.now()-lastVisibleUpdate>=30*60*1000){
             lastVisibleUpdate=Date.now();
             registration.update().catch(()=>{});
           }
