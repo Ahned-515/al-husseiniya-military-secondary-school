@@ -2319,3 +2319,45 @@ body.dark .home-news-section{background:var(--card);border-color:var(--line)}
 @media(prefers-reduced-motion:reduce){
  .official-hero-actions a,.home-quick-links>a,.home-quick-links>a:after{transition:none!important}
 }
+
+
+/* 31 Dec 2026 — larger, balanced student-union member cards */
+.union-members-section .union-public-grid{
+  display:grid!important;
+  grid-template-columns:repeat(3,minmax(0,1fr))!important;
+  gap:22px!important;
+  align-items:stretch;
+}
+.union-members-section .union-member-card{
+  min-height:310px;
+  padding:27px 20px!important;
+  gap:11px!important;
+  justify-content:flex-start;
+  border-radius:19px!important;
+  border-top:4px solid var(--gold)!important;
+  box-shadow:0 12px 30px rgba(16,43,70,.10);
+}
+.union-members-section .union-member-photo{
+  width:164px!important;height:164px!important;
+  margin:0 auto 8px!important;
+}
+.union-members-section .union-member-card h3{font-size:19px!important;line-height:1.7}
+.union-members-section .union-member-role{font-size:14px!important}
+.union-members-section .union-member-committee,
+.union-members-section .union-member-card p{font-size:13px!important;line-height:2}
+.union-members-section .union-committee-group{margin-top:22px}
+.union-members-section .union-committee-group>.union-public-grid{margin-top:14px}
+@media(max-width:850px){
+ .union-members-section .union-public-grid{grid-template-columns:repeat(2,minmax(0,1fr))!important;gap:15px!important}
+ .union-members-section .union-member-card{min-height:285px;padding:21px 14px!important}
+ .union-members-section .union-member-photo{width:140px!important;height:140px!important}
+}
+@media(max-width:520px){
+ .union-members-section .union-public-grid{grid-template-columns:repeat(2,minmax(0,1fr))!important;gap:10px!important}
+ .union-members-section .union-member-card{min-height:250px;padding:16px 9px!important;border-radius:14px!important}
+ .union-members-section .union-member-photo{width:105px!important;height:105px!important;border-width:3px!important}
+ .union-members-section .union-member-card h3{font-size:14px!important}
+ .union-members-section .union-member-role{font-size:11px!important}
+ .union-members-section .union-member-committee,
+ .union-members-section .union-member-card p{font-size:10px!important}
+}
