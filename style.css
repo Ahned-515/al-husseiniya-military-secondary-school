@@ -2390,3 +2390,26 @@ body.dark .home-news-section{background:var(--card);border-color:var(--line)}
 .home-hero.official-school-heading .official-school-photo-wrap{
   border-radius:0!important;
 }
+
+
+/* Fine adjustments: larger school photo and remove dark backing from school name */
+.home-hero.official-school-heading{
+  grid-template-columns:minmax(0,1fr) minmax(320px,1.08fr)!important;
+}
+.official-school-photo-wrap{
+  height:clamp(285px,33vw,420px)!important;
+  max-width:none!important;
+}
+.official-school-name-link,
+.official-school-name-link h1{
+  background:transparent!important;
+  background-color:transparent!important;
+  box-shadow:none!important;
+}
+@media(max-width:700px){
+  .home-hero.official-school-heading{grid-template-columns:1fr!important}
+  .official-school-photo-wrap{
+    height:clamp(195px,55vw,285px)!important;
+    width:100%!important;
+  }
+}
