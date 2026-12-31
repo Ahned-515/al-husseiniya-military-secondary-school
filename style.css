@@ -2319,3 +2319,29 @@ body.dark .home-news-section{background:var(--card);border-color:var(--line)}
 @media(prefers-reduced-motion:reduce){
  .official-hero-actions a,.home-quick-links>a,.home-quick-links>a:after{transition:none!important}
 }
+
+/* Student union platform sections — 2026/2027 */
+.union-command-center,.union-achievements{max-width:1180px}
+.union-command-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:17px}
+.union-command-card{position:relative;display:flex;min-width:0;min-height:190px;flex-direction:column;align-items:flex-start;justify-content:center;gap:9px;padding:23px;border:1px solid var(--line);border-top:4px solid var(--gold);border-radius:17px;background:var(--card);box-shadow:0 9px 26px #102b460b;transition:transform .22s ease,box-shadow .22s ease,border-color .22s ease}
+.union-command-card:hover{transform:translateY(-5px);border-color:#c99b3d;box-shadow:0 17px 34px #102b4617}
+.union-command-card i{display:grid;place-items:center;width:48px;height:48px;border-radius:14px;background:#102b46;color:#f0d28d;font-size:24px;font-style:normal}
+.union-command-card b{font-size:17px;color:var(--navy)}
+.union-command-card span{font-size:12px;line-height:1.9;color:var(--muted)}
+.union-command-card em{margin-top:4px;color:#a77b2b;font-size:11px;font-style:normal;font-weight:900}
+.union-stats-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:14px}
+.union-stats-grid article{display:grid;justify-items:center;gap:6px;padding:22px 12px;border:1px solid var(--line);border-radius:15px;background:var(--card);box-shadow:0 8px 24px #102b460a}
+.union-stats-grid i{font-style:normal;font-size:25px}
+.union-stats-grid b{font-size:30px;line-height:1.3;color:var(--navy)}
+.union-stats-grid span{font-size:11px;font-weight:800;color:var(--muted)}
+.union-achievement-note{display:flex;align-items:flex-start;gap:14px;margin-top:18px;padding:19px 22px;border:1px solid #e8d7b2;border-radius:15px;background:linear-gradient(110deg,#fffaf0,#fff)}
+.union-achievement-note>span{font-size:25px;color:#b48732}
+.union-achievement-note b{color:var(--navy);font-size:14px}
+.union-achievement-note p{margin:4px 0 0;color:#687b8c;font-size:12px;line-height:1.9}
+body.dark .union-command-card,body.dark .union-stats-grid article{background:var(--card);border-color:var(--line)}
+body.dark .union-command-card b,body.dark .union-stats-grid b{color:#f0cf82}
+body.dark .union-achievement-note{background:#202f3c;border-color:#665633}
+body.dark .union-achievement-note b{color:#f0cf82}
+@media(max-width:800px){.union-command-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.union-stats-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:480px){.union-command-grid{gap:10px}.union-command-card{min-height:168px;padding:15px;border-radius:13px}.union-command-card i{width:40px;height:40px;font-size:20px}.union-command-card b{font-size:14px}.union-command-card span{font-size:10px}.union-command-card em{font-size:10px}.union-stats-grid article{padding:17px 8px}.union-stats-grid b{font-size:25px}}
+@media(prefers-reduced-motion:reduce){.union-command-card{transition:none}.union-command-card:hover{transform:none}}
