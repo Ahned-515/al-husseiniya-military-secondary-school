@@ -30,6 +30,7 @@ const CORE = [
   "./forum.css",
   "./forum.js",
   "./forum-notifications.js",
+  "./public-notification-optin.js",
   "./guardian-notifications.js",
   "./supabase-config.js",
   "./visit-tracker.js",
