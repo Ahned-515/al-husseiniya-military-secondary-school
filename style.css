@@ -2469,3 +2469,27 @@ body.dark .union-members-section .union-committee-group>h4{color:#f0cf82}
  .union-members-section .union-committee-group{padding:10px!important}
 }
 @media(prefers-reduced-motion:reduce){.union-members-section .union-member-card{transition:none!important}}
+
+
+/* 31 Dec 2026 — restore the larger union-card proportions */
+.union-members-section{width:min(1400px,calc(100% - 20px));margin-inline:auto}
+.union-members-section .union-public-grid,
+.union-members-section .union-committee-group .union-public-grid,
+.union-members-section .union-committees-grid{gap:18px!important}
+.union-members-section .union-member-card{
+ min-height:310px!important;padding:28px 18px!important;gap:12px!important;
+ border-radius:20px!important;
+}
+.union-members-section .union-member-photo{
+ width:clamp(112px,12vw,148px)!important;height:clamp(112px,12vw,148px)!important;
+}
+.union-members-section .union-member-card h3{font-size:clamp(15px,1.4vw,19px)!important}
+@media(max-width:600px){
+ .union-members-section{width:calc(100% - 10px)}
+ .union-members-section .union-public-grid,
+ .union-members-section .union-committee-group .union-public-grid,
+ .union-members-section .union-committees-grid{gap:9px!important}
+ .union-members-section .union-member-card{min-height:235px!important;padding:18px 5px!important;gap:9px!important}
+ .union-members-section .union-member-photo{width:clamp(58px,18vw,82px)!important;height:clamp(58px,18vw,82px)!important}
+ .union-members-section .union-member-card h3{font-size:clamp(10px,2.9vw,13px)!important}
+}
