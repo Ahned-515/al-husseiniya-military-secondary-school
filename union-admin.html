@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="ar" dir="rtl"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex,nofollow"><title>إدارة محتوى اتحاد الطلاب</title><link rel="stylesheet" href="admin.css?v=20261231-union-cards-v1"><style>
+<html lang="ar" dir="rtl"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex,nofollow"><title>إدارة محتوى اتحاد الطلاب</title><link rel="stylesheet" href="admin.css?v=20261231-union-clean-v2"><style>
 .union-manage-wrap{max-width:1180px}.union-brand{display:flex;align-items:center;gap:18px;padding:20px 24px;background:linear-gradient(115deg,#071a30,#12385a);border:1px solid #bd913a;border-radius:20px;color:#fff;box-shadow:0 14px 38px #071a3026}.union-brand img{width:92px;height:92px}.union-brand h1{font-size:26px;margin:4px 0;color:#f3cd75}.union-brand span,.union-brand small{color:#dce5ef}.union-brand>a{margin-right:auto;background:#d7a944;color:#102943;padding:11px 16px;border-radius:10px;text-decoration:none;font-weight:800}.union-manage-head h2{color:var(--navy);font-size:23px;margin:0}.union-shortcuts{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;margin:18px 0}.union-shortcut{display:grid;gap:5px;text-align:right;padding:17px;border:1px solid var(--line);border-radius:15px;background:var(--card);color:var(--ink);text-decoration:none;font:inherit;cursor:pointer}.union-shortcut b{font-size:24px}.union-shortcut span{font-weight:900}.union-shortcut small{color:var(--muted)}.union-shortcut.active{border-color:#c99b3d;box-shadow:inset 0 0 0 1px #c99b3d;background:linear-gradient(130deg,#fffaf0,var(--card))}.union-manage-panel h2{border-bottom:1px solid var(--line);padding-bottom:12px}
 
 .union-manage-wrap{max-width:1100px;margin:24px auto;padding:0 18px}.union-manage-head{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;margin-bottom:18px}.union-manage-head h1{color:var(--navy)}.union-manage-tabs{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:18px}.union-manage-tabs button{border:1px solid var(--line);border-radius:10px;padding:10px 16px;background:var(--card);color:var(--ink);font:700 13px Cairo}.union-manage-tabs button.active{background:var(--navy);color:white}.union-manage-panel{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:20px;margin-bottom:18px}.union-manage-panel h2{margin-top:0;color:var(--navy)}.union-manage-form{display:grid;gap:10px}.union-manage-form input,.union-manage-form textarea,.union-manage-form select{width:100%;padding:12px;border:1px solid var(--line);border-radius:9px;background:var(--paper);color:var(--ink);font:inherit}.union-manage-form label{font-weight:700}.union-manage-list{display:grid;gap:10px;margin-top:18px}.union-manage-item{border:1px solid var(--line);border-radius:12px;padding:14px;display:flex;justify-content:space-between;gap:12px;align-items:flex-start}.union-manage-item p{white-space:pre-wrap}.union-manage-actions{display:flex;gap:7px;flex-wrap:wrap}.union-manage-actions button{padding:7px 11px}.union-manage-item video,.union-manage-item img{width:150px;max-height:120px;object-fit:cover;border-radius:8px}.union-help{color:var(--muted);font-size:12px}.union-status{margin-top:10px;color:#806329}.union-manage-panel[hidden]{display:none}@media(max-width:650px){.union-brand{flex-wrap:wrap;padding:15px}.union-brand img{width:68px;height:68px}.union-brand h1{font-size:20px}.union-brand>a{margin-right:0}.union-shortcuts{grid-template-columns:1fr}.union-manage-item{flex-direction:column}}
@@ -33,6 +33,62 @@ body.dark .union-manage-item{background:linear-gradient(145deg,var(--card),#1b30
 @media(max-width:440px){.union-shortcuts{grid-template-columns:1fr 1fr;gap:9px}.union-shortcut{min-height:148px;padding:14px 11px;border-radius:14px}.union-shortcut>span{font-size:12px}.union-shortcut>small{font-size:9px;line-height:1.6}}
 @media(prefers-reduced-motion:reduce){.union-shortcut,.union-manage-item{transition:none!important}.union-shortcut:hover{transform:none}}
 
+
+/* Final clean union dashboard layout — no 3D motion */
+.union-manage-wrap{width:min(100% - 32px,1120px);max-width:1120px;margin:24px auto 48px;padding:0}
+.union-brand{display:flex;align-items:center;gap:18px;min-height:132px;padding:22px 26px;border:0;border-right:5px solid #d8b15e;border-radius:16px;background:#102b46;box-shadow:0 8px 22px rgba(16,43,70,.12)}
+.union-brand img{width:76px;height:76px;object-fit:contain;padding:5px;background:#fff;border:2px solid #d8b15e;border-radius:14px}
+.union-brand h1{margin:4px 0;font-size:25px;line-height:1.5;color:#f0cf82}
+.union-brand span,.union-brand small{color:#e2eaf1}
+.union-brand>a{margin-right:auto;padding:10px 15px;border-radius:9px;background:#d8b15e;color:#102b46;font-weight:900}
+.union-manage-head{align-items:center;margin:24px 0 16px}
+.union-manage-head h2{font-size:22px;color:#102b46}
+.union-manage-head p{margin:5px 0;color:#667789;font-size:12px}
+.union-shortcuts{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));align-items:stretch;gap:16px;margin:20px 0 24px;perspective:none}
+.union-shortcut{position:relative;display:flex;min-width:0;min-height:170px;flex-direction:column;align-items:center;justify-content:center;gap:11px;padding:22px 16px;text-align:center;text-decoration:none;border:1px solid #dce3ea;border-top:4px solid #d8b15e;border-radius:14px;background:#fff;color:#102b46;box-shadow:0 5px 16px rgba(16,43,70,.07);transform:none!important;transition:border-color .18s ease,box-shadow .18s ease,background .18s ease}
+.union-shortcut:before,.union-shortcut:after{display:none!important;content:none!important}
+.union-shortcut>b{display:grid;place-items:center;width:54px;height:54px;margin:0;border-radius:13px;background:#102b46;color:#f0cf82;font-size:26px;box-shadow:none;transform:none!important}
+.union-shortcut>span{font-size:15px;line-height:1.5;font-weight:900;color:#102b46;transform:none!important}
+.union-shortcut>small{max-width:230px;font-size:11px;line-height:1.8;color:#718092;transform:none!important}
+.union-shortcut:hover,.union-shortcut:focus-visible{border-color:#c49a45;box-shadow:0 9px 22px rgba(16,43,70,.12);transform:none!important;outline:none}
+.union-shortcut.active{border-color:#c49a45;border-top-color:#a77b2b;background:#f8f3e8;box-shadow:0 0 0 1px rgba(196,154,69,.18)}
+.union-shortcut.active>b{background:#d8b15e;color:#102b46}
+.union-manage-panel{border:1px solid #e0e6ec;border-radius:14px;background:#fff;box-shadow:0 5px 18px rgba(16,43,70,.05);padding:20px}
+.union-manage-panel h2{color:#102b46;border-bottom:1px solid #e7ebef;padding-bottom:12px}
+.union-manage-form input,.union-manage-form textarea,.union-manage-form select{border-color:#dce3ea;background:#fbfcfd}
+.union-manage-form input:focus,.union-manage-form textarea:focus,.union-manage-form select:focus{outline:2px solid rgba(216,177,94,.35);border-color:#b88a35}
+.union-manage-form .primary-btn{background:#102b46;color:#fff}
+.union-manage-form .primary-btn:hover{background:#1b4969}
+.union-status{color:#806329}
+body.dark .union-brand{background:#0b2034}
+body.dark .union-shortcut{background:#172b3e;border-color:#31475a;border-top-color:#d8b15e}
+body.dark .union-shortcut>span,body.dark .union-manage-panel h2{color:#f0cf82}
+body.dark .union-shortcut>small{color:#b8c6d2}
+body.dark .union-shortcut.active{background:#293323;border-color:#c49a45}
+body.dark .union-manage-panel{background:#14283b;border-color:#31475a}
+body.dark .union-manage-form input,body.dark .union-manage-form textarea,body.dark .union-manage-form select{background:#0e2133;border-color:#3a5063;color:#edf2f6}
+@media(max-width:760px){
+ .union-manage-wrap{width:calc(100% - 24px);margin:14px auto 32px}
+ .union-brand{gap:12px;padding:16px;min-height:0}
+ .union-brand img{width:60px;height:60px}
+ .union-brand h1{font-size:19px}
+ .union-brand>a{font-size:10px;padding:8px 10px}
+ .union-shortcuts{grid-template-columns:repeat(2,minmax(0,1fr));gap:11px}
+ .union-shortcut{min-height:150px;padding:16px 10px}
+ .union-shortcut>span{font-size:13px}
+ .union-shortcut>small{font-size:10px}
+}
+@media(max-width:420px){
+ .union-shortcuts{grid-template-columns:1fr 1fr;gap:8px}
+ .union-shortcut{min-height:140px;padding:13px 8px}
+ .union-shortcut>b{width:46px;height:46px;font-size:22px}
+ .union-shortcut>span{font-size:12px}
+ .union-shortcut>small{font-size:9px}
+ .union-brand{flex-wrap:wrap}
+ .union-brand>a{margin-right:0}
+ .union-manage-head{align-items:flex-start}
+}
+
 </style></head><body>
 <div class="union-manage-wrap"><div class="union-brand"><img src="https://qkmegnzwaqcunpmuvbxq.supabase.co/storage/v1/object/public/school-union-media/branding/student-union-logo" alt="شعار اتحاد الطلاب"><div><span>مدرسة الحسينية الثانوية العسكرية</span><h1>إدارة اتحاد الطلاب</h1><small>العام الدراسي 2026 / 2027</small></div><a href="activities.html">معاينة صفحة الاتحاد ↗</a></div>
 <header class="union-manage-head"><div><span class="eyebrow">مركز التحكم المستقل</span><h2>إدارة محتوى الاتحاد</h2><p>تحكم كامل في الأعضاء والأخبار والمبادرات والوسائط المنشورة.</p></div><a class="secondary-btn" href="admin.html">لوحة إدارة المدرسة</a></header>
@@ -42,4 +98,4 @@ body.dark .union-manage-item{background:linear-gradient(145deg,var(--card),#1b30
 <section id="postsPanel" class="union-manage-panel"><h2>نشر خبر أو مبادرة</h2><form id="unionPostForm" class="union-manage-form"><label>نوع المحتوى<select id="postType"><option value="news">خبر الاتحاد</option><option value="initiative">مبادرة طلابية</option></select></label><label>العنوان<input id="postTitle" maxlength="160" required></label><label>التفاصيل<textarea id="postBody" rows="5" maxlength="5000" required></textarea></label><label><input id="postPublished" type="checkbox" checked> نشر مباشرة على صفحة الاتحاد</label><button class="primary-btn">حفظ المحتوى</button><p id="postStatus" class="union-status"></p></form><div id="unionPostsList" class="union-manage-list"></div></section>
 <section id="mediaPanel" class="union-manage-panel" hidden><h2>رفع صور وفيديوهات الاتحاد</h2><form id="unionMediaForm" class="union-manage-form"><label>عنوان الملف<input id="mediaTitle" maxlength="160" required placeholder="مثال: مبادرة تشجير المدرسة"></label><label>وصف مختصر<textarea id="mediaCaption" rows="2" maxlength="1000"></textarea></label><label>اختيار الصور أو الفيديوهات<input id="mediaFiles" type="file" accept="image/jpeg,image/png,image/webp,image/gif,video/mp4,video/webm" multiple required></label><p class="union-help">الصور حتى 10 ميجابايت، والفيديو حتى 100 ميجابايت. الصيغ: JPG / PNG / WEBP / GIF / MP4 / WEBM.</p><label><input id="mediaPublished" type="checkbox" checked> نشر الملفات على صفحة اتحاد الطلاب</label><button class="primary-btn">رفع وحفظ</button><p id="mediaStatus" class="union-status"></p></form><div id="unionMediaList" class="union-manage-list"></div></section>
 </div></div>
-<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script><script src="supabase-config.js"></script><script src="union-admin.js?v=20261231-union-cards-v1"></script></body></html>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script><script src="supabase-config.js"></script><script src="union-admin.js?v=20261231-union-clean-v2"></script></body></html>
