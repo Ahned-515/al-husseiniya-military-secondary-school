@@ -34,6 +34,22 @@
   let client = null;
   let currentUser = null;
 
+  async function sendPublicPush({title,body,url}) {
+    if (!client || !currentUser) return {ok:false};
+    try {
+      const {data,error}=await client.functions.invoke("public-web-push",{body:{action:"send",title,body,url}});
+      if(error || data?.error) {
+        console.warn("Public school notification was not sent:", error || data?.error);
+        return {ok:false,error:error?.message || data?.error};
+      }
+      console.info("Public school notification result:",data);
+      return data || {ok:true};
+    } catch(error) {
+      console.warn("Public school notification failed:",error);
+      return {ok:false,error:error?.message};
+    }
+  }
+
   if (configured && window.supabase?.createClient) {
     client = window.supabase.createClient(window.SCHOOL_SUPABASE_URL, window.SCHOOL_SUPABASE_ANON_KEY, {
       auth: { persistSession: true, autoRefreshToken: true, detectSessionInUrl: true }
@@ -256,6 +272,7 @@
       publish.addEventListener("click", async () => {
         const { error } = await client.from("school_news").update({ is_published: !item.is_published }).eq("id", item.id);
         if (error) return alert("تعذر تحديث حالة الإعلان: " + error.message);
+        if (!item.is_published) await sendPublicPush({title:"خبر جديد من مدرسة الحسينية",body:item.title,url:"news.html"});
         await loadNews();
       });
       const del = document.createElement("button");
@@ -387,6 +404,7 @@
     button.disabled = false;
     button.textContent = "حفظ الإعلان";
     if (error) return setNewsStatus("تعذر حفظ الإعلان: " + error.message, true);
+    if (isPublished) await sendPublicPush({title:"إعلان جديد من مدرسة الحسينية",body:$("newsTitle").value.trim(),url:"news.html"});
     form.reset();
     form.hidden = true;
     setNewsStatus(isPublished ? "تم حفظ الإعلان ونشره بنجاح." : "تم حفظ الإعلان كمسودة، ولم يظهر للزوار.", false);
@@ -458,6 +476,7 @@
         toggle.disabled = true;
         const { error } = await client.from("school_gallery").update({ is_published: !item.is_published }).eq("id", item.id);
         if (error) alert("تعذر تحديث حالة الصورة: " + error.message);
+        else if (!item.is_published) await sendPublicPush({title:item.media_type === "video" ? "فيديو جديد من مدرسة الحسينية" : "صور جديدة من مدرسة الحسينية",body:item.title,url:"gallery.html"});
         await loadGallery();
       });
       const edit = document.createElement("button");
@@ -580,6 +599,7 @@
     }
 
     if (saved > 0) {
+      if (published) await sendPublicPush({title:"وسائط جديدة من مدرسة الحسينية",body:"تم نشر " + saved + " ملف صور أو فيديوهات جديد.",url:"gallery.html"});
       form.reset();
       await loadGallery();
       if (failed) {
@@ -1757,6 +1777,7 @@
       if (oldStoragePath && uploadedPath) await client.storage.from("school-library").remove([oldStoragePath]);
       save.textContent = "حفظ البيانات";
       moduleMessage(editId ? "تم تحديث السجل بنجاح." : "تم الحفظ بنجاح.");
+      if (view === "notifications" && payload.is_published && !editId) await sendPublicPush({title:payload.title || "إشعار جديد من مدرسة الحسينية",body:payload.body || "تم نشر إشعار جديد على موقع المدرسة.",url:"news.html"});
       await loadGenericModule(view);
     };
     await loadGenericModule(view);
