@@ -141,6 +141,7 @@
   window.addEventListener("load", () => {
     window.setTimeout(() => {
       if (Notification.permission === "granted") {
+        addGrantedPushControl();
         activatePush().catch(error => console.warn("School Web Push subscription:", error));
       } else if (Notification.permission === "default") {
         showPrompt();
