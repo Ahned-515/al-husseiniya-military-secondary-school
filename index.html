@@ -31,7 +31,7 @@
     "https://www.facebook.com/groups/thanwyabanen/"
   ]
 }
-</script><link rel="stylesheet" href="style.css?v=20261231-restore-original-colors-v8"><style id="homepage-no-frames-large-photo">
+</script><link rel="stylesheet" href="style.css?v=20261231-homepage-redesign-v1"><style id="homepage-no-frames-large-photo">
 #pageContent .home-hero.official-school-heading,
 #pageContent .home-hero.official-school-heading .official-school-heading-inner,
 #pageContent .home-hero.official-school-heading .official-authorities,
@@ -58,7 +58,142 @@
   width:100%!important;max-width:none!important;height:clamp(300px,92vw,460px)!important;margin:14px auto 0!important
  }
 }
-</style><link rel="manifest" href="school.webmanifest"><link rel="icon" href="school-icon.svg" type="image/svg+xml"><link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;500;600;700;800;900&display=swap" rel="stylesheet"><title>الرئيسية | مدرسة الحسينية الثانوية العسكرية</title></head><body><div class="school-topline"><div class="school-topline-inner"><span>جمهورية مصر العربية</span><i></i><span>محافظة الشرقية</span><i></i><span>الإدارة التعليمية بالحسينية</span><b>العام الدراسي 2026 / 2027</b></div></div><a class="skip-link" href="#pageContent">تخطي إلى المحتوى</a><header class="topbar"><a class="brand" href="index.html"><img class="school-brand-image" src="https://qkmegnzwaqcunpmuvbxq.supabase.co/storage/v1/object/public/school-branding/logo_url/1796802179604-g65hv0.png" alt="شعار مدرسة الحسينية الثانوية العسكرية" width="45" height="45" fetchpriority="high"><span>مدرسة الحسينية الثانوية العسكرية<small>انضباط • وطن • علم</small></span></a><button class="menu-btn" id="menuBtn" aria-label="فتح القائمة" aria-expanded="false" aria-controls="nav">☰</button><nav id="nav" aria-label="القائمة الرئيسية"><a href="index.html">الرئيسية</a><a href="portal.html">بوابة الطالب</a><a href="forum.html">المنتدى الطلابي</a><a href="results.html">النتائج</a><a href="timetable.html">الجداول الدراسية</a><a href="calendar.html">التقويم المدرسي</a><a href="news.html">الأخبار والإعلانات</a><a href="services.html">الخدمات والمنصات</a><a href="library.html">المكتبة التعليمية</a><a href="teachers.html">القيادات المدرسية</a><a href="student-corner.html">ركن الطالب</a><a href="activities.html">اتحاد الطلاب والأنشطة</a><a href="gallery.html">معرض الصور</a><a href="honors.html">المتفوقون</a><a href="about.html">عن المدرسة</a><a href="faq.html">الأسئلة الشائعة</a><a href="complaints.html">الشكاوى والمقترحات</a><a href="contact.html">تواصل معنا</a></nav><button class="utility-btn" id="installBtn" type="button">تثبيت</button><button class="utility-btn" id="languageBtn" type="button">EN</button><div class="auth-actions"><a class="auth-login-btn" href="portal.html?tab=login">تسجيل الدخول</a><a class="auth-signup-btn" href="portal.html?tab=signup">إنشاء حساب</a></div><button class="theme-btn" id="themeBtn" aria-label="تغيير المظهر" title="الوضع الليلي">☾</button></header><main id="pageContent"><section class="hero home-hero official-school-heading" aria-label="البيانات الرسمية للمدرسة">
+</style><link rel="manifest" href="school.webmanifest"><link rel="icon" href="school-icon.svg" type="image/svg+xml"><link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;500;600;700;800;900&display=swap" rel="stylesheet"><title>الرئيسية | مدرسة الحسينية الثانوية العسكرية</title>
+<style id="homepage-redesign-v1">
+/* Homepage visual redesign — preserves all existing sections and destinations */
+:root{--home-navy:#102b46;--home-navy2:#173b59;--home-gold:#c6a15a;--home-ivory:#f7f5ef}
+body{background:#f5f6f8}
+.school-topline{background:#091d30;color:#e9d9b6}
+.school-topline-inner{max-width:1240px;margin:auto;padding:8px 22px;display:flex;align-items:center;justify-content:center;gap:13px;flex-wrap:wrap;font-size:11px}
+.school-topline-inner i{width:4px;height:4px;border-radius:50%;background:var(--home-gold)}
+.school-topline-inner b{color:#f0d28d}
+.topbar{height:auto;min-height:76px;padding:10px clamp(16px,4vw,56px);gap:16px;background:#fff;border-bottom:2px solid #e5d6b6;box-shadow:0 5px 22px #102b460d}
+.brand{gap:10px;white-space:nowrap}
+.brand .school-brand-image{width:48px;height:48px;object-fit:contain}
+.topbar nav{gap:clamp(9px,1.25vw,19px);align-items:center;flex-wrap:wrap;justify-content:center}
+.topbar nav a{font-size:12px;color:#29445b;padding:7px 0;white-space:nowrap}
+.topbar nav a:hover{color:#a77b2b}
+.utility-btn,.auth-actions a{border-radius:9px;font-size:11px;font-weight:800}
+.home-hero.official-school-heading{display:flex;flex-direction:column;justify-content:flex-start;gap:22px;min-height:0;padding:34px clamp(16px,5vw,64px) 0!important;background:linear-gradient(120deg,#0b2035 0%,#173b59 55%,#102b46 100%)!important;border:0!important;border-bottom:5px solid var(--home-gold)!important;overflow:hidden!important}
+.official-school-heading-inner{width:min(100%,1100px);margin:auto;text-align:center}
+.official-authorities{gap:clamp(18px,4vw,52px);margin:0 auto 18px}
+.official-authorities .official-authority{width:auto;min-height:0;padding:0 8px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:8px;border:0!important;border-radius:0!important;background:transparent!important;box-shadow:none!important;color:#fff!important;font-size:clamp(11px,1.2vw,14px)!important;font-weight:800}
+.official-authority-logo,.official-authority-logo.ministry-logo{width:56px;height:56px;object-fit:contain;padding:5px;background:#fff;border:2px solid #e7d4a6;border-radius:50%;box-shadow:0 5px 15px #0002}
+.official-school-heading-inner .official-administration{display:inline-block;margin:2px auto 7px;padding:0;background:none;border:0;color:#e7d4a6;font-size:clamp(13px,1.4vw,17px);font-weight:700}
+.official-school-name-link{display:block;text-decoration:none}
+.official-school-heading-inner h1{margin:3px 0 2px;color:#fff;font-size:clamp(27px,4vw,46px);line-height:1.5;font-weight:900;letter-spacing:0}
+.official-motto{margin:5px 0 0!important;color:#f0d28d;font-size:clamp(16px,2vw,22px);font-weight:800;letter-spacing:1px}
+.official-school-photo-wrap{width:min(100%,1200px)!important;height:clamp(230px,36vw,430px)!important;margin:0 auto!important;border:0!important;border-radius:0!important;box-shadow:none!important;background:#e8e3d8!important;overflow:hidden!important}
+.official-school-photo{width:100%;height:100%;object-fit:cover;object-position:center 45%}
+.official-school-photo-placeholder{min-height:100%;background:linear-gradient(135deg,#e9e5da,#c9c1ae);color:#173b59}
+.ticker{max-width:none;padding:13px clamp(16px,5vw,64px);background:#fff;border-bottom:1px solid #e7e1d5;gap:14px}
+.ticker strong{background:#f5eddc;color:#79591f;border-radius:7px}
+.ticker-track{min-width:0;flex:1}
+.school-live-clock{font-weight:800;color:#a77b2b;white-space:nowrap}
+.home-intro{width:min(1160px,calc(100% - 36px));margin:30px auto 20px;padding:clamp(22px,3vw,36px);grid-template-columns:1.2fr 1fr;gap:28px;background:#fff;border:1px solid #e9e2d5;border-radius:17px;box-shadow:0 10px 30px #102b460a}
+.home-intro-copy .eyebrow{color:#a77b2b}
+.home-intro-copy h2{color:#102b46;font-size:clamp(23px,2.8vw,34px);line-height:1.55;margin:8px 0}
+.home-intro-copy p{color:#637486;line-height:2.1;font-size:13px}
+.home-stats{gap:10px}
+.home-stats article{min-height:105px;background:#f8f6f0;border:1px solid #ece3d1;border-radius:12px;box-shadow:none}
+.home-stats b{color:#9b742e;font-size:clamp(13px,1.6vw,19px)}
+.home-stats span{color:#697887;font-size:10px}
+.home-quick-links{width:min(1160px,calc(100% - 36px));padding:0;margin:0 auto 30px;gap:13px}
+.home-quick-links a{min-height:88px;padding:16px;background:#fff;border:1px solid #e9e2d5;border-radius:13px;box-shadow:0 7px 22px #102b4609}
+.home-quick-links a>span{background:#f4eddf;color:#8a6729;border-radius:10px}
+.home-quick-links b{color:#173b59;font-size:13px}
+.home-quick-links small{color:#718090}
+.school-life-section{padding-top:58px;padding-bottom:58px;background:#f0eee8!important;border-top:1px solid #e6dfd2;border-bottom:1px solid #e6dfd2}
+.section-heading{margin-bottom:28px}
+.section-heading>span{color:#a77b2b}
+.section-heading h2{color:#102b46;font-size:clamp(24px,2.7vw,33px)}
+.section-heading p{color:#6b7b89;font-size:12px;line-height:2}
+.school-life-grid{grid-template-columns:repeat(4,minmax(0,1fr));gap:14px}
+.school-life-card{min-height:120px;padding:18px 15px;background:#fff;border:1px solid #e8e0d1;border-radius:13px;box-shadow:0 7px 22px #102b4608}
+.school-life-card>span{background:#f5efdf;color:#8a6729}
+.school-life-card b{color:#173b59}
+.education-links-section,.home-news-section{width:min(1160px,calc(100% - 36px));margin:28px auto;padding:clamp(22px,3vw,36px);background:#fff;border:1px solid #e9e2d5;border-radius:16px;box-shadow:0 8px 26px #102b4608}
+.education-links-grid{grid-template-columns:repeat(4,minmax(0,1fr));gap:12px}
+.education-link-card{min-height:145px;background:#faf9f5;border:1px solid #ece5d8;border-radius:12px;box-shadow:none;transition:transform .2s,border-color .2s}
+.education-link-card:hover{transform:translateY(-3px);border-color:var(--home-gold)}
+.education-link-card b{color:#173b59}
+.education-link-card i{color:#a77b2b}
+.home-news-grid{grid-template-columns:repeat(3,minmax(0,1fr));gap:14px}
+.home-news-grid .notice-box{grid-column:1/-1;border:1px dashed #d8c9a9;background:#faf9f5;border-radius:12px}
+.home-news-grid .public-news-card{background:#fff;border:1px solid #e9e2d5;border-right:3px solid var(--home-gold);border-radius:12px;box-shadow:none}
+.home-news-more{color:#9b742e}
+footer{padding:22px clamp(16px,5vw,64px);align-items:center;flex-wrap:wrap;border-top:3px solid var(--home-gold);background:#091d30}
+footer a:hover{color:#f0d28d}
+.back-to-top{background:#173b59;border-color:var(--home-gold)}
+body.dark{background:#101d2a}
+body.dark .home-intro,body.dark .education-links-section,body.dark .home-news-section{background:var(--card);border-color:var(--line)}
+body.dark .home-intro-copy h2,body.dark .section-heading h2,body.dark .school-life-card b,body.dark .education-link-card b{color:#f0cb78}
+body.dark .home-stats article,body.dark .education-link-card{background:#122538;border-color:#294156}
+body.dark .school-life-section{background:#122538!important;border-color:#294156}
+body.dark .school-life-card,body.dark .home-quick-links a{background:var(--card);border-color:var(--line)}
+@media(max-width:900px){
+ .topbar{flex-wrap:wrap;justify-content:center}
+ .topbar nav{order:5;width:100%;gap:8px 16px}
+ .home-hero.official-school-heading{padding-top:27px!important}
+ .school-life-grid{grid-template-columns:repeat(2,minmax(0,1fr))}
+ .education-links-grid{grid-template-columns:repeat(2,minmax(0,1fr))}
+}
+@media(max-width:650px){
+ .school-topline-inner{gap:6px 9px;padding:7px 10px;font-size:9px}
+ .topbar{height:70px;min-height:70px;flex-wrap:nowrap;justify-content:space-between;padding:0 12px}
+ .topbar nav{display:none;position:absolute;top:70px;right:0;left:0;width:auto;order:initial;flex-direction:column;align-items:stretch;gap:8px;padding:16px 20px;background:#fff;box-shadow:0 14px 24px #102b461c;z-index:30}
+ .topbar nav.open{display:flex}
+ .topbar nav a{padding:7px 4px;border-bottom:1px solid #eef0f2;font-size:13px}
+ .brand{font-size:10px;gap:7px}
+ .brand .school-brand-image{width:40px;height:40px}
+ .utility-btn,.auth-actions{display:none}
+ .menu-btn{display:block;order:3}
+ .theme-btn{order:2;margin-right:auto}
+ .home-hero.official-school-heading{gap:16px;padding:24px 12px 0!important}
+ .official-authorities{gap:14px;margin-bottom:12px}
+ .official-authorities .official-authority{font-size:9px!important;max-width:145px}
+ .official-authority-logo,.official-authority-logo.ministry-logo{width:43px;height:43px}
+ .official-school-heading-inner h1{font-size:clamp(22px,6vw,30px)}
+ .official-motto{font-size:16px}
+ .official-school-photo-wrap{height:clamp(190px,58vw,300px)!important;width:100%!important}
+ .ticker{padding:11px 12px;gap:8px;flex-wrap:wrap}
+ .ticker strong{font-size:10px;padding:6px 8px}
+ .ticker-track{font-size:10px;min-width:55%}
+ .school-live-clock{font-size:10px}
+ .home-intro{width:calc(100% - 24px);margin:18px auto 14px;padding:19px 16px;grid-template-columns:1fr;gap:17px;border-radius:13px}
+ .home-intro-copy h2{font-size:23px}
+ .home-intro-copy p{font-size:12px}
+ .home-stats{grid-template-columns:repeat(3,minmax(0,1fr));gap:6px}
+ .home-stats article{min-height:82px;padding:10px 4px;border-radius:9px}
+ .home-stats b{font-size:11px;white-space:normal}
+ .home-stats span{font-size:9px}
+ .home-quick-links{width:calc(100% - 24px);padding:0;gap:8px;margin-bottom:18px}
+ .home-quick-links a{min-height:72px;padding:10px 8px;grid-template-columns:31px 1fr;column-gap:7px}
+ .home-quick-links a>span{width:30px;height:30px;font-size:17px}
+ .home-quick-links b{font-size:10px}
+ .home-quick-links small{font-size:8px}
+ .school-life-section{padding:42px 13px}
+ .school-life-grid{grid-template-columns:1fr;gap:9px}
+ .school-life-card{min-height:82px;padding:13px;border-radius:11px}
+ .school-life-card>span{width:40px;height:40px;flex-basis:40px;font-size:20px}
+ .education-links-section,.home-news-section{width:calc(100% - 24px);margin:16px auto;padding:20px 14px;border-radius:13px}
+ .education-links-grid{grid-template-columns:1fr 1fr;gap:8px}
+ .education-link-card{min-height:130px;padding:12px}
+ .education-link-card>span{font-size:22px}
+ .education-link-card b{font-size:10px}
+ .education-link-card small,.education-link-card i{font-size:9px}
+ .home-news-grid{grid-template-columns:1fr}
+ footer{justify-content:center;text-align:center;gap:11px;padding:20px 14px}
+}
+@media(max-width:370px){
+ .official-authorities{gap:8px}
+ .official-authorities .official-authority{font-size:8px!important}
+ .home-stats{grid-template-columns:1fr}
+ .home-stats article{min-height:55px}
+ .education-links-grid{grid-template-columns:1fr}
+}
+@media(prefers-reduced-motion:reduce){.school-life-card,.education-link-card,.home-quick-links a{transition:none}}
+</style></head><body><div class="school-topline"><div class="school-topline-inner"><span>جمهورية مصر العربية</span><i></i><span>محافظة الشرقية</span><i></i><span>الإدارة التعليمية بالحسينية</span><b>العام الدراسي 2026 / 2027</b></div></div><a class="skip-link" href="#pageContent">تخطي إلى المحتوى</a><header class="topbar"><a class="brand" href="index.html"><img class="school-brand-image" src="https://qkmegnzwaqcunpmuvbxq.supabase.co/storage/v1/object/public/school-branding/logo_url/1796802179604-g65hv0.png" alt="شعار مدرسة الحسينية الثانوية العسكرية" width="45" height="45" fetchpriority="high"><span>مدرسة الحسينية الثانوية العسكرية<small>انضباط • وطن • علم</small></span></a><button class="menu-btn" id="menuBtn" aria-label="فتح القائمة" aria-expanded="false" aria-controls="nav">☰</button><nav id="nav" aria-label="القائمة الرئيسية"><a href="index.html">الرئيسية</a><a href="portal.html">بوابة الطالب</a><a href="forum.html">المنتدى الطلابي</a><a href="results.html">النتائج</a><a href="timetable.html">الجداول الدراسية</a><a href="calendar.html">التقويم المدرسي</a><a href="news.html">الأخبار والإعلانات</a><a href="services.html">الخدمات والمنصات</a><a href="library.html">المكتبة التعليمية</a><a href="teachers.html">القيادات المدرسية</a><a href="student-corner.html">ركن الطالب</a><a href="activities.html">اتحاد الطلاب والأنشطة</a><a href="gallery.html">معرض الصور</a><a href="honors.html">المتفوقون</a><a href="about.html">عن المدرسة</a><a href="faq.html">الأسئلة الشائعة</a><a href="complaints.html">الشكاوى والمقترحات</a><a href="contact.html">تواصل معنا</a></nav><button class="utility-btn" id="installBtn" type="button">تثبيت</button><button class="utility-btn" id="languageBtn" type="button">EN</button><div class="auth-actions"><a class="auth-login-btn" href="portal.html?tab=login">تسجيل الدخول</a><a class="auth-signup-btn" href="portal.html?tab=signup">إنشاء حساب</a></div><button class="theme-btn" id="themeBtn" aria-label="تغيير المظهر" title="الوضع الليلي">☾</button></header><main id="pageContent"><section class="hero home-hero official-school-heading" aria-label="البيانات الرسمية للمدرسة">
   <div class="official-school-heading-inner">
     <div class="official-authorities" aria-label="شعارات الجهات الرسمية">
 <a class="official-authority official-ministry" href="https://moe.gov.eg/" target="_blank" rel="noopener noreferrer" aria-label="وزارة التربية والتعليم والتعليم الفني">
