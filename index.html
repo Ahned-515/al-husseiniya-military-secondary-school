@@ -74,7 +74,7 @@ body{background:#f5f6f8}
 .topbar nav a{font-size:12px;color:#29445b;padding:7px 0;white-space:nowrap}
 .topbar nav a:hover{color:#a77b2b}
 .utility-btn,.auth-actions a{border-radius:9px;font-size:11px;font-weight:800}
-.home-hero.official-school-heading{display:flex;flex-direction:column;justify-content:flex-start;gap:22px;min-height:0;padding:34px clamp(16px,5vw,64px) 0!important;background:linear-gradient(120deg,#0b2035 0%,#173b59 55%,#102b46 100%)!important;border:0!important;border-bottom:5px solid var(--home-gold)!important;overflow:hidden!important}
+#pageContent .home-hero.official-school-heading{display:flex;flex-direction:column;justify-content:flex-start;gap:22px;min-height:0;padding:34px clamp(16px,5vw,64px) 0!important;background:linear-gradient(120deg,#0b2035 0%,#173b59 55%,#102b46 100%)!important;border:0!important;border-bottom:5px solid var(--home-gold)!important;overflow:hidden!important}
 .official-school-heading-inner{width:min(100%,1100px);margin:auto;text-align:center}
 .official-authorities{gap:clamp(18px,4vw,52px);margin:0 auto 18px}
 .official-authorities .official-authority{width:auto;min-height:0;padding:0 8px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:8px;border:0!important;border-radius:0!important;background:transparent!important;box-shadow:none!important;color:#fff!important;font-size:clamp(11px,1.2vw,14px)!important;font-weight:800}
@@ -83,8 +83,8 @@ body{background:#f5f6f8}
 .official-school-name-link{display:block;text-decoration:none}
 .official-school-heading-inner h1{margin:3px 0 2px;color:#fff;font-size:clamp(27px,4vw,46px);line-height:1.5;font-weight:900;letter-spacing:0}
 .official-motto{margin:5px 0 0!important;color:#f0d28d;font-size:clamp(16px,2vw,22px);font-weight:800;letter-spacing:1px}
-.official-school-photo-wrap{width:min(100%,1200px)!important;height:clamp(230px,36vw,430px)!important;margin:0 auto!important;border:0!important;border-radius:0!important;box-shadow:none!important;background:#e8e3d8!important;overflow:hidden!important}
-.official-school-photo{width:100%;height:100%;object-fit:cover;object-position:center 45%}
+#pageContent .home-hero.official-school-heading .official-school-photo-wrap{width:min(100%,1200px)!important;height:clamp(230px,36vw,430px)!important;margin:0 auto!important;border:0!important;border-radius:0!important;box-shadow:none!important;background:#e8e3d8!important;overflow:hidden!important}
+#pageContent .home-hero.official-school-heading .official-school-photo{width:100%;height:100%;object-fit:cover;object-position:center 45%}
 .official-school-photo-placeholder{min-height:100%;background:linear-gradient(135deg,#e9e5da,#c9c1ae);color:#173b59}
 .ticker{max-width:none;padding:13px clamp(16px,5vw,64px);background:#fff;border-bottom:1px solid #e7e1d5;gap:14px}
 .ticker strong{background:#f5eddc;color:#79591f;border-radius:7px}
@@ -149,13 +149,13 @@ body.dark .school-life-card,body.dark .home-quick-links a{background:var(--card)
  .utility-btn,.auth-actions{display:none}
  .menu-btn{display:block;order:3}
  .theme-btn{order:2;margin-right:auto}
- .home-hero.official-school-heading{gap:16px;padding:24px 12px 0!important}
+ #pageContent .home-hero.official-school-heading{gap:16px;padding:24px 12px 0!important}
  .official-authorities{gap:14px;margin-bottom:12px}
  .official-authorities .official-authority{font-size:9px!important;max-width:145px}
  .official-authority-logo,.official-authority-logo.ministry-logo{width:43px;height:43px}
  .official-school-heading-inner h1{font-size:clamp(22px,6vw,30px)}
  .official-motto{font-size:16px}
- .official-school-photo-wrap{height:clamp(190px,58vw,300px)!important;width:100%!important}
+ #pageContent .home-hero.official-school-heading .official-school-photo-wrap{height:clamp(190px,58vw,300px)!important;width:100%!important}
  .ticker{padding:11px 12px;gap:8px;flex-wrap:wrap}
  .ticker strong{font-size:10px;padding:6px 8px}
  .ticker-track{font-size:10px;min-width:55%}
