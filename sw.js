@@ -1,4 +1,4 @@
-const CACHE_NAME = "husseiniya-school-offline-v9";
+const CACHE_NAME = "husseiniya-school-offline-v10";
 
 const CORE = [
   "./",
@@ -125,7 +125,7 @@ self.addEventListener("push", event => {
     body: notification.body || "لديك إشعار جديد من المدرسة. افتح بوابة المدرسة لمراجعته.",
     icon: "./school-icon.svg",
     badge: "./school-icon.svg",
-    data: { url: "guardian-notifications.html" },
+    data: { url: payload.url || notification.url || "news.html" },
     tag: payload.messageId || "husseiniya-school-notice",
     renotify: false
   };
@@ -134,10 +134,9 @@ self.addEventListener("push", event => {
 
 self.addEventListener("notificationclick", event => {
   event.notification.close();
-  const target = new URL(
-    (event.notification.data && event.notification.data.url) || "forum.html",
-    self.location.origin
-  ).href;
+  const requested = (event.notification.data && event.notification.data.url) || "news.html";
+  const targetUrl = new URL(requested, self.location.origin);
+  const target = targetUrl.origin === self.location.origin ? targetUrl.href : new URL("news.html", self.location.origin).href;
 
   event.waitUntil(
     self.clients.matchAll({ type: "window", includeUncontrolled: true }).then(clients => {
