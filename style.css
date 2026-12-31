@@ -2213,3 +2213,8 @@ footer{padding-top:23px;padding-bottom:23px}
   .topbar .theme-btn.drawer-theme-btn{display:grid!important}
   .topbar .theme-btn:not(.drawer-theme-btn){display:none!important}
 }
+
+
+/* 31 Dec 2026 — always keep a visible theme control as a fallback if drawer relocation is unavailable */
+.topbar .theme-btn{display:grid!important;place-items:center;visibility:visible!important;opacity:1!important;}
+@media(max-width:1100px){.topbar .theme-btn{display:grid!important;}}
