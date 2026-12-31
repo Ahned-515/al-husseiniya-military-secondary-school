@@ -2413,3 +2413,33 @@ body.dark .home-news-section{background:var(--card);border-color:var(--line)}
     width:100%!important;
   }
 }
+
+
+/* Confirmed final override: remove dark text panel and enlarge the school photo */
+.home-hero.official-school-heading .official-school-heading-inner{
+  background:transparent!important;
+  background-color:transparent!important;
+  border:0!important;
+  outline:0!important;
+  box-shadow:none!important;
+  border-radius:0!important;
+}
+.home-hero.official-school-heading{
+  grid-template-columns:minmax(0,1fr) minmax(340px,1.12fr)!important;
+}
+.home-hero.official-school-heading .official-school-photo-wrap{
+  width:100%!important;
+  height:clamp(300px,35vw,430px)!important;
+  max-width:none!important;
+}
+@media(max-width:760px){
+  .home-hero.official-school-heading{grid-template-columns:1fr!important}
+  .home-hero.official-school-heading .official-school-photo-wrap{
+    width:100%!important;
+    height:clamp(205px,58vw,295px)!important;
+    max-width:620px!important;
+  }
+  .home-hero.official-school-heading .official-school-heading-inner{
+    background:transparent!important;
+  }
+}
