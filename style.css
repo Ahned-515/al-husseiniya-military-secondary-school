@@ -2320,126 +2320,77 @@ body.dark .home-news-section{background:var(--card);border-color:var(--line)}
  .official-hero-actions a,.home-quick-links>a,.home-quick-links>a:after{transition:none!important}
 }
 
-
-/* Final homepage masthead frame restoration */
-.home-hero.official-school-heading{
-  width:min(1240px,calc(100% - 32px))!important;
-  margin:24px auto 0!important;
-  border:2px solid rgba(216,183,110,.9)!important;
-  border-radius:24px!important;
-  box-shadow:0 18px 48px rgba(10,28,45,.22),inset 0 0 0 5px rgba(255,255,255,.035)!important;
-  overflow:hidden!important;
-}
-.home-hero.official-school-heading .official-school-heading-inner{
-  border:1px solid rgba(226,194,126,.62)!important;
-  outline:1px solid rgba(226,194,126,.2)!important;
-  outline-offset:5px!important;
-  border-radius:18px!important;
-  background:linear-gradient(145deg,rgba(4,17,30,.64),rgba(10,34,53,.38))!important;
-  box-shadow:0 18px 42px rgba(0,0,0,.2)!important;
-}
-.home-hero.official-school-heading .official-authority{
-  border:1px solid rgba(226,194,126,.48)!important;
-  border-radius:13px!important;
-  background:rgba(255,255,255,.07)!important;
-  padding:10px 13px!important;
-}
-.home-hero.official-school-heading .official-administration{
-  border:1px solid rgba(226,194,126,.62)!important;
-  border-radius:12px!important;
-  background:rgba(255,255,255,.06)!important;
-}
-.home-hero.official-school-heading .official-school-photo-wrap{
-  border:4px solid #d8b76e!important;
-  border-radius:18px!important;
-  box-shadow:0 18px 42px rgba(0,0,0,.28)!important;
-  overflow:hidden!important;
-}
-@media(max-width:700px){
-  .home-hero.official-school-heading{
-    width:calc(100% - 20px)!important;
-    margin:14px auto 0!important;
-    padding:20px 14px 22px!important;
-    border-radius:18px!important;
-  }
-  .home-hero.official-school-heading .official-school-heading-inner{
-    padding:18px 12px!important;
-  }
-  .home-hero.official-school-heading .official-school-photo-wrap{
-    border-width:3px!important;
-    border-radius:14px!important;
-  }
-}
-
-
-/* 31 Dec 2026 — remove all frames from the homepage school heading */
-.home-hero.official-school-heading,
-.home-hero.official-school-heading .official-school-heading-inner,
-.home-hero.official-school-heading .official-authority,
-.home-hero.official-school-heading .official-administration,
-.home-hero.official-school-heading .official-school-photo-wrap{
-  border:0!important;
-  outline:0!important;
-  box-shadow:none!important;
-}
-.home-hero.official-school-heading .official-school-heading-inner,
-.home-hero.official-school-heading .official-authority,
-.home-hero.official-school-heading .official-administration{
-  border-radius:0!important;
-}
-.home-hero.official-school-heading .official-school-photo-wrap{
-  border-radius:0!important;
-}
-
-
-/* Fine adjustments: larger school photo and remove dark backing from school name */
-.home-hero.official-school-heading{
-  grid-template-columns:minmax(0,1fr) minmax(320px,1.08fr)!important;
-}
-.official-school-photo-wrap{
-  height:clamp(285px,33vw,420px)!important;
-  max-width:none!important;
-}
-.official-school-name-link,
-.official-school-name-link h1{
-  background:transparent!important;
-  background-color:transparent!important;
-  box-shadow:none!important;
-}
-@media(max-width:700px){
-  .home-hero.official-school-heading{grid-template-columns:1fr!important}
-  .official-school-photo-wrap{
-    height:clamp(195px,55vw,285px)!important;
-    width:100%!important;
-  }
-}
-
-
-/* Confirmed final override: remove dark text panel and enlarge the school photo */
-.home-hero.official-school-heading .official-school-heading-inner{
-  background:transparent!important;
-  background-color:transparent!important;
-  border:0!important;
-  outline:0!important;
-  box-shadow:none!important;
-  border-radius:0!important;
-}
+/* Clean final masthead layout: transparent text area, larger photo, no decorative frames */
 .home-hero.official-school-heading{
   grid-template-columns:minmax(0,1fr) minmax(340px,1.12fr)!important;
+  align-items:center!important;
+  gap:clamp(24px,4vw,52px)!important;
+  border:0!important;
+  outline:0!important;
+  box-shadow:none!important;
+  border-radius:0!important;
+  overflow:visible!important;
+}
+.home-hero.official-school-heading .official-school-heading-inner{
+  width:100%!important;
+  max-width:none!important;
+  padding:clamp(18px,2.5vw,34px)!important;
+  background:transparent!important;
+  background-color:transparent!important;
+  border:0!important;
+  outline:0!important;
+  box-shadow:none!important;
+  border-radius:0!important;
+}
+.home-hero.official-school-heading .official-authority,
+.home-hero.official-school-heading .official-administration{
+  background:transparent!important;
+  border:0!important;
+  outline:0!important;
+  box-shadow:none!important;
+  border-radius:0!important;
+}
+.home-hero.official-school-heading .official-school-name-link,
+.home-hero.official-school-heading .official-school-name-link h1{
+  background:transparent!important;
+  background-color:transparent!important;
+  border:0!important;
+  box-shadow:none!important;
 }
 .home-hero.official-school-heading .official-school-photo-wrap{
   width:100%!important;
-  height:clamp(300px,35vw,430px)!important;
   max-width:none!important;
+  height:clamp(310px,36vw,455px)!important;
+  border:0!important;
+  outline:0!important;
+  border-radius:0!important;
+  box-shadow:none!important;
+  overflow:hidden!important;
+}
+.home-hero.official-school-heading .official-school-photo{
+  width:100%!important;
+  height:100%!important;
+  object-fit:cover!important;
+  object-position:center!important;
 }
 @media(max-width:760px){
-  .home-hero.official-school-heading{grid-template-columns:1fr!important}
-  .home-hero.official-school-heading .official-school-photo-wrap{
-    width:100%!important;
-    height:clamp(205px,58vw,295px)!important;
-    max-width:620px!important;
+  .home-hero.official-school-heading{
+    grid-template-columns:minmax(0,1fr)!important;
+    gap:18px!important;
+    min-height:0!important;
+    padding:25px 16px 28px!important;
   }
   .home-hero.official-school-heading .official-school-heading-inner{
-    background:transparent!important;
+    grid-column:1!important;
+    grid-row:1!important;
+    padding:12px 4px!important;
+  }
+  .home-hero.official-school-heading .official-school-photo-wrap{
+    grid-column:1!important;
+    grid-row:2!important;
+    width:100%!important;
+    max-width:680px!important;
+    height:clamp(215px,62vw,320px)!important;
+    margin:0 auto!important;
   }
 }
