@@ -110,6 +110,34 @@
     });
   }
 
+  function addGrantedPushControl() {
+    if (document.getElementById("schoolPushCheckButton")) return;
+    const button = document.createElement("button");
+    button.id = "schoolPushCheckButton";
+    button.type = "button";
+    button.textContent = "🔔 فحص إشعارات المدرسة";
+    button.style.cssText = "position:fixed;z-index:9998;bottom:14px;left:12px;border:0;border-radius:999px;padding:10px 15px;background:#102b46;color:#f0d28d;font:700 12px Cairo,Arial,sans-serif;box-shadow:0 5px 20px #102b4640;cursor:pointer;direction:rtl";
+    const status = document.createElement("span");
+    status.setAttribute("role","status");
+    status.style.cssText = "position:fixed;z-index:9998;bottom:60px;left:12px;max-width:min(340px,calc(100vw - 24px));padding:9px 12px;border-radius:10px;background:#fff;color:#172b3b;box-shadow:0 5px 20px #102b4630;font:12px Cairo,Arial,sans-serif;direction:rtl;display:none";
+    document.body.append(button,status);
+    button.addEventListener("click", async () => {
+      button.disabled = true;
+      button.textContent = "جارٍ فحص الاشتراك…";
+      status.style.display = "block";
+      try {
+        await activatePush();
+        status.textContent = "تم تسجيل هذا الجهاز في خدمة إشعارات المدرسة. لم نرسل إشعارًا تجريبيًا بعد.";
+        button.textContent = "✓ إشعارات المدرسة";
+      } catch (error) {
+        status.textContent = error?.message || "تعذر تسجيل الجهاز. حاول مرة أخرى.";
+        button.textContent = "إعادة فحص الإشعارات";
+      } finally {
+        button.disabled = false;
+      }
+    });
+  }
+
   window.addEventListener("load", () => {
     window.setTimeout(() => {
       if (Notification.permission === "granted") {
