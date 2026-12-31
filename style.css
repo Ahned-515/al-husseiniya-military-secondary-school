@@ -2097,3 +2097,91 @@ body.dark .home-stats article{background:var(--card);border-color:var(--line)}
  .home-news-grid{grid-template-columns:1fr}
  .home-news-section,.education-links-section{padding-top:42px;padding-bottom:45px}
 }
+
+
+/* Homepage hierarchy and spacing pass — v2 */
+body{background:#f4f7fa}
+.topbar{display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:15px;padding-left:max(3%,calc((100% - 1320px)/2));padding-right:max(3%,calc((100% - 1320px)/2));}
+.topbar nav{min-width:0;max-width:100%;overflow-x:auto;overflow-y:hidden;scrollbar-width:thin;scrollbar-color:#d8b15e transparent;white-space:nowrap;padding:4px 2px 9px}
+.topbar nav a{flex:0 0 auto}
+.topbar .auth-actions{display:flex;gap:7px;align-items:center}
+.topbar .auth-actions a,.topbar .utility-btn{font-size:10px;padding:8px 10px;border-radius:9px;white-space:nowrap}
+.topbar .theme-btn{width:34px;height:34px}
+.home-hero{min-height:390px}
+.official-school-heading{padding-top:38px;padding-bottom:38px}
+.official-school-heading-inner{max-width:610px}
+.official-school-photo-wrap{height:245px}
+.ticker{position:relative;z-index:2;max-width:1120px;margin:-1px auto 0;border:1px solid #e4e9ef;border-top:0;border-radius:0 0 14px 14px;padding:12px 18px;box-shadow:0 8px 22px #102b4608}
+.home-intro{max-width:1120px;padding-top:55px;padding-bottom:36px;gap:45px}
+.home-intro-copy{border-right:3px solid var(--gold);padding-right:20px}
+.home-intro-copy .eyebrow{font-size:11px}
+.home-intro-copy h2{font-size:clamp(22px,2.7vw,30px);margin:5px 0 9px}
+.home-stats article{border-radius:12px;padding:14px 8px}
+.home-quick-links{max-width:1120px;margin:0 auto 45px;padding:0 25px;gap:12px}
+.home-quick-links a{position:relative;overflow:hidden;min-height:91px;padding:16px 14px;border-radius:14px}
+.home-quick-links a:after{content:"";position:absolute;right:0;top:0;bottom:0;width:3px;background:var(--gold);opacity:.8}
+.home-quick-links a>span{grid-row:1/3}
+.home-quick-links a b{font-size:12px}
+.school-life-section{padding-top:55px;padding-bottom:55px}
+.education-links-section{padding-top:60px;padding-bottom:60px}
+.home-news-section{padding-top:60px;padding-bottom:70px}
+.section-heading{margin-bottom:27px}
+.section-heading>span{display:inline-flex;align-items:center;gap:9px;font-size:11px}
+.section-heading>span:before,.section-heading>span:after{content:"";width:19px;height:1px;background:var(--gold)}
+.section-heading h2{font-size:clamp(23px,2.7vw,30px);margin:6px 0}
+.section-heading p{max-width:620px;margin:5px auto 0;line-height:1.9}
+.school-life-grid,.education-links-grid{max-width:1050px;margin:auto}
+.school-life-card,.education-link-card{min-height:130px;border-radius:14px;padding:19px;display:flex;flex-direction:column;align-items:flex-start;justify-content:flex-start}
+.school-life-card>div{margin-top:12px}
+.education-link-card small{min-height:0;line-height:1.8}
+.education-link-card i{margin-top:auto;padding-top:12px}
+.home-news-grid{max-width:1050px;margin:auto}
+.home-news-grid .notice-box{grid-column:1/-1;max-width:100%}
+.home-news-more{border-color:#d8b15e;background:#fffaf0;color:#7c5b20}
+.contact-section{margin-top:0}
+footer{padding-top:23px;padding-bottom:23px}
+@media(max-width:1100px){
+ .topbar{grid-template-columns:auto minmax(0,1fr) auto;gap:9px}
+ .topbar .auth-actions{display:none}
+ .topbar nav{font-size:10px}
+}
+@media(max-width:850px){
+ .home-hero{min-height:0}
+ .official-school-heading{padding:30px 5%}
+ .official-school-photo-wrap{height:205px}
+ .home-intro{gap:20px}
+}
+@media(max-width:650px){
+ .topbar{display:flex;gap:8px}
+ .topbar nav{white-space:normal}
+ .home-hero{min-height:0}
+ .official-school-heading{padding:22px 5% 25px}
+ .official-school-photo-wrap{height:170px}
+ .ticker{margin:0 5%;padding:10px 11px;border-radius:0 0 12px 12px;gap:8px}
+ .ticker strong{font-size:9px;padding:6px 8px}
+ .ticker div{font-size:10px}
+ .home-intro{padding:35px 6% 23px}
+ .home-intro-copy{padding-right:13px}
+ .home-intro-copy p{font-size:11px;line-height:2}
+ .home-stats article{padding:10px 4px}
+ .home-quick-links{margin-bottom:30px;padding:0 5%;gap:8px}
+ .home-quick-links a{min-height:75px;padding:10px 8px;border-radius:11px}
+ .home-quick-links b{font-size:10px}
+ .home-quick-links small{font-size:8px;line-height:1.5}
+ .school-life-section,.education-links-section,.home-news-section{padding-top:39px;padding-bottom:42px}
+ .section-heading{margin-bottom:20px}
+ .section-heading h2{font-size:22px}
+ .section-heading p{font-size:10px;line-height:1.8}
+ .school-life-card,.education-link-card{min-height:115px;padding:12px 10px}
+ .school-life-card>span,.education-link-card>span{width:32px;height:32px;font-size:18px}
+ .school-life-card>div{margin-top:8px}
+ .school-life-card small{line-height:1.7}
+ .education-link-card small{font-size:9px}
+ .education-link-card i{font-size:9px;padding-top:8px}
+ .home-news-grid{gap:9px}
+ .home-news-grid .notice-box{padding:14px}
+ footer{padding:18px 5%}
+}
+@media(prefers-reduced-motion:reduce){
+ .home-quick-links a,.school-life-card,.education-link-card{transition:none}
+}
