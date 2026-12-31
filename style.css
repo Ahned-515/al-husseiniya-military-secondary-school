@@ -2370,3 +2370,23 @@ body.dark .home-news-section{background:var(--card);border-color:var(--line)}
     border-radius:14px!important;
   }
 }
+
+
+/* 31 Dec 2026 — remove all frames from the homepage school heading */
+.home-hero.official-school-heading,
+.home-hero.official-school-heading .official-school-heading-inner,
+.home-hero.official-school-heading .official-authority,
+.home-hero.official-school-heading .official-administration,
+.home-hero.official-school-heading .official-school-photo-wrap{
+  border:0!important;
+  outline:0!important;
+  box-shadow:none!important;
+}
+.home-hero.official-school-heading .official-school-heading-inner,
+.home-hero.official-school-heading .official-authority,
+.home-hero.official-school-heading .official-administration{
+  border-radius:0!important;
+}
+.home-hero.official-school-heading .official-school-photo-wrap{
+  border-radius:0!important;
+}
